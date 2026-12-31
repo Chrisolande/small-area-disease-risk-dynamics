@@ -69,6 +69,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
+<link href="../chapters/10-references.html" rel="next">
 <link href="../chapters/08-model-selection.html" rel="prev">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -333,7 +334,7 @@ window.Quarto = {
     <div class="sidebar-title mb-0 py-0">
       <a href="../">Small-Area Disease Risk Dynamics</a> 
         <div class="sidebar-tools-main">
-    <a href="https://github.com/Chrisolande/spatial-disease-benchmark" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <a href="https://github.com/Chrisolande/small-area-disease-risk-dynamics" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
 </div>
     </div>
@@ -438,6 +439,12 @@ window.Quarto = {
  <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Conclusion and Practical Decision Guide</span></span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/10-references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
     </ul>
     </div>
 </nav>
@@ -457,7 +464,7 @@ window.Quarto = {
   <li><a href="#sec-closing" id="toc-sec-closing" class="nav-link" data-scroll-target="#sec-closing"><span class="header-section-number">9.7</span> Closing statement</a></li>
   <li><a href="#citation" id="toc-citation" class="nav-link" data-scroll-target="#citation"><span class="header-section-number">9.8</span> Citation</a></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/blob/main/chapters/09-conclusion.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+<div class="toc-actions"><ul><li><a href="https://github.com/Chrisolande/small-area-disease-risk-dynamics/blob/main/chapters/09-conclusion.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/Chrisolande/small-area-disease-risk-dynamics/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -465,7 +472,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title"><span id="sec-conclusion" class="quarto-section-identifier"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Conclusion and Practical Decision Guide</span></span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+<div class="quarto-title-block"><div><h1 class="title"><span id="sec-conclusion" class="quarto-section-identifier"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Conclusion and Practical Decision Guide</span></span></h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
 </div>
 
 
@@ -482,13 +489,13 @@ window.Quarto = {
 </header>
 
 
-<p>When classical spatial econometrics, Bayesian hierarchical models, spatial machine learning, and graph neural networks run on the same real disease counts without synthetic home-field advantage, no single model dominates every metric. On England MSOA COVID-19 mortality (<span class="math inline">\(N = 6{,}791\)</span>), single-model gains over a standard BYM2 prior stay modest (0.3% to 1.6%), much smaller than typical simulation headlines. The largest, most reliable gain comes from pooling three structurally different estimators: an equal 1/3 Log-Linear Pool of BYM2, SPAR-Forest, and XGB-BYM2 ranks first on all 10 primary England Spatial CV metrics (<code>deviance = 2.892</code>, paired Wilcoxon <span class="math inline">\(p = 0.0089\)</span> vs.&nbsp;BYM2 and <span class="math inline">\(p = 3.5 \times 10^{-11}\)</span> vs.&nbsp;SPAR-Forest) and wins Greater Glasgow outright (<code>3.269</code>).</p>
+<p>When classical spatial econometrics, Bayesian hierarchical models, spatial machine learning, and graph neural networks run on the same real disease counts without synthetic home-field advantage, no single model dominates every metric. On England MSOA COVID-19 mortality (<span class="math inline">\(N = 6{,}791\)</span>), single-model gains over a standard BYM2 prior stay modest (0.3% to 1.6%), much smaller than typical simulation headlines. The largest, most reliable gain comes from pooling three structurally different estimators: an equal 1/3 Log-Linear Pool of BYM2, SPAR-Forest, and XGB-BYM2 ranks first on 8 of 10 primary England Spatial CV metrics (<code>deviance = 2.892</code>, RMSE <code>4.842</code>, MAE <code>3.430</code>, RR wRMSE <code>0.681</code>, WIS95 <code>1.526</code>, conformal width <code>15.74</code>; while <code>SPAR-Forest</code> edges it on residual Moran’s <em>I</em> <code>0.1565</code> vs <code>0.1573</code>, and <code>BYM2</code> is closer to nominal 95% raw coverage at <code>94.9%</code> vs <code>96.8%</code>) and wins Greater Glasgow outright (<code>3.269</code>).</p>
 <hr>
 <section id="sec-findings" class="level2" data-number="9.1">
 <h2 data-number="9.1" class="anchored" data-anchor-id="sec-findings"><span class="header-section-number">9.1</span> Summary of principal findings</h2>
 <p>Random CV distorts rankings. Moving from random 5-fold CV to regional hold-outs adds <code>+0.454</code> mean Poisson deviance on England (up to <code>+0.691</code>) and pulls Kendall’s rank correlation down to <span class="math inline">\(\tau = 0.371\)</span> (<span class="math inline">\(p = 0.054\)</span>; <a href="08-model-selection.html#tbl-rank-tests" class="quarto-xref">Table&nbsp;<span>8.3</span></a>). Models chosen on random splits often favor local interpolation over genuine geographic generalization.</p>
 <p>Variance misspecification breaks surveillance intervals. England COVID-19 counts show <code>3.11x</code> Pearson overdispersion under a Poisson GLM, expecting only <code>40.8</code> zeros against <code>195</code> observed. Models without latent random effects or overdispersion parameters fail nominal 95% coverage in exact binomial tests: 2D P-Spline GAM (<code>80.1%</code>, <span class="math inline">\(p &lt; 0.001\)</span>) and Poisson GCN (<code>80.3%</code>, <span class="math inline">\(p &lt; 0.001\)</span>). Switching the neural loss to a learnable Negative Binomial head (<code>NB-GATv2</code>) raises raw coverage to <code>93.8%</code> on England and <code>95.9%</code> (<span class="math inline">\(p = 0.577\)</span>) on Glasgow.</p>
-<p>Zero-parameter pooling beats stacking with few regions. Free simplex stacking weights beat equal pooling on i.i.d. Random CV (<code>2.424</code> vs.&nbsp;<code>2.450</code>), yet overfit regional shifts across only eight held-in English regions (<code>2.966</code> vs.&nbsp;<code>2.892</code>). Equal 1/3 pooling beats BYM2 in six of nine regions (<a href="07-evaluation.html#fig-en-ensemble-gain" class="quarto-xref">Figure&nbsp;<span>7.8</span></a>), with dense contiguous London standing as the only clear region where pure BYM2 still wins.</p>
+<p>Zero-parameter pooling beats stacking with few regions. Free simplex stacking weights beat equal pooling on i.i.d. Random CV (<code>2.424</code> vs.&nbsp;<code>2.450</code>), yet overfit regional shifts across only eight held-in English regions (<code>2.966</code> vs.&nbsp;<code>2.892</code>). Equal 1/3 pooling beats BYM2 in six of nine regions (<a href="07-evaluation.html#fig-en-ensemble-gain" class="quarto-xref">Figure&nbsp;<span>7.9</span></a>), with dense contiguous London standing as the only clear region where pure BYM2 still wins.</p>
 <p>Tree-CAR fusion cleans up residuals. On England Random CV, XGB-BYM2 is the only model whose Pearson residuals show no significant spatial autocorrelation (<code>Moran's I = 0.0066, p = 0.19</code>). It also produces the narrowest single-model split-conformal 95% intervals in both CV regimes (<code>15.28</code> random, <code>15.89</code> spatial).</p>
 <p>Partitioned Bayes clears the MCMC wall. On London MSOAs (<span class="math inline">\(N = 983\)</span>), <code>R-INLA</code> finishes in <code>17.2s</code> versus <code>98.2s</code> for single-chain <code>CARBayes</code> MCMC (<code>5.7x</code> faster, RR Pearson <span class="math inline">\(r = 0.998\)</span>, max <span class="math inline">\(\hat{R} = 1.003\)</span>). Across all <code>6,791</code> English MSOAs, partitioned <code>bigDM</code> (<span class="math inline">\(k = 1\)</span> overlap) finishes in <code>90.9s</code> (<code>515 MB</code> RAM), with posterior spatial SD nearly doubling from London (<code>0.356</code>) to the South West (<code>0.666</code>).</p>
 <hr>
@@ -496,39 +503,6 @@ window.Quarto = {
 <section id="sec-performance" class="level2" data-number="9.2">
 <h2 data-number="9.2" class="anchored" data-anchor-id="sec-performance"><span class="header-section-number">9.2</span> Winning model performance summary</h2>
 <div class="cell" data-layout-align="center">
-<details class="code-fold">
-<summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a><span class="fu">source</span>(<span class="st">"../R/report_helpers.R"</span>)</span>
-<span id="cb1-2"><a href="#cb1-2"></a></span>
-<span id="cb1-3"><a href="#cb1-3"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
-<span id="cb1-4"><a href="#cb1-4"></a>  <span class="at">Metric =</span> <span class="fu">c</span>(</span>
-<span id="cb1-5"><a href="#cb1-5"></a>    <span class="st">"England Spatial CV Poisson deviance"</span>,</span>
-<span id="cb1-6"><a href="#cb1-6"></a>    <span class="st">"England Spatial CV count RMSE"</span>,</span>
-<span id="cb1-7"><a href="#cb1-7"></a>    <span class="st">"England Spatial CV count MAE"</span>,</span>
-<span id="cb1-8"><a href="#cb1-8"></a>    <span class="st">"England Spatial CV RR RMSE (E-weighted)"</span>,</span>
-<span id="cb1-9"><a href="#cb1-9"></a>    <span class="st">"England Spatial CV raw WIS95"</span>,</span>
-<span id="cb1-10"><a href="#cb1-10"></a>    <span class="st">"England Spatial CV conformal 95% width"</span>,</span>
-<span id="cb1-11"><a href="#cb1-11"></a>    <span class="st">"England Spatial CV exceedance AUC (RR &gt; 1.25)"</span>,</span>
-<span id="cb1-12"><a href="#cb1-12"></a>    <span class="st">"England Spatial CV exceedance Brier Skill Score"</span>,</span>
-<span id="cb1-13"><a href="#cb1-13"></a>    <span class="st">"England Random CV residual Moran's I"</span>,</span>
-<span id="cb1-14"><a href="#cb1-14"></a>    <span class="st">"Glasgow Spatial CV Poisson deviance"</span></span>
-<span id="cb1-15"><a href="#cb1-15"></a>  ),</span>
-<span id="cb1-16"><a href="#cb1-16"></a>  <span class="at">Result =</span> <span class="fu">c</span>(</span>
-<span id="cb1-17"><a href="#cb1-17"></a>    <span class="st">"2.892 (vs. 2.961 SPAR-Forest, p &lt; 0.001)"</span>,</span>
-<span id="cb1-18"><a href="#cb1-18"></a>    <span class="st">"4.842"</span>,</span>
-<span id="cb1-19"><a href="#cb1-19"></a>    <span class="st">"3.430"</span>,</span>
-<span id="cb1-20"><a href="#cb1-20"></a>    <span class="st">"0.681"</span>,</span>
-<span id="cb1-21"><a href="#cb1-21"></a>    <span class="st">"1.526"</span>,</span>
-<span id="cb1-22"><a href="#cb1-22"></a>    <span class="st">"15.74 (vs. 15.89 XGB-BYM2, 16.04 BYM2)"</span>,</span>
-<span id="cb1-23"><a href="#cb1-23"></a>    <span class="st">"0.773 (vs. 0.764 BYM2, z = 4.62, p &lt; 0.001)"</span>,</span>
-<span id="cb1-24"><a href="#cb1-24"></a>    <span class="st">"+0.177 (vs. +0.165 BYM2)"</span>,</span>
-<span id="cb1-25"><a href="#cb1-25"></a>    <span class="st">"0.0066, p = 0.19 (XGB-BYM2 only clean model)"</span>,</span>
-<span id="cb1-26"><a href="#cb1-26"></a>    <span class="st">"3.269 (vs. 3.320 SAR, 3.389 BYM2)"</span></span>
-<span id="cb1-27"><a href="#cb1-27"></a>  )</span>
-<span id="cb1-28"><a href="#cb1-28"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb1-29"><a href="#cb1-29"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
-<span id="cb1-30"><a href="#cb1-30"></a>  <span class="fu">style_gt_pub</span>(<span class="at">title =</span> <span class="st">"Summary of Headline Statistical Results"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 <div id="tbl-performance" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-performance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -536,30 +510,30 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
 </figcaption>
 <div aria-describedby="tbl-performance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="njgnlfcvol" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#njgnlfcvol table {
+<div id="mjmhsdqpma" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#mjmhsdqpma table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#njgnlfcvol thead, #njgnlfcvol tbody, #njgnlfcvol tfoot, #njgnlfcvol tr, #njgnlfcvol td, #njgnlfcvol th {
+#mjmhsdqpma thead, #mjmhsdqpma tbody, #mjmhsdqpma tfoot, #mjmhsdqpma tr, #mjmhsdqpma td, #mjmhsdqpma th {
   border-style: none;
 }
 
-#njgnlfcvol p {
+#mjmhsdqpma p {
   margin: 0;
   padding: 0;
 }
 
-#njgnlfcvol .gt_table {
+#mjmhsdqpma .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
   margin-left: auto;
   margin-right: auto;
   color: #333333;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: normal;
   font-style: normal;
   background-color: #FFFFFF;
@@ -578,12 +552,12 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   border-left-color: #D3D3D3;
 }
 
-#njgnlfcvol .gt_caption {
+#mjmhsdqpma .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#njgnlfcvol .gt_title {
+#mjmhsdqpma .gt_title {
   color: #333333;
   font-size: 15px;
   font-weight: bold;
@@ -595,9 +569,9 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   border-bottom-width: 0;
 }
 
-#njgnlfcvol .gt_subtitle {
+#mjmhsdqpma .gt_subtitle {
   color: #333333;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: initial;
   padding-top: 3px;
   padding-bottom: 5px;
@@ -607,7 +581,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   border-top-width: 0;
 }
 
-#njgnlfcvol .gt_heading {
+#mjmhsdqpma .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -619,13 +593,13 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   border-right-color: #D3D3D3;
 }
 
-#njgnlfcvol .gt_bottom_border {
+#mjmhsdqpma .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#njgnlfcvol .gt_col_headings {
+#mjmhsdqpma .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -640,7 +614,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   border-right-color: #D3D3D3;
 }
 
-#njgnlfcvol .gt_col_heading {
+#mjmhsdqpma .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -660,7 +634,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   overflow-x: hidden;
 }
 
-#njgnlfcvol .gt_column_spanner_outer {
+#mjmhsdqpma .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -672,15 +646,15 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   padding-right: 4px;
 }
 
-#njgnlfcvol .gt_column_spanner_outer:first-child {
+#mjmhsdqpma .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#njgnlfcvol .gt_column_spanner_outer:last-child {
+#mjmhsdqpma .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#njgnlfcvol .gt_column_spanner {
+#mjmhsdqpma .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #1B365D;
@@ -692,11 +666,11 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   width: 100%;
 }
 
-#njgnlfcvol .gt_spanner_row {
+#mjmhsdqpma .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#njgnlfcvol .gt_group_heading {
+#mjmhsdqpma .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -722,7 +696,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   text-align: left;
 }
 
-#njgnlfcvol .gt_empty_group_heading {
+#mjmhsdqpma .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -737,17 +711,17 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   vertical-align: middle;
 }
 
-#njgnlfcvol .gt_from_md > :first-child {
+#mjmhsdqpma .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#njgnlfcvol .gt_from_md > :last-child {
+#mjmhsdqpma .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#njgnlfcvol .gt_row {
-  padding-top: 5px;
-  padding-bottom: 5px;
+#mjmhsdqpma .gt_row {
+  padding-top: 4.5px;
+  padding-bottom: 4.5px;
   padding-left: 5px;
   padding-right: 5px;
   margin: 10px;
@@ -764,7 +738,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   overflow-x: hidden;
 }
 
-#njgnlfcvol .gt_stub {
+#mjmhsdqpma .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -777,7 +751,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   padding-right: 5px;
 }
 
-#njgnlfcvol .gt_stub_row_group {
+#mjmhsdqpma .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -791,15 +765,15 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   vertical-align: top;
 }
 
-#njgnlfcvol .gt_row_group_first td {
+#mjmhsdqpma .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#njgnlfcvol .gt_row_group_first th {
+#mjmhsdqpma .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#njgnlfcvol .gt_summary_row {
+#mjmhsdqpma .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -809,16 +783,16 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   padding-right: 5px;
 }
 
-#njgnlfcvol .gt_first_summary_row {
+#mjmhsdqpma .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#njgnlfcvol .gt_first_summary_row.thick {
+#mjmhsdqpma .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#njgnlfcvol .gt_last_summary_row {
+#mjmhsdqpma .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -828,7 +802,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   border-bottom-color: #D3D3D3;
 }
 
-#njgnlfcvol .gt_grand_summary_row {
+#mjmhsdqpma .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -838,7 +812,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   padding-right: 5px;
 }
 
-#njgnlfcvol .gt_first_grand_summary_row {
+#mjmhsdqpma .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -848,7 +822,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   border-top-color: #D3D3D3;
 }
 
-#njgnlfcvol .gt_last_grand_summary_row_top {
+#mjmhsdqpma .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -858,11 +832,11 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   border-bottom-color: #D3D3D3;
 }
 
-#njgnlfcvol .gt_striped {
+#mjmhsdqpma .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#njgnlfcvol .gt_table_body {
+#mjmhsdqpma .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -871,7 +845,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   border-bottom-color: #D3D3D3;
 }
 
-#njgnlfcvol .gt_footnotes {
+#mjmhsdqpma .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -885,7 +859,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   border-right-color: #D3D3D3;
 }
 
-#njgnlfcvol .gt_footnote {
+#mjmhsdqpma .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -894,7 +868,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   padding-right: 5px;
 }
 
-#njgnlfcvol .gt_sourcenotes {
+#mjmhsdqpma .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -908,7 +882,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   border-right-color: #D3D3D3;
 }
 
-#njgnlfcvol .gt_sourcenote {
+#mjmhsdqpma .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -916,72 +890,72 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
   padding-right: 5px;
 }
 
-#njgnlfcvol .gt_left {
+#mjmhsdqpma .gt_left {
   text-align: left;
 }
 
-#njgnlfcvol .gt_center {
+#mjmhsdqpma .gt_center {
   text-align: center;
 }
 
-#njgnlfcvol .gt_right {
+#mjmhsdqpma .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#njgnlfcvol .gt_font_normal {
+#mjmhsdqpma .gt_font_normal {
   font-weight: normal;
 }
 
-#njgnlfcvol .gt_font_bold {
+#mjmhsdqpma .gt_font_bold {
   font-weight: bold;
 }
 
-#njgnlfcvol .gt_font_italic {
+#mjmhsdqpma .gt_font_italic {
   font-style: italic;
 }
 
-#njgnlfcvol .gt_super {
+#mjmhsdqpma .gt_super {
   font-size: 65%;
 }
 
-#njgnlfcvol .gt_footnote_marks {
+#mjmhsdqpma .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#njgnlfcvol .gt_asterisk {
+#mjmhsdqpma .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#njgnlfcvol .gt_indent_1 {
+#mjmhsdqpma .gt_indent_1 {
   text-indent: 5px;
 }
 
-#njgnlfcvol .gt_indent_2 {
+#mjmhsdqpma .gt_indent_2 {
   text-indent: 10px;
 }
 
-#njgnlfcvol .gt_indent_3 {
+#mjmhsdqpma .gt_indent_3 {
   text-indent: 15px;
 }
 
-#njgnlfcvol .gt_indent_4 {
+#mjmhsdqpma .gt_indent_4 {
   text-indent: 20px;
 }
 
-#njgnlfcvol .gt_indent_5 {
+#mjmhsdqpma .gt_indent_5 {
   text-indent: 25px;
 }
 
-#njgnlfcvol .katex-display {
+#mjmhsdqpma .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#njgnlfcvol div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#mjmhsdqpma div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1067,7 +1041,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
 <tr class="odd">
 <td style="text-align: left;">Best spatial extrapolation and exceedance skill</td>
 <td style="text-align: left;">3-Model Log-Linear Pool (<code>BYM2 + SPAR-Forest + XGB-BYM2</code>)</td>
-<td style="text-align: left;">First on all 10 England Spatial CV metrics and first on Glasgow, with zero fitted meta-weights.</td>
+<td style="text-align: left;">First on deviance, RMSE, MAE, RR wRMSE, WIS95, conformal width, and exceedance AUC on England Spatial CV, and first on Glasgow, with zero fitted meta-weights.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Single-model surveillance</td>
@@ -1109,7 +1083,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
 <section id="sec-extensions" class="level2" data-number="9.5">
 <h2 data-number="9.5" class="anchored" data-anchor-id="sec-extensions"><span class="header-section-number">9.5</span> Recommended extensions</h2>
 <p>Extending the same evaluation protocol to Knorr-Held space-time interactions (<code>Type I-IV</code>), <code>CARBayesST</code>, and spatiotemporal <code>bigDM</code> would test whether cross-family pooling holds when forecasting future epidemic waves as well as unseen regions.</p>
-<p>Pairing XGB-BYM2 with overlapping <code>bigDM</code> regional partitions (<span class="math inline">\(k = 1\)</span>) could capture the London-to-South-West spatial SD heterogeneity seen in <a href="08-model-selection.html#fig-en-bigdm" class="quarto-xref">Figure&nbsp;<span>8.5</span></a> while keeping CPU runtimes within minutes.</p>
+<p>Pairing XGB-BYM2 with overlapping <code>bigDM</code> regional partitions (<span class="math inline">\(k = 1\)</span>) could capture the London-to-South-West spatial SD heterogeneity seen in <a href="08-model-selection.html#fig-en-bigdm" class="quarto-xref">Figure&nbsp;<span>8.6</span></a> while keeping CPU runtimes within minutes.</p>
 <p>Replicating the analysis on rare-cancer incidence and non-UK administrative geographies would test whether the narrow <code>0.3%</code> to <code>1.6%</code> single-model gap holds beyond UK respiratory mortality.</p>
 <hr>
 </section>
@@ -1125,7 +1099,7 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
 <section id="citation" class="level2" data-number="9.8">
 <h2 data-number="9.8" class="anchored" data-anchor-id="citation"><span class="header-section-number">9.8</span> Citation</h2>
 <blockquote class="blockquote">
-<p>Olande, C. (2026). <em>Small-Area Disease Risk Dynamics: Classical, Bayesian, Machine Learning, and Graph Models for Public Health</em>. GitHub. https://github.com/Chrisolande/spatial-disease-benchmark</p>
+<p>Olande, C. (2026). <em>Small-Area Disease Risk Dynamics: Classical, Bayesian, Machine Learning, and Graph Models for Public Health</em>. GitHub. https://github.com/Chrisolande/small-area-disease-risk-dynamics</p>
 </blockquote>
 
 
@@ -1612,115 +1586,118 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
       </a>          
   </div>
   <div class="nav-page nav-page-next">
+      <a href="../chapters/10-references.html" class="pagination-link" aria-label="References">
+        <span class="nav-page-text">References</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
   </div>
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1"></a><span class="fu"># Conclusion and Practical Decision Guide {#sec-conclusion}</span></span>
-<span id="cb2-2"><a href="#cb2-2"></a></span>
-<span id="cb2-3"><a href="#cb2-3"></a>When classical spatial econometrics, Bayesian hierarchical models, spatial machine learning, and graph neural networks run on the same real disease counts without synthetic home-field advantage, no single model dominates every metric. On England MSOA COVID-19 mortality ($N = 6{,}791$), single-model gains over a standard BYM2 prior stay modest (0.3% to 1.6%), much smaller than typical simulation headlines. The largest, most reliable gain comes from pooling three structurally different estimators: an equal 1/3 Log-Linear Pool of BYM2, SPAR-Forest, and XGB-BYM2 ranks first on all 10 primary England Spatial CV metrics (<span class="in">`deviance = 2.892`</span>, paired Wilcoxon $p = 0.0089$ vs. BYM2 and $p = 3.5 \times 10^{-11}$ vs. SPAR-Forest) and wins Greater Glasgow outright (<span class="in">`3.269`</span>).</span>
-<span id="cb2-4"><a href="#cb2-4"></a></span>
-<span id="cb2-5"><a href="#cb2-5"></a>---</span>
-<span id="cb2-6"><a href="#cb2-6"></a></span>
-<span id="cb2-7"><a href="#cb2-7"></a><span class="fu">## Summary of principal findings {#sec-findings}</span></span>
-<span id="cb2-8"><a href="#cb2-8"></a></span>
-<span id="cb2-9"><a href="#cb2-9"></a>Random CV distorts rankings. Moving from random 5-fold CV to regional hold-outs adds <span class="in">`+0.454`</span> mean Poisson deviance on England (up to <span class="in">`+0.691`</span>) and pulls Kendall's rank correlation down to $\tau = 0.371$ ($p = 0.054$; @tbl-rank-tests). Models chosen on random splits often favor local interpolation over genuine geographic generalization.</span>
-<span id="cb2-10"><a href="#cb2-10"></a></span>
-<span id="cb2-11"><a href="#cb2-11"></a>Variance misspecification breaks surveillance intervals. England COVID-19 counts show <span class="in">`3.11x`</span> Pearson overdispersion under a Poisson GLM, expecting only <span class="in">`40.8`</span> zeros against <span class="in">`195`</span> observed. Models without latent random effects or overdispersion parameters fail nominal 95% coverage in exact binomial tests: 2D P-Spline GAM (<span class="in">`80.1%`</span>, $p &lt; 0.001$) and Poisson GCN (<span class="in">`80.3%`</span>, $p &lt; 0.001$). Switching the neural loss to a learnable Negative Binomial head (<span class="in">`NB-GATv2`</span>) raises raw coverage to <span class="in">`93.8%`</span> on England and <span class="in">`95.9%`</span> ($p = 0.577$) on Glasgow.</span>
-<span id="cb2-12"><a href="#cb2-12"></a></span>
-<span id="cb2-13"><a href="#cb2-13"></a>Zero-parameter pooling beats stacking with few regions. Free simplex stacking weights beat equal pooling on i.i.d. Random CV (<span class="in">`2.424`</span> vs. <span class="in">`2.450`</span>), yet overfit regional shifts across only eight held-in English regions (<span class="in">`2.966`</span> vs. <span class="in">`2.892`</span>). Equal 1/3 pooling beats BYM2 in six of nine regions (@fig-en-ensemble-gain), with dense contiguous London standing as the only clear region where pure BYM2 still wins.</span>
-<span id="cb2-14"><a href="#cb2-14"></a></span>
-<span id="cb2-15"><a href="#cb2-15"></a>Tree-CAR fusion cleans up residuals. On England Random CV, XGB-BYM2 is the only model whose Pearson residuals show no significant spatial autocorrelation (<span class="in">`Moran's I = 0.0066, p = 0.19`</span>). It also produces the narrowest single-model split-conformal 95% intervals in both CV regimes (<span class="in">`15.28`</span> random, <span class="in">`15.89`</span> spatial).</span>
-<span id="cb2-16"><a href="#cb2-16"></a></span>
-<span id="cb2-17"><a href="#cb2-17"></a>Partitioned Bayes clears the MCMC wall. On London MSOAs ($N = 983$), <span class="in">`R-INLA`</span> finishes in <span class="in">`17.2s`</span> versus <span class="in">`98.2s`</span> for single-chain <span class="in">`CARBayes`</span> MCMC (<span class="in">`5.7x`</span> faster, RR Pearson $r = 0.998$, max $\hat{R} = 1.003$). Across all <span class="in">`6,791`</span> English MSOAs, partitioned <span class="in">`bigDM`</span> ($k = 1$ overlap) finishes in <span class="in">`90.9s`</span> (<span class="in">`515 MB`</span> RAM), with posterior spatial SD nearly doubling from London (<span class="in">`0.356`</span>) to the South West (<span class="in">`0.666`</span>).</span>
-<span id="cb2-18"><a href="#cb2-18"></a></span>
-<span id="cb2-19"><a href="#cb2-19"></a>---</span>
-<span id="cb2-20"><a href="#cb2-20"></a></span>
-<span id="cb2-21"><a href="#cb2-21"></a><span class="fu">## Winning model performance summary {#sec-performance}</span></span>
-<span id="cb2-22"><a href="#cb2-22"></a></span>
-<span id="cb2-25"><a href="#cb2-25"></a><span class="in">```{r}</span></span>
-<span id="cb2-26"><a href="#cb2-26"></a><span class="co">#| label: tbl-performance</span></span>
-<span id="cb2-27"><a href="#cb2-27"></a><span class="co">#| tbl-cap: "Headline spatial extrapolation results comparing the 3-Model Log-Linear Pool against the strongest single models."</span></span>
-<span id="cb2-28"><a href="#cb2-28"></a><span class="fu">source</span>(<span class="st">"../R/report_helpers.R"</span>)</span>
-<span id="cb2-29"><a href="#cb2-29"></a></span>
-<span id="cb2-30"><a href="#cb2-30"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
-<span id="cb2-31"><a href="#cb2-31"></a>  <span class="at">Metric =</span> <span class="fu">c</span>(</span>
-<span id="cb2-32"><a href="#cb2-32"></a>    <span class="st">"England Spatial CV Poisson deviance"</span>,</span>
-<span id="cb2-33"><a href="#cb2-33"></a>    <span class="st">"England Spatial CV count RMSE"</span>,</span>
-<span id="cb2-34"><a href="#cb2-34"></a>    <span class="st">"England Spatial CV count MAE"</span>,</span>
-<span id="cb2-35"><a href="#cb2-35"></a>    <span class="st">"England Spatial CV RR RMSE (E-weighted)"</span>,</span>
-<span id="cb2-36"><a href="#cb2-36"></a>    <span class="st">"England Spatial CV raw WIS95"</span>,</span>
-<span id="cb2-37"><a href="#cb2-37"></a>    <span class="st">"England Spatial CV conformal 95% width"</span>,</span>
-<span id="cb2-38"><a href="#cb2-38"></a>    <span class="st">"England Spatial CV exceedance AUC (RR &gt; 1.25)"</span>,</span>
-<span id="cb2-39"><a href="#cb2-39"></a>    <span class="st">"England Spatial CV exceedance Brier Skill Score"</span>,</span>
-<span id="cb2-40"><a href="#cb2-40"></a>    <span class="st">"England Random CV residual Moran's I"</span>,</span>
-<span id="cb2-41"><a href="#cb2-41"></a>    <span class="st">"Glasgow Spatial CV Poisson deviance"</span></span>
-<span id="cb2-42"><a href="#cb2-42"></a>  ),</span>
-<span id="cb2-43"><a href="#cb2-43"></a>  <span class="at">Result =</span> <span class="fu">c</span>(</span>
-<span id="cb2-44"><a href="#cb2-44"></a>    <span class="st">"2.892 (vs. 2.961 SPAR-Forest, p &lt; 0.001)"</span>,</span>
-<span id="cb2-45"><a href="#cb2-45"></a>    <span class="st">"4.842"</span>,</span>
-<span id="cb2-46"><a href="#cb2-46"></a>    <span class="st">"3.430"</span>,</span>
-<span id="cb2-47"><a href="#cb2-47"></a>    <span class="st">"0.681"</span>,</span>
-<span id="cb2-48"><a href="#cb2-48"></a>    <span class="st">"1.526"</span>,</span>
-<span id="cb2-49"><a href="#cb2-49"></a>    <span class="st">"15.74 (vs. 15.89 XGB-BYM2, 16.04 BYM2)"</span>,</span>
-<span id="cb2-50"><a href="#cb2-50"></a>    <span class="st">"0.773 (vs. 0.764 BYM2, z = 4.62, p &lt; 0.001)"</span>,</span>
-<span id="cb2-51"><a href="#cb2-51"></a>    <span class="st">"+0.177 (vs. +0.165 BYM2)"</span>,</span>
-<span id="cb2-52"><a href="#cb2-52"></a>    <span class="st">"0.0066, p = 0.19 (XGB-BYM2 only clean model)"</span>,</span>
-<span id="cb2-53"><a href="#cb2-53"></a>    <span class="st">"3.269 (vs. 3.320 SAR, 3.389 BYM2)"</span></span>
-<span id="cb2-54"><a href="#cb2-54"></a>  )</span>
-<span id="cb2-55"><a href="#cb2-55"></a>) <span class="sc">|&gt;</span></span>
-<span id="cb2-56"><a href="#cb2-56"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
-<span id="cb2-57"><a href="#cb2-57"></a>  <span class="fu">style_gt_pub</span>(<span class="at">title =</span> <span class="st">"Summary of Headline Statistical Results"</span>)</span>
-<span id="cb2-58"><a href="#cb2-58"></a><span class="in">```</span></span>
-<span id="cb2-59"><a href="#cb2-59"></a></span>
-<span id="cb2-60"><a href="#cb2-60"></a>---</span>
-<span id="cb2-61"><a href="#cb2-61"></a></span>
-<span id="cb2-62"><a href="#cb2-62"></a><span class="fu">## Practical model guide {#sec-guide}</span></span>
-<span id="cb2-63"><a href="#cb2-63"></a></span>
-<span id="cb2-64"><a href="#cb2-64"></a><span class="pp">|</span> Use case <span class="pp">|</span> Recommended model <span class="pp">|</span> Rationale <span class="pp">|</span></span>
-<span id="cb2-65"><a href="#cb2-65"></a><span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">|</span></span>
-<span id="cb2-66"><a href="#cb2-66"></a><span class="pp">|</span> Best spatial extrapolation and exceedance skill <span class="pp">|</span> 3-Model Log-Linear Pool (<span class="in">`BYM2 + SPAR-Forest + XGB-BYM2`</span>) <span class="pp">|</span> First on all 10 England Spatial CV metrics and first on Glasgow, with zero fitted meta-weights. <span class="pp">|</span></span>
-<span id="cb2-67"><a href="#cb2-67"></a><span class="pp">|</span> Single-model surveillance <span class="pp">|</span> BYM2 (<span class="in">`R-INLA`</span>, compact PC priors) <span class="pp">|</span> Proper count likelihood, <span class="in">`94.9%`</span> coverage ($p = 0.597$), direct exceedance probabilities, and best inside London. <span class="pp">|</span></span>
-<span id="cb2-68"><a href="#cb2-68"></a><span class="pp">|</span> Single-model nonlinear ML with clean residuals <span class="pp">|</span> SPAR-Forest or XGB-BYM2 <span class="pp">|</span> SPAR-Forest leads single models on England Spatial CV (<span class="in">`2.961`</span>); XGB-BYM2 removes random-CV clustering. <span class="pp">|</span></span>
-<span id="cb2-69"><a href="#cb2-69"></a><span class="pp">|</span> National scale ($N \ge 5{,}000$) with regional variance shifts <span class="pp">|</span> Regional BYM2 (<span class="in">`bigDM`</span>, $k = 1$ overlap) <span class="pp">|</span> Runs England in <span class="in">`90.9s`</span> (<span class="in">`515 MB`</span> RAM) while letting spatial SD and $\phi$ vary by region. <span class="pp">|</span></span>
-<span id="cb2-70"><a href="#cb2-70"></a><span class="pp">|</span> Fast neural baseline with calibrated intervals <span class="pp">|</span> NB-GATv2 (PyTorch T4) <span class="pp">|</span> Fixes Poisson-GNN under-coverage in <span class="in">`25-26s`</span>, though standalone deviance trails BYM2. <span class="pp">|</span></span>
-<span id="cb2-71"><a href="#cb2-71"></a><span class="pp">|</span> Exact MCMC verification ($N \le 1{,}000$) <span class="pp">|</span> Leroux CAR (<span class="in">`CARBayes`</span>) <span class="pp">|</span> Confirms <span class="in">`R-INLA`</span> Laplace accuracy on Glasgow and London with $\hat{R} &lt; 1.01$. <span class="pp">|</span></span>
-<span id="cb2-72"><a href="#cb2-72"></a></span>
-<span id="cb2-73"><a href="#cb2-73"></a>---</span>
-<span id="cb2-74"><a href="#cb2-74"></a></span>
-<span id="cb2-75"><a href="#cb2-75"></a><span class="fu">## Limitations {#sec-limitations}</span></span>
-<span id="cb2-76"><a href="#cb2-76"></a></span>
-<span id="cb2-77"><a href="#cb2-77"></a>All estimates apply to aggregate administrative zones (Glasgow Intermediate Zones and English MSOAs), not individuals. Area-level associations cannot be interpreted as individual causal effects, and redrawing polygon borders can change Moran's $I$ and local hotspot membership (MAUP).</span>
-<span id="cb2-78"><a href="#cb2-78"></a></span>
-<span id="cb2-79"><a href="#cb2-79"></a>Both datasets capture single cross-sectional windows (Glasgow 2010; England COVID-19 Wave 1). Results measure static geographic extrapolation across administrative lattices instead of temporal forecasting across evolving epidemic waves.</span>
-<span id="cb2-80"><a href="#cb2-80"></a></span>
-<span id="cb2-81"><a href="#cb2-81"></a>Stage-2 <span class="in">`R-INLA`</span> <span class="in">`generic1`</span> stays CPU-bound even when Stage-1 GATv2 finishes in <span class="in">`12-16s`</span> on a Tesla T4 GPU. Adding roughly <span class="in">`43,000`</span> non-planar covariate $k$-NN edges breaks Queen contiguity planarity and increases sparse Cholesky fill-in roughly 10x relative to plain BYM2.</span>
-<span id="cb2-82"><a href="#cb2-82"></a></span>
-<span id="cb2-83"><a href="#cb2-83"></a>Core sparse R baselines and Glasgow runs executed locally on a 4-thread Intel Core i5-3427U (<span class="in">`7.1 GiB`</span> RAM, capped at 3 threads). Heavy England XGB-BYM2, NB-GATv2, GATv2-BYM2, and <span class="in">`bigDM`</span> runs used a Kaggle GPU session (4 vCPUs, 31 GiB RAM, Tesla T4 GPU).</span>
-<span id="cb2-84"><a href="#cb2-84"></a></span>
-<span id="cb2-85"><a href="#cb2-85"></a>---</span>
-<span id="cb2-86"><a href="#cb2-86"></a></span>
-<span id="cb2-87"><a href="#cb2-87"></a><span class="fu">## Recommended extensions {#sec-extensions}</span></span>
-<span id="cb2-88"><a href="#cb2-88"></a></span>
-<span id="cb2-89"><a href="#cb2-89"></a>Extending the same evaluation protocol to Knorr-Held space-time interactions (<span class="in">`Type I-IV`</span>), <span class="in">`CARBayesST`</span>, and spatiotemporal <span class="in">`bigDM`</span> would test whether cross-family pooling holds when forecasting future epidemic waves as well as unseen regions.</span>
-<span id="cb2-90"><a href="#cb2-90"></a></span>
-<span id="cb2-91"><a href="#cb2-91"></a>Pairing XGB-BYM2 with overlapping <span class="in">`bigDM`</span> regional partitions ($k = 1$) could capture the London-to-South-West spatial SD heterogeneity seen in @fig-en-bigdm while keeping CPU runtimes within minutes.</span>
-<span id="cb2-92"><a href="#cb2-92"></a></span>
-<span id="cb2-93"><a href="#cb2-93"></a>Replicating the analysis on rare-cancer incidence and non-UK administrative geographies would test whether the narrow <span class="in">`0.3%`</span> to <span class="in">`1.6%`</span> single-model gap holds beyond UK respiratory mortality.</span>
-<span id="cb2-94"><a href="#cb2-94"></a></span>
-<span id="cb2-95"><a href="#cb2-95"></a>---</span>
-<span id="cb2-96"><a href="#cb2-96"></a></span>
-<span id="cb2-97"><a href="#cb2-97"></a><span class="fu">## Reproducibility {#sec-repro}</span></span>
-<span id="cb2-98"><a href="#cb2-98"></a></span>
-<span id="cb2-99"><a href="#cb2-99"></a>The global seed is locked to <span class="in">`20261229L`</span> across R (<span class="in">`set.seed`</span>), <span class="in">`spatialsample`</span>, <span class="in">`ranger`</span>, <span class="in">`xgboost`</span>, <span class="in">`INLA`</span>, <span class="in">`CARBayes`</span>, <span class="in">`numpy`</span>, and <span class="in">`torch`</span>. Formal hypothesis tests and chapter-level visuals come from <span class="in">`R/11_monograph_stats_and_charts.R`</span>, and <span class="in">`quarto render`</span> rebuilds this book into <span class="in">`docs/`</span>. Heavy binary <span class="in">`.rds`</span> artifacts stay out of Git via <span class="in">`.gitignore`</span>, while compact scorecards (<span class="in">`outputs/metrics/`</span>) and publication figures (<span class="in">`outputs/figures/`</span>) remain versioned for inspection.</span>
-<span id="cb2-100"><a href="#cb2-100"></a></span>
-<span id="cb2-101"><a href="#cb2-101"></a>---</span>
-<span id="cb2-102"><a href="#cb2-102"></a></span>
-<span id="cb2-103"><a href="#cb2-103"></a><span class="fu">## Closing statement {#sec-closing}</span></span>
-<span id="cb2-104"><a href="#cb2-104"></a></span>
-<span id="cb2-105"><a href="#cb2-105"></a>When topology is audited, leakage is closed, assumptions are tested formally, and extrapolation is measured honestly across whole regions, no single model family wins everything. A zero-parameter equal pool combining BYM2, SPAR-Forest, and XGB-BYM2 delivers the strongest accuracy, calibration, and exceedance skill on both datasets.</span>
-<span id="cb2-106"><a href="#cb2-106"></a></span>
-<span id="cb2-107"><a href="#cb2-107"></a><span class="fu">## Citation</span></span>
-<span id="cb2-108"><a href="#cb2-108"></a></span>
-<span id="cb2-109"><a href="#cb2-109"></a><span class="at">&gt; Olande, C. (2026). *Small-Area Disease Risk Dynamics: Classical, Bayesian, Machine Learning, and Graph Models for Public Health*. GitHub. https://github.com/Chrisolande/spatial-disease-benchmark</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1"></a><span class="fu"># Conclusion and Practical Decision Guide {#sec-conclusion}</span></span>
+<span id="cb1-2"><a href="#cb1-2"></a></span>
+<span id="cb1-3"><a href="#cb1-3"></a>When classical spatial econometrics, Bayesian hierarchical models, spatial machine learning, and graph neural networks run on the same real disease counts without synthetic home-field advantage, no single model dominates every metric. On England MSOA COVID-19 mortality ($N = 6{,}791$), single-model gains over a standard BYM2 prior stay modest (0.3% to 1.6%), much smaller than typical simulation headlines. The largest, most reliable gain comes from pooling three structurally different estimators: an equal 1/3 Log-Linear Pool of BYM2, SPAR-Forest, and XGB-BYM2 ranks first on 8 of 10 primary England Spatial CV metrics (<span class="in">`deviance = 2.892`</span>, RMSE <span class="in">`4.842`</span>, MAE <span class="in">`3.430`</span>, RR wRMSE <span class="in">`0.681`</span>, WIS95 <span class="in">`1.526`</span>, conformal width <span class="in">`15.74`</span>; while <span class="in">`SPAR-Forest`</span> edges it on residual Moran's *I* <span class="in">`0.1565`</span> vs <span class="in">`0.1573`</span>, and <span class="in">`BYM2`</span> is closer to nominal 95% raw coverage at <span class="in">`94.9%`</span> vs <span class="in">`96.8%`</span>) and wins Greater Glasgow outright (<span class="in">`3.269`</span>).</span>
+<span id="cb1-4"><a href="#cb1-4"></a></span>
+<span id="cb1-5"><a href="#cb1-5"></a>---</span>
+<span id="cb1-6"><a href="#cb1-6"></a></span>
+<span id="cb1-7"><a href="#cb1-7"></a><span class="fu">## Summary of principal findings {#sec-findings}</span></span>
+<span id="cb1-8"><a href="#cb1-8"></a></span>
+<span id="cb1-9"><a href="#cb1-9"></a>Random CV distorts rankings. Moving from random 5-fold CV to regional hold-outs adds <span class="in">`+0.454`</span> mean Poisson deviance on England (up to <span class="in">`+0.691`</span>) and pulls Kendall's rank correlation down to $\tau = 0.371$ ($p = 0.054$; @tbl-rank-tests). Models chosen on random splits often favor local interpolation over genuine geographic generalization.</span>
+<span id="cb1-10"><a href="#cb1-10"></a></span>
+<span id="cb1-11"><a href="#cb1-11"></a>Variance misspecification breaks surveillance intervals. England COVID-19 counts show <span class="in">`3.11x`</span> Pearson overdispersion under a Poisson GLM, expecting only <span class="in">`40.8`</span> zeros against <span class="in">`195`</span> observed. Models without latent random effects or overdispersion parameters fail nominal 95% coverage in exact binomial tests: 2D P-Spline GAM (<span class="in">`80.1%`</span>, $p &lt; 0.001$) and Poisson GCN (<span class="in">`80.3%`</span>, $p &lt; 0.001$). Switching the neural loss to a learnable Negative Binomial head (<span class="in">`NB-GATv2`</span>) raises raw coverage to <span class="in">`93.8%`</span> on England and <span class="in">`95.9%`</span> ($p = 0.577$) on Glasgow.</span>
+<span id="cb1-12"><a href="#cb1-12"></a></span>
+<span id="cb1-13"><a href="#cb1-13"></a>Zero-parameter pooling beats stacking with few regions. Free simplex stacking weights beat equal pooling on i.i.d. Random CV (<span class="in">`2.424`</span> vs. <span class="in">`2.450`</span>), yet overfit regional shifts across only eight held-in English regions (<span class="in">`2.966`</span> vs. <span class="in">`2.892`</span>). Equal 1/3 pooling beats BYM2 in six of nine regions (@fig-en-ensemble-gain), with dense contiguous London standing as the only clear region where pure BYM2 still wins.</span>
+<span id="cb1-14"><a href="#cb1-14"></a></span>
+<span id="cb1-15"><a href="#cb1-15"></a>Tree-CAR fusion cleans up residuals. On England Random CV, XGB-BYM2 is the only model whose Pearson residuals show no significant spatial autocorrelation (<span class="in">`Moran's I = 0.0066, p = 0.19`</span>). It also produces the narrowest single-model split-conformal 95% intervals in both CV regimes (<span class="in">`15.28`</span> random, <span class="in">`15.89`</span> spatial).</span>
+<span id="cb1-16"><a href="#cb1-16"></a></span>
+<span id="cb1-17"><a href="#cb1-17"></a>Partitioned Bayes clears the MCMC wall. On London MSOAs ($N = 983$), <span class="in">`R-INLA`</span> finishes in <span class="in">`17.2s`</span> versus <span class="in">`98.2s`</span> for single-chain <span class="in">`CARBayes`</span> MCMC (<span class="in">`5.7x`</span> faster, RR Pearson $r = 0.998$, max $\hat{R} = 1.003$). Across all <span class="in">`6,791`</span> English MSOAs, partitioned <span class="in">`bigDM`</span> ($k = 1$ overlap) finishes in <span class="in">`90.9s`</span> (<span class="in">`515 MB`</span> RAM), with posterior spatial SD nearly doubling from London (<span class="in">`0.356`</span>) to the South West (<span class="in">`0.666`</span>).</span>
+<span id="cb1-18"><a href="#cb1-18"></a></span>
+<span id="cb1-19"><a href="#cb1-19"></a>---</span>
+<span id="cb1-20"><a href="#cb1-20"></a></span>
+<span id="cb1-21"><a href="#cb1-21"></a><span class="fu">## Winning model performance summary {#sec-performance}</span></span>
+<span id="cb1-22"><a href="#cb1-22"></a></span>
+<span id="cb1-25"><a href="#cb1-25"></a><span class="in">```{r}</span></span>
+<span id="cb1-26"><a href="#cb1-26"></a><span class="co">#| label: tbl-performance</span></span>
+<span id="cb1-27"><a href="#cb1-27"></a><span class="co">#| tbl-cap: "Headline spatial extrapolation results comparing the 3-Model Log-Linear Pool against the strongest single models."</span></span>
+<span id="cb1-28"><a href="#cb1-28"></a><span class="fu">source</span>(<span class="st">"../R/report_helpers.R"</span>)</span>
+<span id="cb1-29"><a href="#cb1-29"></a></span>
+<span id="cb1-30"><a href="#cb1-30"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb1-31"><a href="#cb1-31"></a>  <span class="at">Metric =</span> <span class="fu">c</span>(</span>
+<span id="cb1-32"><a href="#cb1-32"></a>    <span class="st">"England Spatial CV Poisson deviance"</span>,</span>
+<span id="cb1-33"><a href="#cb1-33"></a>    <span class="st">"England Spatial CV count RMSE"</span>,</span>
+<span id="cb1-34"><a href="#cb1-34"></a>    <span class="st">"England Spatial CV count MAE"</span>,</span>
+<span id="cb1-35"><a href="#cb1-35"></a>    <span class="st">"England Spatial CV RR RMSE (E-weighted)"</span>,</span>
+<span id="cb1-36"><a href="#cb1-36"></a>    <span class="st">"England Spatial CV raw WIS95"</span>,</span>
+<span id="cb1-37"><a href="#cb1-37"></a>    <span class="st">"England Spatial CV conformal 95% width"</span>,</span>
+<span id="cb1-38"><a href="#cb1-38"></a>    <span class="st">"England Spatial CV exceedance AUC (RR &gt; 1.25)"</span>,</span>
+<span id="cb1-39"><a href="#cb1-39"></a>    <span class="st">"England Spatial CV exceedance Brier Skill Score"</span>,</span>
+<span id="cb1-40"><a href="#cb1-40"></a>    <span class="st">"England Random CV residual Moran's I"</span>,</span>
+<span id="cb1-41"><a href="#cb1-41"></a>    <span class="st">"Glasgow Spatial CV Poisson deviance"</span></span>
+<span id="cb1-42"><a href="#cb1-42"></a>  ),</span>
+<span id="cb1-43"><a href="#cb1-43"></a>  <span class="at">Result =</span> <span class="fu">c</span>(</span>
+<span id="cb1-44"><a href="#cb1-44"></a>    <span class="st">"2.892 (vs. 2.961 SPAR-Forest, p &lt; 0.001)"</span>,</span>
+<span id="cb1-45"><a href="#cb1-45"></a>    <span class="st">"4.842"</span>,</span>
+<span id="cb1-46"><a href="#cb1-46"></a>    <span class="st">"3.430"</span>,</span>
+<span id="cb1-47"><a href="#cb1-47"></a>    <span class="st">"0.681"</span>,</span>
+<span id="cb1-48"><a href="#cb1-48"></a>    <span class="st">"1.526"</span>,</span>
+<span id="cb1-49"><a href="#cb1-49"></a>    <span class="st">"15.74 (vs. 15.89 XGB-BYM2, 16.04 BYM2)"</span>,</span>
+<span id="cb1-50"><a href="#cb1-50"></a>    <span class="st">"0.773 (vs. 0.764 BYM2, z = 4.62, p &lt; 0.001)"</span>,</span>
+<span id="cb1-51"><a href="#cb1-51"></a>    <span class="st">"+0.177 (vs. +0.165 BYM2)"</span>,</span>
+<span id="cb1-52"><a href="#cb1-52"></a>    <span class="st">"0.0066, p = 0.19 (XGB-BYM2 only clean model)"</span>,</span>
+<span id="cb1-53"><a href="#cb1-53"></a>    <span class="st">"3.269 (vs. 3.320 SAR, 3.389 BYM2)"</span></span>
+<span id="cb1-54"><a href="#cb1-54"></a>  )</span>
+<span id="cb1-55"><a href="#cb1-55"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb1-56"><a href="#cb1-56"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb1-57"><a href="#cb1-57"></a>  <span class="fu">style_gt_pub</span>(<span class="at">title =</span> <span class="st">"Summary of Headline Statistical Results"</span>)</span>
+<span id="cb1-58"><a href="#cb1-58"></a><span class="in">```</span></span>
+<span id="cb1-59"><a href="#cb1-59"></a></span>
+<span id="cb1-60"><a href="#cb1-60"></a>---</span>
+<span id="cb1-61"><a href="#cb1-61"></a></span>
+<span id="cb1-62"><a href="#cb1-62"></a><span class="fu">## Practical model guide {#sec-guide}</span></span>
+<span id="cb1-63"><a href="#cb1-63"></a></span>
+<span id="cb1-64"><a href="#cb1-64"></a><span class="pp">|</span> Use case <span class="pp">|</span> Recommended model <span class="pp">|</span> Rationale <span class="pp">|</span></span>
+<span id="cb1-65"><a href="#cb1-65"></a><span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">|</span></span>
+<span id="cb1-66"><a href="#cb1-66"></a><span class="pp">|</span> Best spatial extrapolation and exceedance skill <span class="pp">|</span> 3-Model Log-Linear Pool (<span class="in">`BYM2 + SPAR-Forest + XGB-BYM2`</span>) <span class="pp">|</span> First on deviance, RMSE, MAE, RR wRMSE, WIS95, conformal width, and exceedance AUC on England Spatial CV, and first on Glasgow, with zero fitted meta-weights. <span class="pp">|</span></span>
+<span id="cb1-67"><a href="#cb1-67"></a><span class="pp">|</span> Single-model surveillance <span class="pp">|</span> BYM2 (<span class="in">`R-INLA`</span>, compact PC priors) <span class="pp">|</span> Proper count likelihood, <span class="in">`94.9%`</span> coverage ($p = 0.597$), direct exceedance probabilities, and best inside London. <span class="pp">|</span></span>
+<span id="cb1-68"><a href="#cb1-68"></a><span class="pp">|</span> Single-model nonlinear ML with clean residuals <span class="pp">|</span> SPAR-Forest or XGB-BYM2 <span class="pp">|</span> SPAR-Forest leads single models on England Spatial CV (<span class="in">`2.961`</span>); XGB-BYM2 removes random-CV clustering. <span class="pp">|</span></span>
+<span id="cb1-69"><a href="#cb1-69"></a><span class="pp">|</span> National scale ($N \ge 5{,}000$) with regional variance shifts <span class="pp">|</span> Regional BYM2 (<span class="in">`bigDM`</span>, $k = 1$ overlap) <span class="pp">|</span> Runs England in <span class="in">`90.9s`</span> (<span class="in">`515 MB`</span> RAM) while letting spatial SD and $\phi$ vary by region. <span class="pp">|</span></span>
+<span id="cb1-70"><a href="#cb1-70"></a><span class="pp">|</span> Fast neural baseline with calibrated intervals <span class="pp">|</span> NB-GATv2 (PyTorch T4) <span class="pp">|</span> Fixes Poisson-GNN under-coverage in <span class="in">`25-26s`</span>, though standalone deviance trails BYM2. <span class="pp">|</span></span>
+<span id="cb1-71"><a href="#cb1-71"></a><span class="pp">|</span> Exact MCMC verification ($N \le 1{,}000$) <span class="pp">|</span> Leroux CAR (<span class="in">`CARBayes`</span>) <span class="pp">|</span> Confirms <span class="in">`R-INLA`</span> Laplace accuracy on Glasgow and London with $\hat{R} &lt; 1.01$. <span class="pp">|</span></span>
+<span id="cb1-72"><a href="#cb1-72"></a></span>
+<span id="cb1-73"><a href="#cb1-73"></a>---</span>
+<span id="cb1-74"><a href="#cb1-74"></a></span>
+<span id="cb1-75"><a href="#cb1-75"></a><span class="fu">## Limitations {#sec-limitations}</span></span>
+<span id="cb1-76"><a href="#cb1-76"></a></span>
+<span id="cb1-77"><a href="#cb1-77"></a>All estimates apply to aggregate administrative zones (Glasgow Intermediate Zones and English MSOAs), not individuals. Area-level associations cannot be interpreted as individual causal effects, and redrawing polygon borders can change Moran's $I$ and local hotspot membership (MAUP).</span>
+<span id="cb1-78"><a href="#cb1-78"></a></span>
+<span id="cb1-79"><a href="#cb1-79"></a>Both datasets capture single cross-sectional windows (Glasgow 2010; England COVID-19 Wave 1). Results measure static geographic extrapolation across administrative lattices instead of temporal forecasting across evolving epidemic waves.</span>
+<span id="cb1-80"><a href="#cb1-80"></a></span>
+<span id="cb1-81"><a href="#cb1-81"></a>Stage-2 <span class="in">`R-INLA`</span> <span class="in">`generic1`</span> stays CPU-bound even when Stage-1 GATv2 finishes in <span class="in">`12-16s`</span> on a Tesla T4 GPU. Adding roughly <span class="in">`43,000`</span> non-planar covariate $k$-NN edges breaks Queen contiguity planarity and increases sparse Cholesky fill-in roughly 10x relative to plain BYM2.</span>
+<span id="cb1-82"><a href="#cb1-82"></a></span>
+<span id="cb1-83"><a href="#cb1-83"></a>Core sparse R baselines and Glasgow runs executed locally on a 4-thread Intel Core i5-3427U (<span class="in">`7.1 GiB`</span> RAM, capped at 3 threads). Heavy England XGB-BYM2, NB-GATv2, GATv2-BYM2, and <span class="in">`bigDM`</span> runs used a Kaggle GPU session (4 vCPUs, 31 GiB RAM, Tesla T4 GPU).</span>
+<span id="cb1-84"><a href="#cb1-84"></a></span>
+<span id="cb1-85"><a href="#cb1-85"></a>---</span>
+<span id="cb1-86"><a href="#cb1-86"></a></span>
+<span id="cb1-87"><a href="#cb1-87"></a><span class="fu">## Recommended extensions {#sec-extensions}</span></span>
+<span id="cb1-88"><a href="#cb1-88"></a></span>
+<span id="cb1-89"><a href="#cb1-89"></a>Extending the same evaluation protocol to Knorr-Held space-time interactions (<span class="in">`Type I-IV`</span>), <span class="in">`CARBayesST`</span>, and spatiotemporal <span class="in">`bigDM`</span> would test whether cross-family pooling holds when forecasting future epidemic waves as well as unseen regions.</span>
+<span id="cb1-90"><a href="#cb1-90"></a></span>
+<span id="cb1-91"><a href="#cb1-91"></a>Pairing XGB-BYM2 with overlapping <span class="in">`bigDM`</span> regional partitions ($k = 1$) could capture the London-to-South-West spatial SD heterogeneity seen in @fig-en-bigdm while keeping CPU runtimes within minutes.</span>
+<span id="cb1-92"><a href="#cb1-92"></a></span>
+<span id="cb1-93"><a href="#cb1-93"></a>Replicating the analysis on rare-cancer incidence and non-UK administrative geographies would test whether the narrow <span class="in">`0.3%`</span> to <span class="in">`1.6%`</span> single-model gap holds beyond UK respiratory mortality.</span>
+<span id="cb1-94"><a href="#cb1-94"></a></span>
+<span id="cb1-95"><a href="#cb1-95"></a>---</span>
+<span id="cb1-96"><a href="#cb1-96"></a></span>
+<span id="cb1-97"><a href="#cb1-97"></a><span class="fu">## Reproducibility {#sec-repro}</span></span>
+<span id="cb1-98"><a href="#cb1-98"></a></span>
+<span id="cb1-99"><a href="#cb1-99"></a>The global seed is locked to <span class="in">`20261229L`</span> across R (<span class="in">`set.seed`</span>), <span class="in">`spatialsample`</span>, <span class="in">`ranger`</span>, <span class="in">`xgboost`</span>, <span class="in">`INLA`</span>, <span class="in">`CARBayes`</span>, <span class="in">`numpy`</span>, and <span class="in">`torch`</span>. Formal hypothesis tests and chapter-level visuals come from <span class="in">`R/11_monograph_stats_and_charts.R`</span>, and <span class="in">`quarto render`</span> rebuilds this book into <span class="in">`docs/`</span>. Heavy binary <span class="in">`.rds`</span> artifacts stay out of Git via <span class="in">`.gitignore`</span>, while compact scorecards (<span class="in">`outputs/metrics/`</span>) and publication figures (<span class="in">`outputs/figures/`</span>) remain versioned for inspection.</span>
+<span id="cb1-100"><a href="#cb1-100"></a></span>
+<span id="cb1-101"><a href="#cb1-101"></a>---</span>
+<span id="cb1-102"><a href="#cb1-102"></a></span>
+<span id="cb1-103"><a href="#cb1-103"></a><span class="fu">## Closing statement {#sec-closing}</span></span>
+<span id="cb1-104"><a href="#cb1-104"></a></span>
+<span id="cb1-105"><a href="#cb1-105"></a>When topology is audited, leakage is closed, assumptions are tested formally, and extrapolation is measured honestly across whole regions, no single model family wins everything. A zero-parameter equal pool combining BYM2, SPAR-Forest, and XGB-BYM2 delivers the strongest accuracy, calibration, and exceedance skill on both datasets.</span>
+<span id="cb1-106"><a href="#cb1-106"></a></span>
+<span id="cb1-107"><a href="#cb1-107"></a><span class="fu">## Citation</span></span>
+<span id="cb1-108"><a href="#cb1-108"></a></span>
+<span id="cb1-109"><a href="#cb1-109"></a><span class="at">&gt; Olande, C. (2026). *Small-Area Disease Risk Dynamics: Classical, Bayesian, Machine Learning, and Graph Models for Public Health*. GitHub. https://github.com/Chrisolande/small-area-disease-risk-dynamics</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
@@ -1728,5 +1705,5 @@ Table&nbsp;9.1: Headline spatial extrapolation results comparing the 3-Model Log
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/blob/main/chapters/09-conclusion.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer><script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Chrisolande/small-area-disease-risk-dynamics/blob/main/chapters/09-conclusion.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/Chrisolande/small-area-disease-risk-dynamics/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer><script src="../site_libs/quarto-html/zenscroll-min.js"></script>
 </body></html>

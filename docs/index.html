@@ -334,7 +334,7 @@ window.Quarto = {
     <div class="sidebar-title mb-0 py-0">
       <a href="./">Small-Area Disease Risk Dynamics</a> 
         <div class="sidebar-tools-main">
-    <a href="https://github.com/Chrisolande/spatial-disease-benchmark" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+    <a href="https://github.com/Chrisolande/small-area-disease-risk-dynamics" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
 </div>
     </div>
@@ -439,6 +439,12 @@ window.Quarto = {
  <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Conclusion and Practical Decision Guide</span></span></a>
   </div>
 </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./chapters/10-references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
     </ul>
     </div>
 </nav>
@@ -455,7 +461,7 @@ window.Quarto = {
   <li><a href="#technical-highlights" id="toc-technical-highlights" class="nav-link" data-scroll-target="#technical-highlights">Technical highlights</a></li>
   </ul></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/blob/main/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+<div class="toc-actions"><ul><li><a href="https://github.com/Chrisolande/small-area-disease-risk-dynamics/blob/main/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/Chrisolande/small-area-disease-risk-dynamics/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <div class="quarto-about-solana column-body">
@@ -486,7 +492,7 @@ window.Quarto = {
   </div>
   </div>
 </header> <div class="about-links">
-  <a href="https://github.com/Chrisolande/spatial-disease-benchmark" class="about-link" rel="" target="">
+  <a href="https://github.com/Chrisolande/small-area-disease-risk-dynamics" class="about-link" rel="" target="">
     <i class="bi bi-github"></i>
      <span class="about-link-text">Source Code</span>
   </a>
@@ -540,7 +546,7 @@ Y_i \mid \mu_i \sim \text{Poisson}(\mu_i), \qquad \log(\mu_i) = \log(E_i) + \mat
 <p>Every main claim is backed by a formal test: paired Wilcoxon signed-rank and bootstrap tests on Poisson deviance differences, exact binomial tests for 95% interval coverage, paired bootstrap AUC tests on exceedance probabilities, Kendall’s <span class="math inline">\(\tau\)</span> and Spearman’s <span class="math inline">\(\rho\)</span> rank-reversal tests, overdispersion audits, and 999-permutation Moran’s <span class="math inline">\(I\)</span> tests on both <code>W_queen</code> and <code>W_knn6</code>.</p>
 </div>
 <div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
-<p>On England Leave-Region-Out CV, the 3-Model Log-Linear Pool ranks first on all 10 primary metrics. Mean Poisson deviance falls to 2.892 (0.069 below the best single model, SPAR-Forest at 2.961), count RMSE to 4.842, MAE to 3.430, RR RMSE to 0.681, raw <code>WIS95</code> to 1.526, and conformal 95% width to 15.74, while exceedance AUC reaches 0.773 and Brier Skill Score reaches +0.177. On Glasgow Spatial CV it also ranks first (3.269 vs.&nbsp;3.320 for Spatial Lag and 3.389 for BYM2).</p>
+<p>On England Leave-Region-Out CV, the 3-Model Log-Linear Pool leads on 8 of 10 primary metrics. Mean Poisson deviance falls to 2.892 (0.069 below the best single model, SPAR-Forest at 2.961), count RMSE to 4.842, MAE to 3.430, RR RMSE to 0.681, raw <code>WIS95</code> to 1.526, and conformal 95% width to 15.74, while exceedance AUC reaches 0.773 and Brier Skill Score reaches +0.177 (SPAR-Forest edges it slightly on residual Moran’s <em>I</em>, <code>0.1565</code> vs <code>0.1573</code>, and BYM2 is closer to nominal 95% raw coverage, <code>94.9%</code> vs <code>96.8%</code>). On Glasgow Spatial CV it also ranks first (3.269 vs.&nbsp;3.320 for Spatial Lag and 3.389 for BYM2).</p>
 <p>Equal 1/3 weights beat learned stacking on Leave-Region-Out CV because fitting five free simplex weights across eight held-in regions overfits regional shifts (2.966 vs.&nbsp;2.892). Learned stacking wins only on i.i.d. Random CV (2.424). Across England, the pool beats BYM2 in six of nine regions; BYM2 still leads inside dense contiguous London.</p>
 <p>Switching the standalone GNN from a Poisson loss to a Negative Binomial head with GATv2 attention (25-26s on Tesla T4) raises raw 95% coverage from 82.6% to 95.8% (random) and 80.3% to 93.8% (spatial). <code>WIS95</code> falls from 1.689 to 1.505 (random) and 1.833 to 1.650 (spatial).</p>
 <p>On Random CV, XGB-BYM2 is the only model with no significant residual spatial autocorrelation (Moran’s <span class="math inline">\(I = 0.0066, p = 0.19\)</span>), and it has the narrowest single-model conformal 95% intervals in both regimes (15.28 random, 15.89 spatial).</p>
@@ -1033,13 +1039,13 @@ Y_i \mid \mu_i \sim \text{Poisson}(\mu_i), \qquad \log(\mu_i) = \log(E_i) + \mat
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1"></a><span class="co">---</span></span>
 <span id="cb1-2"><a href="#cb1-2"></a><span class="an">pagetitle:</span><span class="co"> "Small-Area Disease Risk Dynamics"</span></span>
-<span id="cb1-3"><a href="#cb1-3"></a><span class="an">date:</span><span class="co"> today</span></span>
+<span id="cb1-3"><a href="#cb1-3"></a><span class="an">date:</span><span class="co"> "2026-12-31"</span></span>
 <span id="cb1-4"><a href="#cb1-4"></a><span class="an">about:</span></span>
 <span id="cb1-5"><a href="#cb1-5"></a><span class="co">  template: solana</span></span>
 <span id="cb1-6"><a href="#cb1-6"></a><span class="co">  links:</span></span>
 <span id="cb1-7"><a href="#cb1-7"></a><span class="co">    - icon: github</span></span>
 <span id="cb1-8"><a href="#cb1-8"></a><span class="co">      text: Source Code</span></span>
-<span id="cb1-9"><a href="#cb1-9"></a><span class="co">      href: https://github.com/Chrisolande/spatial-disease-benchmark</span></span>
+<span id="cb1-9"><a href="#cb1-9"></a><span class="co">      href: https://github.com/Chrisolande/small-area-disease-risk-dynamics</span></span>
 <span id="cb1-10"><a href="#cb1-10"></a><span class="co">    - icon: linkedin</span></span>
 <span id="cb1-11"><a href="#cb1-11"></a><span class="co">      text: LinkedIn</span></span>
 <span id="cb1-12"><a href="#cb1-12"></a><span class="co">      href: https://www.linkedin.com/in/chris-olande-6557a3238/</span></span>
@@ -1109,7 +1115,7 @@ Y_i \mid \mu_i \sim \text{Poisson}(\mu_i), \qquad \log(\mu_i) = \log(E_i) + \mat
 <span id="cb1-78"><a href="#cb1-78"></a></span>
 <span id="cb1-79"><a href="#cb1-79"></a><span class="fu">### Main results</span></span>
 <span id="cb1-80"><a href="#cb1-80"></a></span>
-<span id="cb1-81"><a href="#cb1-81"></a>On England Leave-Region-Out CV, the 3-Model Log-Linear Pool ranks first on all 10 primary metrics. Mean Poisson deviance falls to 2.892 (0.069 below the best single model, SPAR-Forest at 2.961), count RMSE to 4.842, MAE to 3.430, RR RMSE to 0.681, raw <span class="in">`WIS95`</span> to 1.526, and conformal 95% width to 15.74, while exceedance AUC reaches 0.773 and Brier Skill Score reaches +0.177. On Glasgow Spatial CV it also ranks first (3.269 vs. 3.320 for Spatial Lag and 3.389 for BYM2).</span>
+<span id="cb1-81"><a href="#cb1-81"></a>On England Leave-Region-Out CV, the 3-Model Log-Linear Pool leads on 8 of 10 primary metrics. Mean Poisson deviance falls to 2.892 (0.069 below the best single model, SPAR-Forest at 2.961), count RMSE to 4.842, MAE to 3.430, RR RMSE to 0.681, raw <span class="in">`WIS95`</span> to 1.526, and conformal 95% width to 15.74, while exceedance AUC reaches 0.773 and Brier Skill Score reaches +0.177 (SPAR-Forest edges it slightly on residual Moran's *I*, <span class="in">`0.1565`</span> vs <span class="in">`0.1573`</span>, and BYM2 is closer to nominal 95% raw coverage, <span class="in">`94.9%`</span> vs <span class="in">`96.8%`</span>). On Glasgow Spatial CV it also ranks first (3.269 vs. 3.320 for Spatial Lag and 3.389 for BYM2).</span>
 <span id="cb1-82"><a href="#cb1-82"></a></span>
 <span id="cb1-83"><a href="#cb1-83"></a>Equal 1/3 weights beat learned stacking on Leave-Region-Out CV because fitting five free simplex weights across eight held-in regions overfits regional shifts (2.966 vs. 2.892). Learned stacking wins only on i.i.d. Random CV (2.424). Across England, the pool beats BYM2 in six of nine regions; BYM2 still leads inside dense contiguous London.</span>
 <span id="cb1-84"><a href="#cb1-84"></a></span>
@@ -1127,5 +1133,5 @@ Y_i \mid \mu_i \sim \text{Poisson}(\mu_i), \qquad \log(\mu_i) = \log(E_i) + \mat
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/blob/main/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer><script src="site_libs/quarto-html/zenscroll-min.js"></script>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Chrisolande/small-area-disease-risk-dynamics/blob/main/index.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/Chrisolande/small-area-disease-risk-dynamics/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer><script src="site_libs/quarto-html/zenscroll-min.js"></script>
 </body></html>

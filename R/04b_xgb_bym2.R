@@ -243,11 +243,9 @@ run_xgb_bym2_cv <- function(bundle, regime) {
   theta_warm <- f1$theta_mode
   cli::cli_inform("  [{regime}] XGB-BYM2 Fold 1/{length(fold_ids)} done in {round(f1$dt, 1)}s")
 
-  n_workers <- if (n > 1000L && .Platform$OS.type == "unix") {
-    min(length(fold_ids) - 1L, max(1L, min(4L, parallel::detectCores(logical = FALSE))))
-  } else {
-    1L
-  }
+  # Run folds sequentially with warm-start theta + multi-threaded XGBoost/INLA:
+  # forking via mclapply() after OpenMP xgboost init deadlocks child workers.
+  n_workers <- 1L
   if (n_workers > 1L) {
     cli::cli_inform("  Running remaining {length(fold_ids) - 1L} XGB-BYM2 folds across {n_workers} workers...")
     rest <- parallel::mclapply(

@@ -29,129 +29,158 @@
 <rect x='0.000000000000064' y='-0.00000000000011' width='734.40' height='432.00' style='stroke-width: 1.02; stroke: none; fill: #FFFFFF;' />
 </g>
 <defs>
-  <clipPath id='cpMTY5LjgzfDcxNi40N3wxMTcuMDZ8Mzc3Ljk1'>
-    <rect x='169.83' y='117.06' width='546.64' height='260.89' />
+  <clipPath id='cpMTI1LjIyfDcxNi40N3wxMTcuMDZ8Mzc3Ljk1'>
+    <rect x='125.22' y='117.06' width='591.25' height='260.89' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMTY5LjgzfDcxNi40N3wxMTcuMDZ8Mzc3Ljk1)'>
-<rect x='169.83' y='117.06' width='546.64' height='260.89' style='stroke-width: 1.02; stroke: none; fill: #FFFFFF;' />
-<polyline points='169.83,367.65 716.47,367.65 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
-<polyline points='169.83,350.49 716.47,350.49 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
-<polyline points='169.83,333.32 716.47,333.32 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
-<polyline points='169.83,316.16 716.47,316.16 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
-<polyline points='169.83,299.00 716.47,299.00 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
-<polyline points='169.83,281.83 716.47,281.83 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
-<polyline points='169.83,264.67 716.47,264.67 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
-<polyline points='169.83,247.51 716.47,247.51 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
-<polyline points='169.83,230.34 716.47,230.34 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
-<polyline points='169.83,213.18 716.47,213.18 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
-<polyline points='169.83,196.02 716.47,196.02 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
-<polyline points='169.83,178.85 716.47,178.85 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
-<polyline points='169.83,161.69 716.47,161.69 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
-<polyline points='169.83,144.52 716.47,144.52 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
-<polyline points='169.83,127.36 716.47,127.36 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
-<polyline points='188.54,377.95 188.54,117.06 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
-<polyline points='308.97,377.95 308.97,117.06 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
-<polyline points='429.40,377.95 429.40,117.06 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
-<polyline points='549.83,377.95 549.83,117.06 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
-<polyline points='670.26,377.95 670.26,117.06 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
-<line x1='268.24' y1='367.65' x2='684.39' y2='367.65' style='stroke-width: 2.99; stroke: #008080; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='370.93' y1='350.49' x2='666.96' y2='350.49' style='stroke-width: 2.99; stroke: #7570B3; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='373.85' y1='333.32' x2='625.53' y2='333.32' style='stroke-width: 2.99; stroke: #1B365D; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='358.65' y1='316.16' x2='608.78' y2='316.16' style='stroke-width: 2.99; stroke: #1B365D; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='460.43' y1='299.00' x2='607.85' y2='299.00' style='stroke-width: 2.99; stroke: #D95F02; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='396.83' y1='281.83' x2='596.23' y2='281.83' style='stroke-width: 2.99; stroke: #7570B3; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='278.79' y1='264.67' x2='589.33' y2='264.67' style='stroke-width: 2.99; stroke: #D95F02; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='518.70' y1='247.51' x2='582.18' y2='247.51' style='stroke-width: 2.99; stroke: #1B365D; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='220.27' y1='230.34' x2='572.87' y2='230.34' style='stroke-width: 2.99; stroke: #7570B3; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='245.37' y1='213.18' x2='572.62' y2='213.18' style='stroke-width: 2.99; stroke: #D95F02; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='237.71' y1='196.02' x2='535.54' y2='196.02' style='stroke-width: 2.99; stroke: #D95F02; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='219.29' y1='178.85' x2='532.13' y2='178.85' style='stroke-width: 2.99; stroke: #008080; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='290.20' y1='161.69' x2='526.53' y2='161.69' style='stroke-width: 2.99; stroke: #D95F02; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='218.76' y1='144.52' x2='485.00' y2='144.52' style='stroke-width: 2.99; stroke: #1F78B4; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<circle cx='268.24' cy='367.65' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<circle cx='370.93' cy='350.49' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<circle cx='373.85' cy='333.32' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<circle cx='358.65' cy='316.16' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<circle cx='460.43' cy='299.00' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<circle cx='396.83' cy='281.83' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<circle cx='278.79' cy='264.67' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<circle cx='518.70' cy='247.51' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<circle cx='220.27' cy='230.34' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<circle cx='245.37' cy='213.18' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<circle cx='237.71' cy='196.02' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<circle cx='219.29' cy='178.85' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<circle cx='290.20' cy='161.69' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<circle cx='218.76' cy='144.52' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<circle cx='221.55' cy='127.36' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<polygon points='684.39,373.00 689.74,367.65 684.39,362.30 679.05,367.65 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #008080;' />
-<polygon points='666.96,355.83 672.31,350.49 666.96,345.14 661.62,350.49 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #7570B3;' />
-<polygon points='625.53,338.67 630.88,333.32 625.53,327.98 620.18,333.32 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #1B365D;' />
-<polygon points='608.78,321.51 614.13,316.16 608.78,310.81 603.44,316.16 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #1B365D;' />
-<polygon points='607.85,304.34 613.20,299.00 607.85,293.65 602.50,299.00 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #D95F02;' />
-<polygon points='596.23,287.18 601.58,281.83 596.23,276.49 590.88,281.83 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #7570B3;' />
-<polygon points='589.33,270.02 594.67,264.67 589.33,259.32 583.98,264.67 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #D95F02;' />
-<polygon points='582.18,252.85 587.53,247.51 582.18,242.16 576.83,247.51 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #1B365D;' />
-<polygon points='572.87,235.69 578.22,230.34 572.87,225.00 567.52,230.34 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #7570B3;' />
-<polygon points='572.62,218.53 577.96,213.18 572.62,207.83 567.27,213.18 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #D95F02;' />
-<polygon points='535.54,201.36 540.88,196.02 535.54,190.67 530.19,196.02 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #D95F02;' />
-<polygon points='532.13,184.20 537.47,178.85 532.13,173.50 526.78,178.85 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #008080;' />
-<polygon points='526.53,167.04 531.87,161.69 526.53,156.34 521.18,161.69 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #D95F02;' />
-<polygon points='485.00,149.87 490.34,144.52 485.00,139.18 479.65,144.52 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #1F78B4;' />
-<text x='691.62' y='370.55' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.691  (+27.3%)</text>
-<text x='674.19' y='353.39' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.492  (+18.2%)</text>
-<text x='632.76' y='336.22' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.418  (+15.4%)</text>
-<text x='616.01' y='319.06' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.415  (+15.5%)</text>
-<text x='615.08' y='301.90' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='56.27px' lengthAdjust='spacingAndGlyphs'>+0.245  (+8.6%)</text>
-<text x='603.46' y='284.73' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.331  (+12.1%)</text>
-<text x='596.55' y='267.57' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.516  (+20.2%)</text>
-<text x='589.41' y='250.41' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='56.27px' lengthAdjust='spacingAndGlyphs'>+0.105  (+3.6%)</text>
-<text x='580.10' y='233.24' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.586  (+23.9%)</text>
-<text x='579.84' y='216.08' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.543  (+21.8%)</text>
-<text x='542.76' y='198.92' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.495  (+19.9%)</text>
-<text x='539.35' y='181.75' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.520  (+21.2%)</text>
-<text x='533.75' y='164.59' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.392  (+15.3%)</text>
-<text x='492.22' y='147.43' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.442  (+18.0%)</text>
+<g clip-path='url(#cpMTI1LjIyfDcxNi40N3wxMTcuMDZ8Mzc3Ljk1)'>
+<rect x='125.22' y='117.06' width='591.25' height='260.89' style='stroke-width: 1.02; stroke: none; fill: #FFFFFF;' />
+<polyline points='125.22,369.80 716.47,369.80 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,356.21 716.47,356.21 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,342.62 716.47,342.62 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,329.03 716.47,329.03 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,315.44 716.47,315.44 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,301.86 716.47,301.86 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,288.27 716.47,288.27 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,274.68 716.47,274.68 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,261.09 716.47,261.09 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,247.51 716.47,247.51 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,233.92 716.47,233.92 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,220.33 716.47,220.33 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,206.74 716.47,206.74 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,193.15 716.47,193.15 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,179.57 716.47,179.57 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,165.98 716.47,165.98 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,152.39 716.47,152.39 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,138.80 716.47,138.80 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='125.22,125.22 716.47,125.22 ' style='stroke-width: 0.96; stroke: #F3F4F6; stroke-linecap: butt;' />
+<polyline points='158.15,377.95 158.15,117.06 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='260.98,377.95 260.98,117.06 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='363.80,377.95 363.80,117.06 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='466.63,377.95 466.63,117.06 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='569.46,377.95 569.46,117.06 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='672.28,377.95 672.28,117.06 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<line x1='341.94' y1='369.80' x2='617.61' y2='369.80' style='stroke-width: 2.99; stroke: #7570B3; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='226.21' y1='356.21' x2='580.80' y2='356.21' style='stroke-width: 2.99; stroke: #008080; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='301.34' y1='342.62' x2='568.85' y2='342.62' style='stroke-width: 2.99; stroke: #1B365D; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='301.60' y1='329.03' x2='560.54' y2='329.03' style='stroke-width: 2.99; stroke: #7570B3; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='293.42' y1='315.44' x2='550.94' y2='315.44' style='stroke-width: 2.99; stroke: #1B365D; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='226.68' y1='301.86' x2='546.96' y2='301.86' style='stroke-width: 2.99; stroke: #008080; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='390.30' y1='288.27' x2='516.17' y2='288.27' style='stroke-width: 2.99; stroke: #D95F02; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='236.86' y1='274.68' x2='511.17' y2='274.68' style='stroke-width: 2.99; stroke: #D95F02; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='186.33' y1='261.09' x2='502.00' y2='261.09' style='stroke-width: 2.99; stroke: #7570B3; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='183.55' y1='247.51' x2='498.71' y2='247.51' style='stroke-width: 2.99; stroke: #D95F02; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='247.40' y1='233.92' x2='497.25' y2='233.92' style='stroke-width: 2.99; stroke: #D95F02; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='186.65' y1='220.33' x2='496.85' y2='220.33' style='stroke-width: 2.99; stroke: #7570B3; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='440.05' y1='206.74' x2='494.25' y2='206.74' style='stroke-width: 2.99; stroke: #1B365D; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='440.91' y1='193.15' x2='493.81' y2='193.15' style='stroke-width: 2.99; stroke: #1B365D; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='206.68' y1='179.57' x2='486.09' y2='179.57' style='stroke-width: 2.99; stroke: #D95F02; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='184.47' y1='165.98' x2='460.29' y2='165.98' style='stroke-width: 2.99; stroke: #008080; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='172.66' y1='152.39' x2='457.43' y2='152.39' style='stroke-width: 2.99; stroke: #1F78B4; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='184.07' y1='138.80' x2='449.42' y2='138.80' style='stroke-width: 2.99; stroke: #1F78B4; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='187.54' y1='125.22' x2='420.71' y2='125.22' style='stroke-width: 2.99; stroke: #1F78B4; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<circle cx='341.94' cy='369.80' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='226.21' cy='356.21' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='301.34' cy='342.62' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='301.60' cy='329.03' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='293.42' cy='315.44' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='226.68' cy='301.86' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='390.30' cy='288.27' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='236.86' cy='274.68' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='186.33' cy='261.09' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='183.55' cy='247.51' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='247.40' cy='233.92' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='186.65' cy='220.33' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='440.05' cy='206.74' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='440.91' cy='193.15' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='206.68' cy='179.57' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='184.47' cy='165.98' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='172.66' cy='152.39' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='184.07' cy='138.80' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<circle cx='187.54' cy='125.22' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<polygon points='617.61,375.14 622.96,369.80 617.61,364.45 612.27,369.80 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #7570B3;' />
+<polygon points='580.80,361.56 586.15,356.21 580.80,350.86 575.45,356.21 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #008080;' />
+<polygon points='568.85,347.97 574.19,342.62 568.85,337.27 563.50,342.62 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #1B365D;' />
+<polygon points='560.54,334.38 565.89,329.03 560.54,323.69 555.19,329.03 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #7570B3;' />
+<polygon points='550.94,320.79 556.29,315.44 550.94,310.10 545.60,315.44 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #1B365D;' />
+<polygon points='546.96,307.20 552.31,301.86 546.96,296.51 541.61,301.86 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #008080;' />
+<polygon points='516.17,293.62 521.52,288.27 516.17,282.92 510.82,288.27 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #D95F02;' />
+<polygon points='511.17,280.03 516.51,274.68 511.17,269.33 505.82,274.68 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #D95F02;' />
+<polygon points='502.00,266.44 507.35,261.09 502.00,255.75 496.66,261.09 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #7570B3;' />
+<polygon points='498.71,252.85 504.06,247.51 498.71,242.16 493.37,247.51 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #D95F02;' />
+<polygon points='497.25,239.26 502.59,233.92 497.25,228.57 491.90,233.92 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #D95F02;' />
+<polygon points='496.85,225.68 502.20,220.33 496.85,214.98 491.50,220.33 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #7570B3;' />
+<polygon points='494.25,212.09 499.60,206.74 494.25,201.40 488.90,206.74 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #1B365D;' />
+<polygon points='493.81,198.50 499.16,193.15 493.81,187.81 488.46,193.15 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #1B365D;' />
+<polygon points='486.09,184.91 491.43,179.57 486.09,174.22 480.74,179.57 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #D95F02;' />
+<polygon points='460.29,171.33 465.63,165.98 460.29,160.63 454.94,165.98 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #008080;' />
+<polygon points='457.43,157.74 462.78,152.39 457.43,147.04 452.08,152.39 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #1F78B4;' />
+<polygon points='449.42,144.15 454.77,138.80 449.42,133.46 444.07,138.80 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #1F78B4;' />
+<polygon points='420.71,130.56 426.05,125.22 420.71,119.87 415.36,125.22 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #1F78B4;' />
+<text x='623.78' y='372.70' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.536  (+19.4%)</text>
+<text x='586.97' y='359.11' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.690  (+27.2%)</text>
+<text x='575.01' y='345.52' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.520  (+19.4%)</text>
+<text x='566.71' y='331.93' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.504  (+18.8%)</text>
+<text x='557.11' y='318.35' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.501  (+18.8%)</text>
+<text x='553.13' y='304.76' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.623  (+24.6%)</text>
+<text x='522.34' y='291.17' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='56.27px' lengthAdjust='spacingAndGlyphs'>+0.245  (+8.6%)</text>
+<text x='517.34' y='277.58' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.534  (+20.9%)</text>
+<text x='508.17' y='264.00' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.614  (+25.0%)</text>
+<text x='504.88' y='250.41' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.613  (+25.0%)</text>
+<text x='503.41' y='236.82' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.486  (+18.9%)</text>
+<text x='503.02' y='223.23' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.603  (+24.6%)</text>
+<text x='500.42' y='209.64' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='56.27px' lengthAdjust='spacingAndGlyphs'>+0.105  (+3.6%)</text>
+<text x='499.98' y='196.06' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='56.27px' lengthAdjust='spacingAndGlyphs'>+0.103  (+3.5%)</text>
+<text x='492.26' y='182.47' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.543  (+21.8%)</text>
+<text x='466.46' y='168.88' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.536  (+21.9%)</text>
+<text x='463.60' y='155.29' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.554  (+22.8%)</text>
+<text x='455.59' y='141.71' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.516  (+21.1%)</text>
+<text x='426.88' y='128.12' style='font-size: 8.11px;fill: #374151; font-family: "Lato";' textLength='60.95px' lengthAdjust='spacingAndGlyphs'>+0.454  (+18.5%)</text>
 </g>
 <g clip-path='url(#cpMC4wMHw3MzQuNDB8MC4wMHw0MzIuMDA=)'>
-<text x='165.12' y='371.06' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='103.28px' lengthAdjust='spacingAndGlyphs'>2D P-Spline GAM (mgcv)</text>
-<text x='165.12' y='353.89' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='98.28px' lengthAdjust='spacingAndGlyphs'>NB-GATv2 (PyTorch T4)</text>
-<text x='165.12' y='336.73' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='87.27px' lengthAdjust='spacingAndGlyphs'>Sparse SAR (log-rate)</text>
-<text x='165.12' y='319.57' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='89.31px' lengthAdjust='spacingAndGlyphs'>Sparse SEM (log-rate)</text>
-<text x='165.12' y='302.40' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='106.56px' lengthAdjust='spacingAndGlyphs'>XGBoost (covariates only)</text>
-<text x='165.12' y='285.24' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='96.16px' lengthAdjust='spacingAndGlyphs'>Poisson-GCN (PyTorch)</text>
-<text x='165.12' y='268.07' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='102.61px' lengthAdjust='spacingAndGlyphs'>Spatial RF (W·X + MESF)</text>
-<text x='165.12' y='250.91' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='108.95px' lengthAdjust='spacingAndGlyphs'>Poisson GLM (non-spatial)</text>
-<text x='165.12' y='233.75' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='130.05px' lengthAdjust='spacingAndGlyphs'>Dual-Graph (BYM2 + cov-kNN)</text>
-<text x='165.12' y='216.58' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='98.41px' lengthAdjust='spacingAndGlyphs'>XGBoost (W·X + MESF)</text>
-<text x='165.12' y='199.42' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='118.50px' lengthAdjust='spacingAndGlyphs'>XGB-BYM2 (iterative fusion)</text>
-<text x='165.12' y='182.26' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='64.39px' lengthAdjust='spacingAndGlyphs'>BYM2 (R-INLA)</text>
-<text x='165.12' y='165.09' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='107.66px' lengthAdjust='spacingAndGlyphs'>SPAR-Forest (RF + BYM2)</text>
-<text x='165.12' y='147.93' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='151.17px' lengthAdjust='spacingAndGlyphs'>Log-Linear Pool (BYM2+SPAR+XGB)</text>
-<text x='165.12' y='130.77' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='116.36px' lengthAdjust='spacingAndGlyphs'>GATv2-BYM2 (T4 attention)</text>
-<text x='188.54' y='389.47' text-anchor='middle' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='13.27px' lengthAdjust='spacingAndGlyphs'>2.4</text>
-<text x='308.97' y='389.47' text-anchor='middle' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='13.27px' lengthAdjust='spacingAndGlyphs'>2.6</text>
-<text x='429.40' y='389.47' text-anchor='middle' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='13.27px' lengthAdjust='spacingAndGlyphs'>2.8</text>
-<text x='549.83' y='389.47' text-anchor='middle' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='13.27px' lengthAdjust='spacingAndGlyphs'>3.0</text>
-<text x='670.26' y='389.47' text-anchor='middle' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='13.27px' lengthAdjust='spacingAndGlyphs'>3.2</text>
-<text x='443.15' y='401.05' text-anchor='middle' style='font-size: 10.00px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='161.56px' lengthAdjust='spacingAndGlyphs'>Out-of-Fold Mean Poisson Deviance</text>
-<text x='175.06' y='66.43' style='font-size: 9.50px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='45.83px' lengthAdjust='spacingAndGlyphs'>Model Tier</text>
-<line x1='227.84' y1='63.00' x2='241.67' y2='63.00' style='stroke-width: 5.12; stroke: #1B365D; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='318.41' y1='63.00' x2='332.24' y2='63.00' style='stroke-width: 5.12; stroke: #008080; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='441.14' y1='63.00' x2='454.96' y2='63.00' style='stroke-width: 5.12; stroke: #D95F02; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='576.66' y1='63.00' x2='590.48' y2='63.00' style='stroke-width: 5.12; stroke: #7570B3; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<line x1='711.12' y1='63.00' x2='724.94' y2='63.00' style='stroke-width: 5.12; stroke: #1F78B4; stroke-opacity: 0.65; stroke-linecap: butt;' />
-<text x='248.63' y='66.33' style='font-size: 9.30px;fill: #374151; font-family: "Lato";' textLength='62.83px' lengthAdjust='spacingAndGlyphs'>Tier 1: Classical</text>
-<text x='339.20' y='66.33' style='font-size: 9.30px;fill: #374151; font-family: "Lato";' textLength='94.98px' lengthAdjust='spacingAndGlyphs'>Tier 2: Bayesian / GAM</text>
-<text x='461.92' y='66.33' style='font-size: 9.30px;fill: #374151; font-family: "Lato";' textLength='107.78px' lengthAdjust='spacingAndGlyphs'>Tier 3: Spatial ML / Hybrid</text>
-<text x='597.44' y='66.33' style='font-size: 9.30px;fill: #374151; font-family: "Lato";' textLength='106.72px' lengthAdjust='spacingAndGlyphs'>Tier 4: Deep / Dual-Graph</text>
-<text x='731.90' y='66.33' style='font-size: 9.30px;fill: #374151; font-family: "Lato";' textLength='67.58px' lengthAdjust='spacingAndGlyphs'>Tier 5: Ensemble</text>
-<text x='315.55' y='96.17' style='font-size: 9.50px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='76.19px' lengthAdjust='spacingAndGlyphs'>Validation Regime</text>
-<circle cx='405.61' cy='92.73' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
-<polygon points='541.46,97.54 546.27,92.73 541.46,87.92 536.65,92.73 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #6B7280;' />
-<text x='419.48' y='96.06' style='font-size: 9.30px;fill: #374151; font-family: "Lato";' textLength='108.11px' lengthAdjust='spacingAndGlyphs'>Random CV (Interpolation)</text>
-<text x='555.33' y='96.06' style='font-size: 9.30px;fill: #374151; font-family: "Lato";' textLength='103.66px' lengthAdjust='spacingAndGlyphs'>Spatial CV (Extrapolation)</text>
-<text x='13.95' y='37.34' style='font-size: 10.00px;fill: #4B5563; font-family: "Lato";' textLength='668.83px' lengthAdjust='spacingAndGlyphs'>England MSOA COVID-19 Wave 1 Mortality (2020, N = 6,791) — Mean Poisson deviance (lower is better); largest optimism gap: t2_pspline_gam (+0.691)</text>
+<text x='120.51' y='373.20' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='55.00px' lengthAdjust='spacingAndGlyphs'>Poisson GCN</text>
+<text x='120.51' y='359.61' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='98.50px' lengthAdjust='spacingAndGlyphs'>2D P-Spline GAM (Pois)</text>
+<text x='120.51' y='346.03' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='69.73px' lengthAdjust='spacingAndGlyphs'>Spatial Lag (SAR)</text>
+<text x='120.51' y='332.44' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='44.77px' lengthAdjust='spacingAndGlyphs'>NB-GATv2</text>
+<text x='120.51' y='318.85' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='77.95px' lengthAdjust='spacingAndGlyphs'>Spatial Error (SEM)</text>
+<text x='120.51' y='305.26' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='94.86px' lengthAdjust='spacingAndGlyphs'>2D P-Spline GAM (NB)</text>
+<text x='120.51' y='291.67' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='106.56px' lengthAdjust='spacingAndGlyphs'>XGBoost (covariates only)</text>
+<text x='120.51' y='278.09' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='52.47px' lengthAdjust='spacingAndGlyphs'>SPAR-Forest</text>
+<text x='120.51' y='264.50' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='57.56px' lengthAdjust='spacingAndGlyphs'>GATv2-BYM2</text>
+<text x='120.51' y='250.91' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='48.69px' lengthAdjust='spacingAndGlyphs'>XGB-BYM2</text>
+<text x='120.51' y='237.32' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='93.28px' lengthAdjust='spacingAndGlyphs'>Spatial Random Forest</text>
+<text x='120.51' y='223.74' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='77.12px' lengthAdjust='spacingAndGlyphs'>Dual-Graph BYM2</text>
+<text x='120.51' y='210.15' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='55.11px' lengthAdjust='spacingAndGlyphs'>Poisson GLM</text>
+<text x='120.51' y='196.56' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='98.94px' lengthAdjust='spacingAndGlyphs'>Negative Binomial GLM</text>
+<text x='120.51' y='182.97' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='67.47px' lengthAdjust='spacingAndGlyphs'>Spatial XGBoost</text>
+<text x='120.51' y='169.38' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='64.39px' lengthAdjust='spacingAndGlyphs'>BYM2 (R-INLA)</text>
+<text x='120.51' y='155.80' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='94.08px' lengthAdjust='spacingAndGlyphs'>Nested Bayesian Stack</text>
+<text x='120.51' y='142.21' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='102.83px' lengthAdjust='spacingAndGlyphs'>3-Model Log-Linear Pool</text>
+<text x='120.51' y='128.62' text-anchor='end' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='87.09px' lengthAdjust='spacingAndGlyphs'>Pre-Spec Family Pool</text>
+<text x='158.15' y='389.47' text-anchor='middle' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='13.27px' lengthAdjust='spacingAndGlyphs'>2.4</text>
+<text x='260.98' y='389.47' text-anchor='middle' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='13.27px' lengthAdjust='spacingAndGlyphs'>2.6</text>
+<text x='363.80' y='389.47' text-anchor='middle' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='13.27px' lengthAdjust='spacingAndGlyphs'>2.8</text>
+<text x='466.63' y='389.47' text-anchor='middle' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='13.27px' lengthAdjust='spacingAndGlyphs'>3.0</text>
+<text x='569.46' y='389.47' text-anchor='middle' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='13.27px' lengthAdjust='spacingAndGlyphs'>3.2</text>
+<text x='672.28' y='389.47' text-anchor='middle' style='font-size: 9.50px;fill: #374151; font-family: "Lato";' textLength='13.27px' lengthAdjust='spacingAndGlyphs'>3.4</text>
+<text x='420.84' y='401.05' text-anchor='middle' style='font-size: 10.00px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='161.56px' lengthAdjust='spacingAndGlyphs'>Out-of-Fold Mean Poisson Deviance</text>
+<text x='130.45' y='66.43' style='font-size: 9.50px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='45.83px' lengthAdjust='spacingAndGlyphs'>Model Tier</text>
+<line x1='183.23' y1='63.00' x2='197.06' y2='63.00' style='stroke-width: 5.12; stroke: #1B365D; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='273.80' y1='63.00' x2='287.63' y2='63.00' style='stroke-width: 5.12; stroke: #008080; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='396.53' y1='63.00' x2='410.35' y2='63.00' style='stroke-width: 5.12; stroke: #D95F02; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='532.05' y1='63.00' x2='545.87' y2='63.00' style='stroke-width: 5.12; stroke: #7570B3; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<line x1='666.51' y1='63.00' x2='680.33' y2='63.00' style='stroke-width: 5.12; stroke: #1F78B4; stroke-opacity: 0.65; stroke-linecap: butt;' />
+<text x='204.02' y='66.33' style='font-size: 9.30px;fill: #374151; font-family: "Lato";' textLength='62.83px' lengthAdjust='spacingAndGlyphs'>Tier 1: Classical</text>
+<text x='294.59' y='66.33' style='font-size: 9.30px;fill: #374151; font-family: "Lato";' textLength='94.98px' lengthAdjust='spacingAndGlyphs'>Tier 2: Bayesian / GAM</text>
+<text x='417.31' y='66.33' style='font-size: 9.30px;fill: #374151; font-family: "Lato";' textLength='107.78px' lengthAdjust='spacingAndGlyphs'>Tier 3: Spatial ML / Hybrid</text>
+<text x='552.83' y='66.33' style='font-size: 9.30px;fill: #374151; font-family: "Lato";' textLength='106.72px' lengthAdjust='spacingAndGlyphs'>Tier 4: Deep / Dual-Graph</text>
+<text x='687.29' y='66.33' style='font-size: 9.30px;fill: #374151; font-family: "Lato";' textLength='67.58px' lengthAdjust='spacingAndGlyphs'>Tier 5: Ensemble</text>
+<text x='270.94' y='96.17' style='font-size: 9.50px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='76.19px' lengthAdjust='spacingAndGlyphs'>Validation Regime</text>
+<circle cx='361.00' cy='92.73' r='3.98' style='stroke-width: 1.13; stroke: #FFFFFF; fill: #1F2937;' />
+<polygon points='496.85,97.54 501.66,92.73 496.85,87.92 492.04,92.73 ' style='stroke-width: 0.85; stroke: #FFFFFF; fill: #6B7280;' />
+<text x='374.87' y='96.06' style='font-size: 9.30px;fill: #374151; font-family: "Lato";' textLength='108.11px' lengthAdjust='spacingAndGlyphs'>Random CV (Interpolation)</text>
+<text x='510.72' y='96.06' style='font-size: 9.30px;fill: #374151; font-family: "Lato";' textLength='103.66px' lengthAdjust='spacingAndGlyphs'>Spatial CV (Extrapolation)</text>
+<text x='13.95' y='37.34' style='font-size: 10.00px;fill: #4B5563; font-family: "Lato";' textLength='668.83px' lengthAdjust='spacingAndGlyphs'>England MSOA COVID-19 Wave 1 Mortality (2020, N = 6,791) — Mean Poisson deviance (lower is better); largest optimism gap: t2_pspline_gam (+0.690)</text>
 <text x='13.95' y='23.71' style='font-size: 13.50px; font-weight: bold;fill: #111827; font-family: "Lato";' textLength='315.23px' lengthAdjust='spacingAndGlyphs'>Spatial Optimism Gap Across All Four Modeling Tiers</text>
 <text x='13.95' y='418.58' style='font-size: 8.00px;fill: #6B7280; font-family: "Lato";' textLength='453.58px' lengthAdjust='spacingAndGlyphs'>Connecting segment shows deviance penalty moving from random 5-fold CV (interpolation) to leave-region-out cv (extrapolation).</text>
 </g>

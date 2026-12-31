@@ -7,7 +7,7 @@
   <a href="https://www.r-inla.org/"><img src="https://img.shields.io/badge/R--INLA-BYM2-0D9488" alt="R-INLA"></a>
 </p>
 
-<p align="center"><img src="outputs/figures/ch6_progressive_deviance_steps.png" alt="Spatial extrapolation Poisson deviance relative to BYM2 across England MSOAs and Greater Glasgow" width="100%"></p>
+<p align="center"><img src="outputs/figures/england_fig4_rr_atlas.png" alt="Out-of-fold England MSOA relative risk atlas across classical, Bayesian, hybrid ML, graph neural, and pooled ensemble models" width="100%"></p>
 
 Comparative statistical analysis of small-area disease counts across **Greater Glasgow** (2010 respiratory hospitalizations, $N = 271$) and **England MSOAs** (2020 COVID-19 Wave 1 mortality, $N = 6{,}791$), plus a London subset ($N = 983$) for exact MCMC scaling checks. All five modeling families run on identical connected Queen contiguity graphs, locked cross-validation splits, and train-only preprocessing.
 
@@ -31,7 +31,7 @@ Metrics come directly from [england_scorecard.csv](outputs/metrics/england_score
 - **Count likelihood matters more than neural attention.** England counts show `3.11x` Pearson overdispersion under a Poisson GLM. Pure-Poisson `2D P-Spline GAM` (`80.1%`) and `Poisson GCN` (`80.3%`) fail nominal 95% coverage (`p < 0.001`); switching to a Negative Binomial head (`NB-GATv2`) raises raw coverage to `93.8%` on England and `95.9%` (`p = 0.577`) on Glasgow.
 - **Opposite classical mechanisms and scaling limits.** Anselin robust LM tests favor Spatial Lag (`SAR`) on Glasgow and Spatial Error (`SEM`) on England. On London MSOAs (`N = 983`), `R-INLA` matches `CARBayes` MCMC (`r = 0.998`) at `5.7x` the speed (`17.2s` vs. `98.2s`), while partitioned `bigDM` fits all 6,791 English MSOAs in `90.9s` (`515 MB` RAM).
 
-<p align="center"><img src="outputs/figures/ch4_target_smr_vs_eb.png" alt="Poisson control-limit funnel and Empirical Bayes shrinkage on Greater Glasgow and England MSOAs" width="100%"></p>
+<p align="center"><img src="outputs/figures/ch6_progressive_deviance_steps.png" alt="Spatial extrapolation Poisson deviance relative to BYM2 across England MSOAs and Greater Glasgow" width="100%"></p>
 
 ## Pipeline
 

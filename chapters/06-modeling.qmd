@@ -258,7 +258,9 @@ family_table(
 )
 ```
 
-On England Random CV, Dual-Graph BYM2 (`2.453`) and GATv2-BYM2 (`2.455`) virtually tie plain BYM2 (`2.451`), with a tiny paired difference (`+0.002`). Under England Leave-Region-Out CV (@tbl-family-gnn-en), both dual-graph models lose ground to plain BYM2 (`3.038` and `3.069` vs. `2.971`), suggesting that global covariate-graph smoothing can over-transfer across distinct regional regimes.
+On England Random CV, Dual-Graph BYM2 (`2.453`) and GATv2-BYM2* (`2.455`) virtually tie plain BYM2 (`2.451`), with a tiny paired difference (`+0.002`). Under England Leave-Region-Out CV (@tbl-family-gnn-en), both dual-graph models lose ground to plain BYM2, suggesting that global covariate-graph smoothing can over-transfer across distinct regional regimes.
+
+*\*Note on compute transparency: England `t4a_gatv2_bym2` retains its earlier Laplace fit (`NA` proper count scores) rather than rerunning the ~60-minute non-planar `generic1` Stage 2 after confirming parity with refreshed `t4a_dualgraph` (`~60 min`, `731–733s/fold`); the code remains intact in `R/05a_gatv2_bym2_and_geoknn.R` for future revisit.*
 
 The clearest neural finding sits between Poisson GCN and NB-GATv2. Replacing the Poisson loss with a Negative Binomial dispersion head raises raw 95% coverage from `80.3%` to `93.8%` on England (and `73.1%` to `95.9%` on Glasgow) while cutting `WIS95` from `1.833` to `1.650`. Fixing the likelihood matters more than adding attention layers.
 
