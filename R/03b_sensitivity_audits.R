@@ -136,18 +136,6 @@ compute_aoa_audit <- function(bundle) {
   list(areas = aoa_areas, folds = aoa_folds, di_dev_cor = di_dev_cor)
 }
 
-build_full_cov_df <- function(bundle) {
-  df_raw <- sf::st_drop_geometry(bundle$sf)
-  sc <- scale_train_test(df_raw, bundle$cont_covs, seq_len(nrow(df_raw)))
-  x_df <- sc$x_scaled
-  if (length(bundle$cat_covs) > 0L) {
-    for (cv in bundle$cat_covs) {
-      x_df[[cv]] <- droplevels(as.factor(df_raw[[cv]]))
-    }
-  }
-  x_df
-}
-
 hotspot_jaccard <- function(rr_a, rr_b, frac = 0.10) {
   k <- max(1L, as.integer(ceiling(length(rr_a) * frac)))
   top_a <- order(rr_a, decreasing = TRUE)[seq_len(k)]
@@ -158,11 +146,8 @@ hotspot_jaccard <- function(rr_a, rr_b, frac = 0.10) {
 fit_bym2_sensitivity_single <- function(dat, cov_terms, graph_path, sigma_u = 1.0,
                                         phi_med = 0.5, theta_init = NULL, n_thr = "2:1") {
   fml <- stats::as.formula(paste0(
-    "y ~ ", cov_terms,
-    " + f(area_idx, model = 'bym2', graph = '", graph_path,
-    "', scale.model = TRUE, constr = TRUE, adjust.for.con.comp = TRUE, ",
-    "hyper = list(prec = list(prior = 'pc.prec', param = c(", sigma_u, ", 0.01)), ",
-    "phi = list(prior = 'pc', param = c(", phi_med, ", 0.5))))"
+    "y ~ ", cov_terms, " + ",
+    bym2_term(graph_path, sigma_u = sigma_u, phi_med = phi_med, adjust_comp = TRUE)
   ))
   ctrl_mode <- if (!is.null(theta_init) && all(is.finite(theta_init))) {
     list(theta = theta_init, restart = TRUE)
@@ -215,7 +200,7 @@ run_bym2_prior_and_weights_audit <- function(bundle) {
   sf_df <- bundle$sf
   n <- nrow(sf_df)
   n_thr <- if (n > 1000L) "2:1" else paste0(MAX_THREADS, ":1")
-  x_df <- build_full_cov_df(bundle)
+  x_df <- prepare_fold_covariates(bundle, seq_len(n))$x_df
   dat <- x_df
   dat$y <- sf_df$y
   dat$E <- sf_df$E

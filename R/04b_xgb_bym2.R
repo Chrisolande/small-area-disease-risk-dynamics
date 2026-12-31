@@ -1,4 +1,4 @@
-# Script 04b: Tier 3 Hybrid — Iterative XGB-BYM2 (MacBride et al., 2023)
+# Script 04b: Tier 3 Hybrid: Iterative XGB-BYM2 (MacBride et al., 2023)
 # Uses 5-fold inner out-of-fold Poisson XGBoost offsets (zero in-sample leakage
 # into INLA) + pure epistemic estimator variance across inner models (no Poisson
 # noise double-counting), warm-started fast INLA, 4-core parallel folds on England,
@@ -22,23 +22,6 @@ suppressPackageStartupMessages({
 
 source("R/00_helpers.R")
 init_benchmark_env()
-
-build_xgb_bym2_matrix <- function(bundle, train_idx) {
-  df_raw <- sf::st_drop_geometry(bundle$sf)
-  sc <- scale_train_test(df_raw, bundle$cont_covs, train_idx)
-  parts <- list(sc$x_scaled)
-  if (length(bundle$cat_covs) > 0L) {
-    for (cv in bundle$cat_covs) {
-      fac <- df_raw[[cv]]
-      tr_levels <- unique(as.character(fac[train_idx]))
-      mode_lvl <- names(which.max(table(as.character(fac[train_idx]))))
-      vals <- ifelse(as.character(fac) %in% tr_levels, as.character(fac), mode_lvl)
-      parts[[length(parts) + 1L]] <- tibble::tibble(!!cv := factor(vals, levels = tr_levels))
-    }
-  }
-  full_df <- dplyr::bind_cols(parts)
-  stats::model.matrix(~ . - 1, data = full_df)
-}
 
 # Fit 5-fold inner OOF count:poisson XGBoost given current spatial field phi_cur.
 # Returns strictly OOF training offsets, averaged test offsets, and pure epistemic
@@ -126,7 +109,7 @@ fit_predict_xgb_bym2_fold <- function(
     inner_raw <- sample(rep(seq_len(5L), length.out = length(train_idx)))
   }
 
-  x_mat <- build_xgb_bym2_matrix(bundle, train_idx)
+  x_mat <- stats::model.matrix(~ . - 1, data = prepare_fold_covariates(bundle, train_idx)$x_df)
   phi_cur <- rep(0, n)
   prev_eta <- rep(0, n)
   theta_cur <- theta_init
@@ -157,10 +140,7 @@ fit_predict_xgb_bym2_fold <- function(
       "y ~ 1 + offset(m_off)",
       " + f(berk_idx, model = 'iid', hyper = list(prec = list(initial = ",
       log(1 / sigma2_m), ", fixed = TRUE)))",
-      " + f(area_idx, model = 'bym2', graph = '", bundle$inla_graph_path,
-      "', scale.model = TRUE, constr = TRUE, ",
-      "hyper = list(prec = list(prior = 'pc.prec', param = c(1, 0.01)), ",
-      "phi = list(prior = 'pc', param = c(0.5, 0.5))))"
+      " + ", bym2_term(bundle$inla_graph_path)
     ))
 
     fit_inla <- fit_inla_cv_fast(
@@ -192,36 +172,25 @@ fit_predict_xgb_bym2_fold <- function(
     gc(verbose = FALSE)
   }
 
-  set.seed(BENCHMARK_SEED + f)
   n_samp <- if (n > 1000L) 300L else 500L
-  samps <- INLA::inla.posterior.sample(n_samp, last_fit, selection = list(Predictor = test_idx), num.threads = "1:1")
-  lp_mat <- vapply(samps, \(s) as.numeric(s$latent[, 1L]), FUN.VALUE = numeric(length(test_idx)))
-  rm(samps, last_fit)
-  gc(verbose = FALSE)
-
-  rr_mat <- exp(lp_mat)
-  mu_mat <- rr_mat * e_all[test_idx]
-  set.seed(BENCHMARK_SEED + f + 11L)
-  y_pred_mat <- matrix(stats::rpois(length(mu_mat), lambda = pmax(mu_mat, 1e-8)),
-                       nrow = nrow(mu_mat), ncol = ncol(mu_mat))
-  ps <- compute_count_proper_scores_draws(
-    y_obs = y_all[test_idx], e_obs = e_all[test_idx],
-    mu_draws = mu_mat, y_pred_mat = y_pred_mat,
-    theta_nb = NULL, seed_val = BENCHMARK_SEED + f
+  pp <- sample_inla_predictions(
+    last_fit, y_all[test_idx], e_all[test_idx], test_idx,
+    n_samp = n_samp, seed_val = BENCHMARK_SEED + f, n_threads = "1:1"
   )
+  rm(last_fit)
+  gc(verbose = FALSE)
   dt <- proc.time()[["elapsed"]] - t0
 
   list(
     pred = build_pred_tibble(
       id = sf_df$id[test_idx], fold = f,
       y_obs = y_all[test_idx], e_obs = e_all[test_idx],
-      mu_hat = rowMeans(mu_mat), rr_hat = rowMeans(rr_mat),
-      lo95 = apply(y_pred_mat, 1L, stats::quantile, probs = 0.025, names = FALSE),
-      hi95 = apply(y_pred_mat, 1L, stats::quantile, probs = 0.975, names = FALSE),
-      exceed_125 = rowMeans(rr_mat > 1.25),
+      mu_hat = pp$mu_hat, rr_hat = pp$rr_hat,
+      lo95 = pp$lo95, hi95 = pp$hi95,
+      exceed_125 = pp$exceed_125,
       runtime_sec = dt, peak_ram_mb = get_rss_mb(),
-      pred_loglik = ps$pred_loglik, pred_rps = ps$pred_rps,
-      pit_u = ps$pit_u, exceed_obs_125 = ps$exceed_obs_125
+      pred_loglik = pp$pred_loglik, pred_rps = pp$pred_rps,
+      pit_u = pp$pit_u, exceed_obs_125 = pp$exceed_obs_125
     ),
     theta_mode = theta_cur,
     dt = dt
@@ -235,37 +204,21 @@ run_xgb_bym2_cv <- function(bundle, regime) {
   n <- nrow(bundle$sf)
   max_it <- if (n <= 400L) 4L else 3L
 
-  f1 <- fit_predict_xgb_bym2_fold(
-    bundle, regime, fold_ids[1L], max_iter = max_it, theta_init = NULL,
-    n_thr_inla = if (n > 1000L) "2:1" else paste0(MAX_THREADS, ":1"),
-    xgb_thr = MAX_THREADS
-  )
-  theta_warm <- f1$theta_mode
-  cli::cli_inform("  [{regime}] XGB-BYM2 Fold 1/{length(fold_ids)} done in {round(f1$dt, 1)}s")
-
-  # Run folds sequentially with warm-start theta + multi-threaded XGBoost/INLA:
-  # forking via mclapply() after OpenMP xgboost init deadlocks child workers.
-  n_workers <- 1L
-  if (n_workers > 1L) {
-    cli::cli_inform("  Running remaining {length(fold_ids) - 1L} XGB-BYM2 folds across {n_workers} workers...")
-    rest <- parallel::mclapply(
-      fold_ids[-1L],
-      \(f) fit_predict_xgb_bym2_fold(bundle, regime, f, max_iter = max_it,
-                                     theta_init = theta_warm, n_thr_inla = "1:1", xgb_thr = 1L),
-      mc.cores = n_workers,
-      mc.preschedule = FALSE
-    )
-  } else {
-    rest <- lapply(fold_ids[-1L], \(f) {
-      r <- fit_predict_xgb_bym2_fold(bundle, regime, f, max_iter = max_it,
-                                     theta_init = theta_warm,
-                                     n_thr_inla = if (n > 1000L) "2:1" else paste0(MAX_THREADS, ":1"),
-                                     xgb_thr = MAX_THREADS)
+  # Sequential folds prevent mclapply() deadlock after OpenMP xgboost initialization.
+  all_res <- run_warm_cv_folds(
+    fold_ids,
+    fit_fn = \(f, theta_warm, is_first) {
+      r <- fit_predict_xgb_bym2_fold(
+        bundle, regime, f, max_iter = max_it, theta_init = theta_warm,
+        n_thr_inla = if (n > 1000L) "2:1" else paste0(MAX_THREADS, ":1"),
+        xgb_thr = MAX_THREADS
+      )
       cli::cli_inform("  [{regime}] XGB-BYM2 Fold {f}/{length(fold_ids)} done in {round(r$dt, 1)}s")
       r
-    })
-  }
-  pred_tbl <- dplyr::bind_rows(c(list(f1$pred), purrr::map(rest, "pred")))
+    },
+    parallel = FALSE
+  )
+  pred_tbl <- dplyr::bind_rows(purrr::map(all_res, "pred"))
   save_predictions(pred_tbl, bundle$dataset, regime, "t3_xgb_bym2")
 }
 

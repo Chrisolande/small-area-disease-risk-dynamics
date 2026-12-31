@@ -26,80 +26,20 @@ init_benchmark_env()
 FIG_DIR <- file.path(PROJECT_ROOT, "outputs", "figures")
 dir.create(FIG_DIR, recursive = TRUE, showWarnings = FALSE)
 
-label_model <- pretty_model
-
-theme_pub <- function(base_size = 10.5) {
-  theme_minimal(base_size = base_size, base_family = FONT_FAMILY) +
-    theme(
-      plot.background = element_rect(fill = "#FFFFFF", colour = NA),
-      panel.background = element_rect(fill = "#FFFFFF", colour = NA),
-      plot.title = element_text(
-        face = "bold", size = base_size + 3, colour = "#111827",
-        margin = margin(b = 4)
-      ),
-      plot.subtitle = element_text(
-        size = base_size - 0.5, colour = "#4B5563", margin = margin(b = 10)
-      ),
-      plot.caption = element_text(
-        size = base_size - 2.5, colour = "#6B7280", hjust = 0,
-        margin = margin(t = 10)
-      ),
-      plot.title.position = "plot",
-      plot.caption.position = "plot",
-      axis.title = element_text(
-        face = "bold", size = base_size - 0.5, colour = "#374151"
-      ),
-      axis.text = element_text(size = base_size - 1, colour = "#374151"),
-      panel.grid.major = element_line(colour = "#E5E7EB", linewidth = 0.4),
-      panel.grid.minor = element_blank(),
-      legend.title = element_text(
-        face = "bold", size = base_size - 1, colour = "#374151"
-      ),
-      legend.text = element_text(size = base_size - 1.2, colour = "#374151"),
-      strip.text = element_text(
-        face = "bold", size = base_size, colour = "#111827",
-        margin = margin(b = 6)
-      ),
-      plot.margin = margin(14, 18, 12, 14)
-    )
-}
-
-save_fig_pair <- function(plot_obj, stem, width = 10, height = 6.2,
-                          save_svg = TRUE) {
-  png_path <- file.path(FIG_DIR, paste0(stem, ".png"))
-  ragg::agg_png(png_path, width = width, height = height, units = "in", res = 300)
-  print(plot_obj)
-  grDevices::dev.off()
-  if (save_svg) {
-    svg_path <- file.path(FIG_DIR, paste0(stem, ".svg"))
-    svglite::svglite(svg_path, width = width, height = height)
-    print(plot_obj)
-    grDevices::dev.off()
-    cli::cli_inform("Exported {stem}.png (300 DPI) + .svg")
-  } else {
-    cli::cli_inform("Exported {stem}.png (300 DPI)")
-  }
-}
-
 # -----------------------------------------------------------------------------
-# Figure 11: Spatial disagreement & gain (t5_eq3_pool vs t2_bym2) + London inset
+# Figure 11: Spatial disagreement & gain (t5_prespec_pool vs t2_bym2) + London inset
 # -----------------------------------------------------------------------------
 build_fig11_ensemble_gain <- function(bundle) {
   sf_df <- bundle$sf
   p_bym2 <- readRDS(file.path(PROJECT_ROOT, "outputs", "predictions", "england_spatial_t2_bym2.rds")) |>
     dplyr::arrange(match(id, sf_df$id))
-  p_pool <- readRDS(file.path(PROJECT_ROOT, "outputs", "predictions", "england_spatial_t5_eq3_pool.rds")) |>
+  p_pool <- readRDS(file.path(PROJECT_ROOT, "outputs", "predictions", "england_spatial_t5_prespec_pool.rds")) |>
     dplyr::arrange(match(id, sf_df$id))
-
-  pois_dev_i <- function(y, mu) {
-    ms <- pmax(mu, 1e-8)
-    2 * ifelse(y > 0, y * log(y / ms) - (y - ms), -(y - ms))
-  }
 
   map_df <- sf_df |>
     dplyr::mutate(
       log_rr_ratio = pmax(pmin(log(pmax(p_pool$rr_hat, 1e-4) / pmax(p_bym2$rr_hat, 1e-4)), 0.35), -0.35),
-      dev_gain = pois_dev_i(p_bym2$y_obs, p_bym2$mu_hat) - pois_dev_i(p_pool$y_obs, p_pool$mu_hat)
+      dev_gain = unit_poisson_deviance(p_bym2$y_obs, p_bym2$mu_hat) - unit_poisson_deviance(p_pool$y_obs, p_pool$mu_hat)
     )
 
   reg_gain <- map_df |>
@@ -161,24 +101,24 @@ build_fig11_ensemble_gain <- function(bundle) {
     theme_pub(base_size = 9.5) +
     theme(panel.grid.major.y = element_blank())
 
-  d_dev_pool <- mean(p_pool$y_obs * log(pmax(p_pool$y_obs, 1e-8) / pmax(p_pool$mu_hat, 1e-8)) - (p_pool$y_obs - p_pool$mu_hat)) * 2 -
-    mean(p_bym2$y_obs * log(pmax(p_bym2$y_obs, 1e-8) / pmax(p_bym2$mu_hat, 1e-8)) - (p_bym2$y_obs - p_bym2$mu_hat)) * 2
+  d_dev_pool <- poisson_deviance_mean(p_pool$y_obs, p_pool$mu_hat) -
+    poisson_deviance_mean(p_bym2$y_obs, p_bym2$mu_hat)
   d_rmse_pool <- sqrt(mean((p_pool$y_obs - p_pool$mu_hat)^2)) - sqrt(mean((p_bym2$y_obs - p_bym2$mu_hat)^2))
 
   fig <- (p_eng | (p_lon / p_reg)) +
     plot_layout(widths = c(1.15, 1.0)) +
     plot_annotation(
-      title = "Spatial Disagreement & Gain: 3-Tier Log-Linear Pool vs. BYM2 (Spatial CV)",
-      subtitle = sprintf("Equal 1/3 pool (BYM2 + SPAR-Forest + XGB-BYM2) vs. BYM2 across English regions (%+.3f mean deviance, %+.3f RMSE)",
+      title = "Spatial Disagreement & Gain: Pre-Spec Family Pool vs. BYM2 (Spatial CV)",
+      subtitle = sprintf("Pre-specified family pool vs. BYM2 across English regions (%+.3f mean deviance, %+.3f RMSE)",
                          d_dev_pool, d_rmse_pool),
-      caption = "Source: England MSOA benchmark (N = 6,791; Leave-Region-Out CV). Positive values in Panel C indicate lower deviance for t5_eq3_pool.",
+      caption = "Source: England MSOA benchmark (N = 6,791; Leave-Region-Out CV). Positive values in Panel C indicate lower deviance for t5_prespec_pool.",
       theme = theme(
         plot.title = element_text(face = "bold", size = 13.5, family = FONT_FAMILY, colour = "#111827"),
         plot.subtitle = element_text(size = 10, family = FONT_FAMILY, colour = "#4B5563"),
         plot.caption = element_text(size = 8, family = FONT_FAMILY, colour = "#6B7280", hjust = 0)
       )
     )
-  save_fig_pair(fig, "england_fig11_ensemble_gain_map", width = 11.5, height = 6.8, save_svg = FALSE)
+  save_pub_plot(fig, "england_fig11_ensemble_gain_map", width = 11.5, height = 6.8, emit_svg = FALSE, fig_dir = FIG_DIR)
 }
 
 # -----------------------------------------------------------------------------
@@ -188,22 +128,26 @@ build_fig12_conformal_wis <- function(score_df) {
   sp <- score_df |>
     dplyr::filter(regime == "spatial") |>
     dplyr::mutate(
-      m_lbl = label_model(model),
-      m_lbl = stats::reorder(m_lbl, -wis95)
+      m_lbl = pretty_model(model),
+      m_lbl = stats::reorder(m_lbl, -wis95_conf)
     )
 
   cov_long <- sp |>
     dplyr::select(m_lbl, tier, raw = cov95, conformal = cov95_conf) |>
     tidyr::pivot_longer(c(raw, conformal), names_to = "type", values_to = "cov") |>
+    dplyr::filter(is.finite(cov)) |>
     dplyr::mutate(type = dplyr::recode(type, raw = "Raw 95% PI", conformal = "Split-Conformal 95% PI"))
 
   p_cov <- ggplot(sp, aes(y = m_lbl)) +
     geom_vline(xintercept = 0.95, linetype = "dashed", colour = "#111827", linewidth = 0.5) +
-    geom_segment(aes(x = cov95, xend = cov95_conf, yend = m_lbl), colour = "#9CA3AF", linewidth = 0.7) +
+    geom_segment(
+      data = dplyr::filter(sp, is.finite(cov95) & is.finite(cov95_conf)),
+      aes(x = cov95, xend = cov95_conf, yend = m_lbl), colour = "#9CA3AF", linewidth = 0.7
+    ) +
     geom_point(data = cov_long, aes(x = cov, shape = type, colour = tier), size = 2.8) +
     scale_colour_manual(values = TIER_COLORS, name = "Model Tier") +
     scale_shape_manual(values = c("Raw 95% PI" = 1, "Split-Conformal 95% PI" = 16), name = "Interval Type") +
-    scale_x_continuous(labels = scales::percent_format(accuracy = 1), limits = c(0.77, 1.0)) +
+    scale_x_continuous(labels = scales::percent_format(accuracy = 1), limits = c(0.75, 1.0)) +
     labs(
       title = "A. Empirical 95% Coverage",
       x = "Coverage (target = 95%)",
@@ -212,14 +156,17 @@ build_fig12_conformal_wis <- function(score_df) {
     theme_pub(base_size = 9.5) +
     theme(panel.grid.major.y = element_blank(), legend.position = "bottom")
 
-  p_wis <- ggplot(sp, aes(x = wis95, y = m_lbl, fill = tier)) +
+  sp_wis <- sp |>
+    dplyr::filter(is.finite(wis95_conf))
+
+  p_wis <- ggplot(sp_wis, aes(x = wis95_conf, y = m_lbl, fill = tier)) +
     geom_col(width = 0.72, alpha = 0.92) +
-    geom_text(aes(label = sprintf("%.3f", wis95)), hjust = -0.12, size = 2.9, colour = "#111827", family = FONT_FAMILY) +
+    geom_text(aes(label = sprintf("%.3f", wis95_conf)), hjust = -0.12, size = 2.9, colour = "#111827", family = FONT_FAMILY) +
     scale_fill_manual(values = TIER_COLORS, guide = "none") +
     scale_x_continuous(expand = expansion(mult = c(0, 0.16))) +
     labs(
-      title = "B. Weighted Interval Score (WIS, lower = better)",
-      x = "Mean WIS (Bracher et al. 2021)",
+      title = "B. NB-Conformal WIS (lower = better)",
+      x = "Mean WIS95 (NB Split-Conformal)",
       y = NULL
     ) +
     theme_pub(base_size = 9.5) +
@@ -227,11 +174,11 @@ build_fig12_conformal_wis <- function(score_df) {
 
   gcn_c <- sp$cov95[sp$model == "t4b_gcn"][1L]
   gat_c <- sp$cov95[sp$model == "t4b_nb_gat"][1L]
-  pool_w <- sp$wis95[sp$model == "t5_eq3_pool"][1L]
-  pool_cw <- sp$miw95_conf[sp$model == "t5_eq3_pool"][1L]
+  win_w <- sp$wis95_conf[sp$model == "t5_prespec_pool"][1L]
+  win_cw <- sp$miw95_conf[sp$model == "t5_prespec_pool"][1L]
   sub_12 <- sprintf(
-    "NB-GATv2 lifts GNN coverage (%.1f%% → %.1f%%); t5_eq3_pool raw WIS = %.3f, NB-conformal width = %.2f",
-    100 * gcn_c, 100 * gat_c, pool_w, pool_cw
+    "NB-GATv2 lifts GNN coverage (%.1f%% → %.1f%%); Pre-Spec Family Pool NB-conf WIS = %.3f, width = %.2f",
+    100 * gcn_c, 100 * gat_c, win_w, win_cw
   )
 
   fig <- (p_cov | p_wis) +
@@ -249,7 +196,7 @@ build_fig12_conformal_wis <- function(score_df) {
         legend.margin = margin(t = 2, b = 2)
       )
     )
-  save_fig_pair(fig, "england_fig12_conformal_wis", width = 11.2, height = 6.2, save_svg = TRUE)
+  save_pub_plot(fig, "england_fig12_conformal_wis", width = 11.2, height = 6.2, emit_svg = TRUE, fig_dir = FIG_DIR)
 }
 
 # -----------------------------------------------------------------------------
@@ -292,19 +239,31 @@ build_fig13_bigdm_regions <- function(bundle) {
     theme_pub(base_size = 9.5) +
     theme(panel.grid.major.y = element_blank())
 
+  sd_lo <- rs |> dplyr::slice_min(spatial_sd, n = 1L)
+  sd_hi <- rs |> dplyr::slice_max(spatial_sd, n = 1L)
+  ph_lo <- rs |> dplyr::slice_min(phi_mixing, n = 1L)
+  ph_hi <- rs |> dplyr::slice_max(phi_mixing, n = 1L)
+
   fig <- (p_map | p_bar) +
     plot_layout(widths = c(1.0, 1.25)) +
     plot_annotation(
       title = "Divide-and-Conquer Regional Heterogeneity (bigDM, Urdangarin et al. 2024)",
-      subtitle = "Spatial SD nearly doubles from London (0.356) to South West (0.666); structured mixing φ spans 0.114 (NE) to 0.558 (SE)",
-      caption = "Source: outputs/metrics/england_bigdm_regions.rds (total runtime 90.9s, peak RSS 515 MB).",
+      subtitle = sprintf(
+        "Spatial SD spans %s (%.3f) to %s (%.3f); structured mixing φ spans %.3f (%s) to %.3f (%s)",
+        sd_lo$region[1L], sd_lo$spatial_sd[1L], sd_hi$region[1L], sd_hi$spatial_sd[1L],
+        ph_lo$phi_mixing[1L], ph_lo$region[1L], ph_hi$phi_mixing[1L], ph_hi$region[1L]
+      ),
+      caption = sprintf(
+        "Source: outputs/metrics/england_bigdm_regions.rds (total runtime %.1fs, peak RSS %.0f MB).",
+        bigdm$total_runtime_sec, bigdm$peak_ram_mb
+      ),
       theme = theme(
         plot.title = element_text(face = "bold", size = 13.5, family = FONT_FAMILY, colour = "#111827"),
         plot.subtitle = element_text(size = 10, family = FONT_FAMILY, colour = "#4B5563"),
         plot.caption = element_text(size = 8, family = FONT_FAMILY, colour = "#6B7280", hjust = 0)
       )
     )
-  save_fig_pair(fig, "england_fig13_bigdm_regions", width = 11.2, height = 6.0, save_svg = FALSE)
+  save_pub_plot(fig, "england_fig13_bigdm_regions", width = 11.2, height = 6.0, emit_svg = FALSE, fig_dir = FIG_DIR)
 }
 
 # -----------------------------------------------------------------------------
@@ -383,7 +342,7 @@ build_fig14_scaling <- function() {
     theme_pub(base_size = 10) +
     theme(legend.position = "bottom")
 
-  save_fig_pair(p, "cross_fig14_scaling_frontier", width = 10.6, height = 6.2, save_svg = TRUE)
+  save_pub_plot(p, "cross_fig14_scaling_frontier", width = 10.6, height = 6.2, emit_svg = TRUE, fig_dir = FIG_DIR)
 }
 
 cli::cli_h2("Generating synthesis figures (fig11–fig14)")

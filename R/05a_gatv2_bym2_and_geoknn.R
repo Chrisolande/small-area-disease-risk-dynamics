@@ -27,22 +27,6 @@ suppressPackageStartupMessages({
 source("R/00_helpers.R")
 init_benchmark_env()
 
-build_t4a_cov_df <- function(bundle, train_idx) {
-  df_raw <- sf::st_drop_geometry(bundle$sf)
-  sc <- scale_train_test(df_raw, bundle$cont_covs, train_idx)
-  x_df <- sc$x_scaled
-  if (length(bundle$cat_covs) > 0L) {
-    for (cv in bundle$cat_covs) {
-      fac <- df_raw[[cv]]
-      tr_levels <- unique(as.character(fac[train_idx]))
-      mode_lvl <- names(which.max(table(as.character(fac[train_idx]))))
-      vals <- ifelse(as.character(fac) %in% tr_levels, as.character(fac), mode_lvl)
-      x_df[[cv]] <- factor(vals, levels = tr_levels)
-    }
-  }
-  list(x_df = x_df, x_cont_std = sc$x_scaled)
-}
-
 build_weighted_cstar <- function(edges_df, n) {
   # Symmetrize directed attention weights W_sym = 0.5 * (W + W^T), zero diagonal.
   w_dir <- Matrix::sparseMatrix(
@@ -61,41 +45,12 @@ build_weighted_cstar <- function(edges_df, n) {
   methods::as(Matrix::Diagonal(n, x = lam_max) - c_sym, "dgCMatrix")
 }
 
-extract_stage2_pp <- function(fit, y_test, e_test, test_idx, n_samp = 300L, seed_val = BENCHMARK_SEED) {
-  set.seed(seed_val)
-  samps <- INLA::inla.posterior.sample(
-    n_samp, fit, selection = list(Predictor = test_idx), num.threads = "1:1"
-  )
-  lp_mat <- vapply(samps, \(s) as.numeric(s$latent[, 1L]), FUN.VALUE = numeric(length(test_idx)))
-  rm(samps)
-  rr_mat <- exp(lp_mat)
-  mu_mat <- rr_mat * e_test
-  set.seed(seed_val + 11L)
-  y_pred_mat <- matrix(stats::rpois(length(mu_mat), lambda = pmax(mu_mat, 1e-8)),
-                       nrow = nrow(mu_mat), ncol = ncol(mu_mat))
-  ps <- compute_count_proper_scores_draws(
-    y_obs = y_test, e_obs = e_test,
-    mu_draws = mu_mat, y_pred_mat = y_pred_mat,
-    theta_nb = NULL, seed_val = seed_val
-  )
-  out <- list(
-    mu_hat = rowMeans(mu_mat), rr_hat = rowMeans(rr_mat),
-    lo95 = apply(y_pred_mat, 1L, stats::quantile, probs = 0.025, names = FALSE),
-    hi95 = apply(y_pred_mat, 1L, stats::quantile, probs = 0.975, names = FALSE),
-    exceed_125 = rowMeans(rr_mat > 1.25),
-    pred_loglik = ps$pred_loglik, pred_rps = ps$pred_rps,
-    pit_u = ps$pit_u, exceed_obs_125 = ps$exceed_obs_125
-  )
-  rm(lp_mat, rr_mat, mu_mat, y_pred_mat)
-  out
-}
-
 run_t4a_gatv2_bym2 <- function(bundle, regime) {
   py_bin <- file.path(PROJECT_ROOT, ".venv-dl", "bin", "python")
   if (!file.exists(py_bin)) py_bin <- Sys.which("python3")
   if (!nzchar(py_bin)) cli::cli_abort("No Python interpreter found for Stage-1 GATv2.")
 
-  cli::cli_h2("Tier 4A GATv2-BYM2 — Fast METIS/EB Stage 2 ({regime}): {bundle$dataset}")
+  cli::cli_h2("Tier 4A GATv2-BYM2 (Fast METIS/EB Stage 2, {regime}): {bundle$dataset}")
   sf_df <- bundle$sf
   folds <- bundle$folds[[regime]]
   fold_ids <- sort(unique(folds))
@@ -114,7 +69,7 @@ run_t4a_gatv2_bym2 <- function(bundle, regime) {
 
   for (f in fold_ids) {
     train_idx <- which(folds != f)
-    cov_obj <- build_t4a_cov_df(bundle, train_idx)
+    cov_obj <- prepare_fold_covariates(bundle, train_idx)
     c_obj <- build_cov_cstar(cov_obj$x_cont_std, k_feat = 5L)
     es <- Matrix::summary(c_obj$w_sym)
     e_df <- tibble::tibble(from = es$i - 1L, to = es$j - 1L) |> dplyr::filter(from < to)
@@ -152,7 +107,7 @@ run_t4a_gatv2_bym2 <- function(bundle, regime) {
     test_idx <- which(folds == f)
     t0 <- proc.time()[["elapsed"]]
 
-    cov_obj <- build_t4a_cov_df(bundle, train_idx)
+    cov_obj <- prepare_fold_covariates(bundle, train_idx)
     x_df <- cov_obj$x_df
     attn_edges <- utils::read.csv(file.path(attn_dir, sprintf("attn_edges_fold_%02d.csv", f)))
     c_star <- build_weighted_cstar(attn_edges, n)
@@ -167,13 +122,8 @@ run_t4a_gatv2_bym2 <- function(bundle, regime) {
     cov_terms <- paste(names(x_df), collapse = " + ")
     fml <- stats::as.formula(paste0(
       "y ~ ", cov_terms,
-      " + f(id_geo, model = 'bym2', graph = '", bundle$inla_graph_path,
-      "', scale.model = TRUE, constr = TRUE, ",
-      "hyper = list(prec = list(prior = 'pc.prec', param = c(1, 0.01)), ",
-      "phi = list(prior = 'pc', param = c(0.5, 0.5))))",
-      " + f(id_cov, model = 'generic1', Cmatrix = c_star, constr = TRUE, ",
-      "hyper = list(prec = list(prior = 'loggamma', param = c(1, 1)), ",
-      "beta = list(prior = 'gaussian', param = c(0, 10))))"
+      " + ", bym2_term(bundle$inla_graph_path, id_col = "id_geo"),
+      " + ", generic1_term("c_star", id_col = "id_cov")
     ))
 
     fit <- tryCatch(
@@ -193,8 +143,8 @@ run_t4a_gatv2_bym2 <- function(bundle, regime) {
     )
 
     n_samp_cv <- if (n > 1000L) 300L else 500L
-    pp <- extract_stage2_pp(fit, sf_df$y[test_idx], sf_df$E[test_idx], test_idx,
-                            n_samp = n_samp_cv, seed_val = BENCHMARK_SEED + f)
+    pp <- sample_inla_predictions(fit, sf_df$y[test_idx], sf_df$E[test_idx], test_idx,
+                                  n_samp = n_samp_cv, seed_val = BENCHMARK_SEED + f, n_threads = "1:1")
     dt_s2 <- proc.time()[["elapsed"]] - t0
     dt_s1 <- as.numeric(s1_timings[[as.character(f)]])
     beta_row <- grep("Beta for id_cov", rownames(fit$summary.hyperpar))
@@ -220,32 +170,21 @@ run_t4a_gatv2_bym2 <- function(bundle, regime) {
     )
   }
 
-  f1 <- fit_one_s2(fold_ids[1L], theta_init = NULL, n_thr = if (n > 1000L) "2:1" else paste0(MAX_THREADS, ":1"))
-  theta_warm <- f1$theta_mode
-  cli::cli_inform("  [{regime}] GATv2-BYM2 Fold 1/{length(fold_ids)} Stage2={round(f1$dt_s2,1)}s (Stage1={round(f1$dt_s1,1)}s)")
-
-  n_workers <- if (n > 1000L && .Platform$OS.type == "unix") {
-    min(length(fold_ids) - 1L, max(1L, min(4L, parallel::detectCores(logical = FALSE))))
-  } else {
-    1L
-  }
-  if (n_workers > 1L) {
-    cli::cli_inform("  Running remaining {length(fold_ids) - 1L} Stage-2 folds across {n_workers} workers...")
-    rest <- parallel::mclapply(
-      fold_ids[-1L],
-      \(f) fit_one_s2(f, theta_init = theta_warm, n_thr = "1:1"),
-      mc.cores = n_workers,
-      mc.preschedule = FALSE
-    )
-  } else {
-    rest <- lapply(fold_ids[-1L], \(f) {
-      r <- fit_one_s2(f, theta_init = theta_warm, n_thr = if (n > 1000L) "2:1" else paste0(MAX_THREADS, ":1"))
+  all_res <- run_warm_cv_folds(
+    fold_ids,
+    fit_fn = \(f, theta_warm, is_first) {
+      n_thr <- if (n > 1000L) {
+        if (is_first) "2:1" else "1:1"
+      } else {
+        paste0(MAX_THREADS, ":1")
+      }
+      r <- fit_one_s2(f, theta_init = theta_warm, n_thr = n_thr)
       cli::cli_inform("  [{regime}] GATv2-BYM2 Fold {f}/{length(fold_ids)} Stage2={round(r$dt_s2,1)}s")
       r
-    })
-  }
-
-  all_res <- c(list(f1), rest)
+    },
+    parallel = (n > 1000L),
+    max_workers = 4L
+  )
   save_predictions(dplyr::bind_rows(purrr::map(all_res, "pred")), bundle$dataset, regime, "t4a_gatv2_bym2")
   saveRDS(
     list(
@@ -272,7 +211,7 @@ run_t4a_geoknn_ctrl <- function(bundle, regime) {
     train_idx <- which(folds != f)
     test_idx <- which(folds == f)
     t0 <- proc.time()[["elapsed"]]
-    x_df <- build_t4a_cov_df(bundle, train_idx)$x_df
+    x_df <- prepare_fold_covariates(bundle, train_idx)$x_df
 
     dat <- x_df
     dat$y <- sf_df$y
@@ -283,17 +222,17 @@ run_t4a_geoknn_ctrl <- function(bundle, regime) {
 
     fml <- stats::as.formula(paste0(
       "y ~ ", paste(names(x_df), collapse = " + "),
-      " + f(id_geo, model = 'bym2', graph = '", bundle$inla_graph_path,
-      "', scale.model = TRUE, constr = TRUE, hyper = list(prec = list(prior = 'pc.prec', param = c(1, 0.01)), phi = list(prior = 'pc', param = c(0.5, 0.5))))",
-      " + f(id_cov, model = 'generic1', Cmatrix = c_star, constr = TRUE, hyper = list(prec = list(prior = 'loggamma', param = c(1, 1)), beta = list(prior = 'gaussian', param = c(0, 10))))"
+      " + ", bym2_term(bundle$inla_graph_path, id_col = "id_geo"),
+      " + ", generic1_term("c_star", id_col = "id_cov")
     ))
     fit <- fit_inla_cv_fast(
       fml = fml, dat = dat, theta_init = theta_init,
       need_config = TRUE, non_planar = TRUE,
       int_strategy = int_strat_cv, strategy = "adaptive", n_threads = n_thr
     )
-    pp <- extract_stage2_pp(fit, sf_df$y[test_idx], sf_df$E[test_idx], test_idx,
-                            n_samp = if (n > 1000L) 300L else 500L, seed_val = BENCHMARK_SEED + f)
+    pp <- sample_inla_predictions(fit, sf_df$y[test_idx], sf_df$E[test_idx], test_idx,
+                                  n_samp = if (n > 1000L) 300L else 500L,
+                                  seed_val = BENCHMARK_SEED + f, n_threads = "1:1")
     dt <- proc.time()[["elapsed"]] - t0
     th_mode <- fit$mode$theta
     rm(fit)

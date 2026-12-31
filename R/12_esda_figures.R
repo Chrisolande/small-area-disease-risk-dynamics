@@ -14,6 +14,8 @@ suppressPackageStartupMessages({
   library(sf)
 })
 
+source("R/plot_theme.R")
+
 set.seed(20261229L)
 
 col_navy   <- "#1B365D"
@@ -25,17 +27,7 @@ col_amber  <- "#D97706"
 col_slate  <- "#64748B"
 col_muted  <- "#CBD5E1"
 
-base_theme <- function(base_size = 11) {
-  theme_minimal(base_size = base_size) +
-    theme(
-      plot.title = element_text(face = "bold", size = base_size + 2, color = "#0F172A"),
-      plot.subtitle = element_text(size = base_size - 1, color = "#475569", margin = margin(b = 8)),
-      strip.text = element_text(face = "bold", size = base_size - 0.5, color = "#0F172A"),
-      panel.grid.minor = element_blank(),
-      panel.grid.major = element_line(color = "#E2E8F0", linewidth = 0.35),
-      plot.caption = element_text(size = base_size - 2.5, color = "#64748B", hjust = 0)
-    )
-}
+base_theme <- theme_pub
 
 glasgow_bundle <- readRDS("data/processed/glasgow_bundle.rds")
 england_bundle <- readRDS("data/processed/england_bundle.rds")

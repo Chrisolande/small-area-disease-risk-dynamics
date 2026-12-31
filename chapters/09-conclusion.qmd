@@ -108,13 +108,13 @@ Replicating the analysis on rare-cancer incidence and non-UK administrative geog
 
 ## Reproducibility {#sec-repro}
 
-The global seed is locked to `20261229L` across R (`set.seed`), `spatialsample`, `ranger`, `xgboost`, `INLA`, `CARBayes`, `numpy`, and `torch`. Formal hypothesis tests and chapter-level visuals come from `R/11_monograph_stats_and_charts.R`, and `quarto render` rebuilds this book into `docs/`. Heavy binary `.rds` artifacts stay out of Git via `.gitignore`, while compact scorecards (`outputs/metrics/`) and publication figures (`outputs/figures/`) remain versioned for inspection.
+The global seed is locked to `20261229L` across R (`set.seed`), `spatialsample`, `ranger`, `xgboost`, `INLA`, `CARBayes`, `numpy`, and `torch`. Formal hypothesis tests come from `R/11_monograph_stats_and_charts.R`, chapter-level visuals from `R/11b_modern_chapter_charts.R` and `R/13_audit_figures.R`, and `make book` (`quarto render`) rebuilds this book into `docs/`. Heavy binary `.rds` artifacts stay out of Git via `.gitignore`, while compact scorecards (`outputs/metrics/`) and publication figures (`outputs/figures/`) remain versioned for inspection.
 
 ---
 
 ## Closing statement {#sec-closing}
 
-When topology is audited, leakage is closed, assumptions are tested formally, and extrapolation is measured honestly across whole regions, no single model family wins everything. A zero-parameter equal pool combining BYM2, SPAR-Forest, and XGB-BYM2 delivers the strongest accuracy, calibration, and exceedance skill on both datasets.
+When topology is audited, leakage is closed, assumptions are tested formally, and extrapolation is measured honestly across whole regions, no single model family wins everything. A zero-parameter equal pool combining one model per family (`BYM2 + SPAR-Forest + NB-GATv2`) leads every primary England Leave-Region-Out CV metric, while nested Bayesian predictive-density stacking leads Greater Glasgow Spatial Block CV.
 
 ## Citation
 

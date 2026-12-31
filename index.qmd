@@ -46,10 +46,10 @@ $$
 
 Here $u^*$ is the scaled intrinsic conditional autoregressive (ICAR) term, $v_i \sim \mathcal{N}(0, 1)$, $\tau$ is the marginal precision with prior $\text{PC-prec}(1, 0.01)$, and $\phi \in [0, 1]$ is the share of residual variance explained by the spatial field.
 
-The strongest spatial extrapolation estimator on both datasets is a zero-parameter equal log-linear pool combining BYM2, SPAR-Forest, and XGB-BYM2:
+The strongest spatial extrapolation estimator on England is a zero-parameter pre-specified one-per-family log-linear pool combining BYM2, SPAR-Forest, and NB-GATv2:
 
 $$
-\hat{\mu}_{\text{pool}, i} = \left( \hat{\mu}_{\text{BYM2}, i} \cdot \hat{\mu}_{\text{SPAR}, i} \cdot \hat{\mu}_{\text{XGB-BYM2}, i} \right)^{1/3}
+\hat{\mu}_{\text{pool}, i} = \left( \hat{\mu}_{\text{BYM2}, i} \cdot \hat{\mu}_{\text{SPAR}, i} \cdot \hat{\mu}_{\text{NB-GAT}, i} \right)^{1/3}
 $$
 
 ---
@@ -72,7 +72,7 @@ Five modeling families share the same graph and splits: classical spatial econom
 
 A dense $6{,}791 \times 6{,}791$ double matrix takes 369 MB of RAM, so the R code stays sparse (`Matrix::CsparseMatrix`, matrix-free `RSpectra::eigs_sym`, `inla.mode = "compact"`). PyTorch graph attention runs in sparse PyTorch on a Tesla T4 GPU and completes all 5 random folds in 11.9s and all 9 spatial folds in 16.2s.
 
-Every main claim is backed by a formal test: paired Wilcoxon signed-rank and bootstrap tests on Poisson deviance differences, exact binomial tests for 95% interval coverage, paired bootstrap AUC tests on exceedance probabilities, Kendall's $\tau$ and Spearman's $\rho$ rank-reversal tests, overdispersion audits, and 999-permutation Moran's $I$ tests on both `W_queen` and `W_knn6`.
+Every main claim is backed by a spatially valid formal test: spatial block-bootstrap ($B = 45$ England / $15$ Glasgow) and Wendland-$C^2$ HAC paired tests on mean deviance, predictive log-score, and RPS differences, block-bootstrapped 95% interval coverage calibration tests, paired block-bootstrap AUC tests on observable exceedance probabilities, descriptive Spearman's $\rho$ and Kendall's $\tau$ rank concordance, overdispersion audits, and 999-permutation Moran's $I$ tests on both `W_queen` and `W_knn6`.
 
 ### Main results
 
@@ -80,10 +80,10 @@ On England Leave-Region-Out CV, the pre-specified one-per-family pool (`BYM2 + S
 
 Nested Bayesian predictive-density stacking (Yao et al., 2018) leads on i.i.d. Random CV on both datasets (`2.43` England, and `3.05` on Glasgow Spatial CV), while zero-parameter equal pooling (`t5_prespec_pool = 2.91`, `t5_eq3_pool = 2.97`) outperforms free simplex stacking (`2.98`) under England's nine-region extrapolation split. Under `Spatial+` (Dupont et al., 2022), `79.0%` of England `airq` variance is smooth geography, and `80.9%` of London MSOAs sit outside the training Area of Applicability (`DI = 0.426`).
 
-Switching the standalone GNN from a Poisson loss to a Negative Binomial head with GATv2 attention (25-26s on Tesla T4) raises raw 95% coverage from 82.6% to 95.8% (random) and 80.3% to 93.8% (spatial). `WIS95` falls from 1.689 to 1.505 (random) and 1.833 to 1.650 (spatial).
+Switching the standalone GNN from a Poisson loss to a Negative Binomial head with GATv2 attention (`~25s` on Tesla T4) raises raw 95% coverage from `82.5%` to `95.6%` (random) and `78.1%` to `93.7%` (spatial). `WIS95` falls from `1.699` to `1.497` (random) and `1.908` to `1.640` (spatial).
 
-On Random CV, XGB-BYM2 is the only model with no significant residual spatial autocorrelation (Moran's $I = 0.0066, p = 0.19$), and it has the narrowest single-model conformal 95% intervals in both regimes (15.28 random, 15.89 spatial).
+On Random CV, `XGB-BYM2` posts negative residual Moran's $I$ ($I = -0.049, p = 0.999$ under Queen), reflecting mild local smoothing, while `t5_prespec_pool` achieves the narrowest conformal 95% intervals (`15.52` random, `16.18` spatial; `t5_eq3_pool = 16.02` spatial).
 
-On London MSOAs ($N = 983$), `R-INLA` finishes in 17.2s compared with 98.2s for single-chain `CARBayes` MCMC (5.7x faster, RR Pearson $r = 0.998$, max $\hat{R} = 1.003$). Partitioned `bigDM` ($k = 1$ overlap) fits all 6,791 English MSOAs in 90.9s (515 MB RAM), with regional spatial SDs from 0.356 (London) to 0.666 (South West).
+On London MSOAs ($N = 983$), `R-INLA` finishes in `24.0s` compared with `306s` for single-chain `CARBayes` MCMC (`12.8x` faster, RR Pearson $r = 0.998$). Partitioned `bigDM` ($k = 1$ overlap) fits all 6,791 English MSOAs in `105.7s`, with regional spatial SDs from `0.356` (London) to `0.666` (South West).
 
 :::

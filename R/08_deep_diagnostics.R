@@ -2,7 +2,7 @@
 # Computes for a completed dataset (outputs/metrics/<dataset>_deep_diagnostics.rds):
 #   1. Parametric overdispersion & zero-count calibration (Poisson GLM vs NB GLM vs BYM2)
 #   2. Out-of-fold Randomized PIT audit across all probabilistic models
-#      (Czado, Gneiting & Held, 2009, Biometrics) — replaces invalid in-sample BYM2 RQR
+#      (Czado, Gneiting & Held, 2009, Biometrics); replaces invalid in-sample BYM2 RQR
 #   3. Exact multicollinearity audit (VIFs raw vs. W·X lags)
 #   4. Strictly proper Observable Exceedance ROC / Brier / BSS
 #      (P(Y_new > floor(1.25*E)) vs observed I(Y > floor(1.25*E))) with spatially valid
@@ -30,12 +30,6 @@ suppressPackageStartupMessages({
 source("R/00_helpers.R")
 init_benchmark_env()
 
-poisson_deviance_mean <- function(y, mu) {
-  mu_s <- pmax(mu, 1e-8)
-  term <- ifelse(y > 0, y * log(y / mu_s) - (y - mu_s), -(y - mu_s))
-  2 * mean(term)
-}
-
 compute_rqr_discrete <- function(y, cdf_fn, pmf_fn, seed_val = BENCHMARK_SEED) {
   set.seed(seed_val)
   y_int <- as.integer(round(y))
@@ -52,17 +46,6 @@ compute_vif_table <- function(x_df) {
     if (is.na(r2) || r2 >= 0.999999) Inf else 1 / (1 - r2)
   })
   tibble::tibble(term = colnames(mm), vif = vifs)
-}
-
-exact_auc_fast <- function(y_bin, score) {
-  y <- as.integer(y_bin)
-  pos <- score[y == 1L]
-  neg <- score[y == 0L]
-  if (length(pos) == 0L || length(neg) == 0L) return(NA_real_)
-  r <- rank(c(pos, neg))
-  n_pos <- as.numeric(length(pos))
-  n_neg <- as.numeric(length(neg))
-  (sum(r[seq_len(length(pos))]) - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg)
 }
 
 # Zero-dependency exact ROC + Youden threshold + spatially valid block-bootstrap AUC 95% CI.
@@ -98,7 +81,7 @@ compute_roc_metrics_spatial <- function(truth_bin, prob_vec, blocks, n_boot = 50
   boot_auc <- replicate(n_boot, {
     sel <- sample.int(n_b, n_b, replace = TRUE)
     idx <- unlist(blk_idx[sel], use.names = FALSE)
-    exact_auc_fast(y_t[idx], p_t[idx])
+    exact_auc(y_t[idx], p_t[idx])
   })
   ci_val <- stats::quantile(boot_auc, probs = c(0.025, 0.975), na.rm = TRUE, names = FALSE)
 

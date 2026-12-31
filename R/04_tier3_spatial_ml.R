@@ -1,4 +1,4 @@
-# Script 04: Tier 3 — Spatial Machine Learning & Hybrid CAR-ML
+# Script 04: Tier 3: Spatial Machine Learning & Hybrid CAR-ML
 # Models (zero-leakage, train-fold scaling, NO pre-save conformalization):
 #   - t3_xgb_raw        : xgboost count:poisson with base_margin = log(E), X only
 #   - t3_xgb_spatial    : xgboost count:poisson + log(E), X + W_r X + MESF (nested spatial CV)
@@ -239,11 +239,7 @@ fit_predict_spar_forest <- function(
       ""
     }
     fml <- stats::as.formula(paste0(
-      "y ~ 1 + offset(m_off)", berk_term,
-      " + f(area_idx, model = 'bym2', graph = '", bundle$inla_graph_path,
-      "', scale.model = TRUE, constr = TRUE, ",
-      "hyper = list(prec = list(prior = 'pc.prec', param = c(1, 0.01)), ",
-      "phi = list(prior = 'pc', param = c(0.5, 0.5))))"
+      "y ~ 1 + offset(m_off)", berk_term, " + ", bym2_term(bundle$inla_graph_path)
     ))
 
     fit_inla <- tryCatch(
@@ -327,41 +323,15 @@ fit_predict_spar_forest <- function(
   }
 
   # Final posterior predictive draws + strictly proper count scores
-  set.seed(seed_val)
   n_samp_fin <- if (n > 1000L) 300L else 500L
-  samps_fin <- INLA::inla.posterior.sample(
-    n_samp_fin, last_fit,
-    selection = list(Predictor = test_idx),
-    num.threads = "1:1"
+  pp <- sample_inla_predictions(
+    last_fit, y_all[test_idx], e_all[test_idx], test_idx,
+    n_samp = n_samp_fin, seed_val = seed_val, n_threads = "1:1"
   )
-  lp_mat <- vapply(samps_fin, \(s) as.numeric(s$latent[, 1L]), FUN.VALUE = numeric(length(test_idx)))
-  rm(samps_fin, last_fit)
+  rm(last_fit)
   gc(verbose = FALSE)
 
-  rr_mat <- exp(lp_mat)
-  mu_mat <- rr_mat * e_all[test_idx]
-  set.seed(seed_val + 11L)
-  y_pred_mat <- matrix(stats::rpois(length(mu_mat), lambda = pmax(mu_mat, 1e-8)),
-                       nrow = nrow(mu_mat), ncol = ncol(mu_mat))
-  ps <- compute_count_proper_scores_draws(
-    y_obs = y_all[test_idx], e_obs = e_all[test_idx],
-    mu_draws = mu_mat, y_pred_mat = y_pred_mat,
-    theta_nb = NULL, seed_val = seed_val
-  )
-
-  list(
-    mu_hat = rowMeans(mu_mat),
-    rr_hat = rowMeans(rr_mat),
-    lo95 = apply(y_pred_mat, 1L, stats::quantile, probs = 0.025, names = FALSE),
-    hi95 = apply(y_pred_mat, 1L, stats::quantile, probs = 0.975, names = FALSE),
-    exceed_125 = rowMeans(rr_mat > 1.25),
-    pred_loglik = ps$pred_loglik,
-    pred_rps = ps$pred_rps,
-    pit_u = ps$pit_u,
-    exceed_obs_125 = ps$exceed_obs_125,
-    theta_mode = theta_cur,
-    fallbacks = fallbacks
-  )
+  c(pp, list(theta_mode = theta_cur, fallbacks = fallbacks))
 }
 
 append_fallback_log <- function(events) {
@@ -521,37 +491,22 @@ run_t3_spar_cv <- function(bundle, regime, force = FALSE) {
     )
   }
 
-  # Warm-start Fold 1, then run remaining folds in parallel at 1:1 threads each on large N.
-  f1 <- run_one_spar_fold(fold_ids[1L], theta_init = NULL,
-                          n_thr_inla = if (n > 1000L) "2:1" else paste0(MAX_THREADS, ":1"),
-                          rf_thr = MAX_THREADS)
-  theta_warm <- f1$theta_mode
-  cli::cli_inform("  [{regime}] SPAR-Forest Fold 1/{length(fold_ids)} done in {round(f1$dt, 1)}s")
-
-  n_workers <- if (n > 1000L && .Platform$OS.type == "unix") {
-    min(length(fold_ids) - 1L, max(1L, min(4L, parallel::detectCores(logical = FALSE))))
-  } else {
-    1L
-  }
-  if (n_workers > 1L) {
-    cli::cli_inform("  Running remaining {length(fold_ids) - 1L} SPAR-Forest folds across {n_workers} workers...")
-    rest <- parallel::mclapply(
-      fold_ids[-1L],
-      \(f) run_one_spar_fold(f, theta_init = theta_warm, n_thr_inla = "1:1", rf_thr = 1L),
-      mc.cores = n_workers,
-      mc.preschedule = FALSE
-    )
-  } else {
-    rest <- lapply(fold_ids[-1L], \(f) {
-      r <- run_one_spar_fold(f, theta_init = theta_warm,
-                             n_thr_inla = if (n > 1000L) "2:1" else paste0(MAX_THREADS, ":1"),
-                             rf_thr = MAX_THREADS)
+  all_res <- run_warm_cv_folds(
+    fold_ids,
+    fit_fn = \(f, theta_warm, is_first) {
+      n_thr_inla <- if (n > 1000L) {
+        if (is_first) "2:1" else "1:1"
+      } else {
+        paste0(MAX_THREADS, ":1")
+      }
+      rf_thr <- if (n > 1000L && !is_first) 1L else MAX_THREADS
+      r <- run_one_spar_fold(f, theta_init = theta_warm, n_thr_inla = n_thr_inla, rf_thr = rf_thr)
       cli::cli_inform("  [{regime}] SPAR-Forest Fold {f}/{length(fold_ids)} done in {round(r$dt, 1)}s")
       r
-    })
-  }
-
-  all_res <- c(list(f1), rest)
+    },
+    parallel = (n > 1000L),
+    max_workers = 4L
+  )
   append_fallback_log(unlist(purrr::map(all_res, "fallbacks"), recursive = FALSE))
 
   save_predictions(dplyr::bind_rows(purrr::map(all_res, "spar")), bundle$dataset, regime, "t3_spar_forest")

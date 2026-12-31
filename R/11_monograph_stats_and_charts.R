@@ -24,19 +24,6 @@ suppressPackageStartupMessages({
 source("R/00_helpers.R")
 init_benchmark_env()
 
-unit_poisson_deviance <- function(y, mu) {
-  mu_safe <- pmax(mu, 1e-12)
-  term1 <- ifelse(y > 0, y * log(y / mu_safe), 0)
-  2 * (term1 - (y - mu_safe))
-}
-
-# Build deterministic contiguous spatial blocks on projected EPSG:27700 coordinates.
-build_spatial_blocks <- function(coords, n_blocks, seed_val = BENCHMARK_SEED) {
-  set.seed(seed_val)
-  km <- stats::kmeans(coords, centers = n_blocks, iter.max = 60L, nstart = 15L)
-  as.integer(km$cluster)
-}
-
 # Area-weighted (ratio-estimator) spatial block bootstrap for a per-area vector d.
 spatial_block_boot_mean <- function(d_vec, blocks, n_boot = 2000L, seed_val = BENCHMARK_SEED) {
   n_b <- length(unique(blocks))
@@ -190,17 +177,6 @@ compute_coverage_spatial_test <- function(dataset_name, regime_name, model_name,
     min_fold_cov = min(fold_covs),
     max_fold_cov = max(fold_covs)
   )
-}
-
-exact_auc <- function(y, score) {
-  y <- as.integer(y)
-  pos <- score[y == 1L]
-  neg <- score[y == 0L]
-  if (length(pos) == 0L || length(neg) == 0L) return(NA_real_)
-  r <- rank(c(pos, neg))
-  n_pos <- as.numeric(length(pos))
-  n_neg <- as.numeric(length(neg))
-  (sum(r[seq_len(length(pos))]) - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg)
 }
 
 # Spatially valid paired ROC AUC test via spatial block bootstrap (NO i.i.d. DeLong).
@@ -380,6 +356,8 @@ coverage_tests <- dplyr::bind_rows(
   )
 
 auc_specs <- list(
+  list("t2_bym2", "t5_prespec_pool", "BYM2 vs Pre-Spec Family Pool"),
+  list("t5_eq3_pool", "t5_prespec_pool", "3-Model Pool vs Pre-Spec Pool"),
   list("t2_bym2", "t5_eq3_pool", "BYM2 vs 3-Model Pool"),
   list("t3_spar_forest", "t5_eq3_pool", "SPAR-Forest vs 3-Model Pool"),
   list("t2_bym2", "t3_xgb_bym2", "BYM2 vs XGB-BYM2"),

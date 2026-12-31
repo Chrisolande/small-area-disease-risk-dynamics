@@ -23,6 +23,8 @@ family_table <- function(scores, models, regime_name, title, subtitle = NULL) {
     dplyr::transmute(
       Model = pretty_model(model),
       Deviance = pois_deviance,
+      `Log-Score` = pred_logscore,
+      RPS = mean_rps,
       RMSE = count_rmse,
       MAE = count_mae,
       `RR wRMSE` = rr_w_rmse,
@@ -32,10 +34,11 @@ family_table <- function(scores, models, regime_name, title, subtitle = NULL) {
       `Time (s)` = total_runtime_sec
     ) |>
     gt::gt() |>
-    gt::fmt_number(columns = c(Deviance, `Moran I (Q)`, WIS95), decimals = 3) |>
-    gt::fmt_number(columns = c(RMSE, MAE, `RR wRMSE`), decimals = 2) |>
+    gt::fmt_number(columns = c(Deviance, `Log-Score`, `Moran I (Q)`, WIS95), decimals = 3) |>
+    gt::fmt_number(columns = c(RPS, RMSE, MAE, `RR wRMSE`), decimals = 2) |>
     gt::fmt_number(columns = `Time (s)`, decimals = 1) |>
     gt::fmt_percent(columns = Cov95, decimals = 1) |>
+    gt::sub_missing(missing_text = "-") |>
     style_gt_pub(title = title, subtitle = subtitle)
 }
 ```
@@ -69,21 +72,23 @@ dplyr::bind_rows(
   dplyr::mutate(glasgow_scores, Dataset = "Glasgow (Spatial)"),
   dplyr::mutate(england_scores, Dataset = "England (Spatial)")
 ) |>
-  dplyr::filter(regime == "spatial", model %in% c("t1_glm", "t1_sar", "t1_sem")) |>
+  dplyr::filter(regime == "spatial", model %in% c("t1_glm", "t1_nb_glm", "t1_sar", "t1_sem")) |>
   dplyr::transmute(
     Dataset, Model = pretty_model(model),
-    Deviance = pois_deviance, RMSE = count_rmse, `RR wRMSE` = rr_w_rmse,
+    Deviance = pois_deviance, `Log-Score` = pred_logscore, RPS = mean_rps,
+    RMSE = count_rmse, `RR wRMSE` = rr_w_rmse,
     `Moran I (Q)` = resid_moran_q, Cov95 = cov95, WIS95 = wis95, `Time (s)` = total_runtime_sec
   ) |>
   gt::gt() |>
-  gt::fmt_number(columns = c(Deviance, `Moran I (Q)`, WIS95), decimals = 3) |>
-  gt::fmt_number(columns = c(RMSE, `RR wRMSE`), decimals = 2) |>
+  gt::fmt_number(columns = c(Deviance, `Log-Score`, `Moran I (Q)`, WIS95), decimals = 3) |>
+  gt::fmt_number(columns = c(RPS, RMSE, `RR wRMSE`), decimals = 2) |>
   gt::fmt_number(columns = `Time (s)`, decimals = 1) |>
   gt::fmt_percent(columns = Cov95, decimals = 1) |>
+  gt::sub_missing(missing_text = "-") |>
   style_gt_pub(title = "Econometric Baselines: Spatial Extrapolation Performance")
 ```
 
-@tbl-family-econ matches the opposite Anselin LM tests from @sec-eda. On Greater Glasgow, Spatial Lag (`SAR`) cuts deviance from `3.442` to `3.320` (`-0.122`), making it the strongest single model on Glasgow overall, though the paired test against Poisson GLM ($p = 0.117$) reflects the modest sample size ($N = 271$). On England MSOAs, both log-rate approximations do worse than the Poisson GLM (`SEM` rises from `3.054` to `3.098`, paired Wilcoxon $p < 0.001$; `SAR` rises to `3.126`). Without neighboring outcomes inside held-out regions, Gaussian log-rate approximations lose the accuracy of a proper Poisson likelihood near zero.
+@tbl-family-econ matches the opposite Anselin LM tests from @sec-eda. On Greater Glasgow, Spatial Lag (`SAR`) cuts deviance from `r sc_val(glasgow_scores, "spatial", "t1_glm", "pois_deviance", 3)` to `r sc_val(glasgow_scores, "spatial", "t1_sar", "pois_deviance", 3)` (`r sprintf("%+.3f", test_row(stat_tests$paired_deviance, "glasgow", "spatial", "t1_glm", "t1_sar")$delta_dev)`), making it the strongest classical baseline on Glasgow, though the block-bootstrap test against Poisson GLM ($p$ = `r fmt_p(test_row(stat_tests$paired_deviance, "glasgow", "spatial", "t1_glm", "t1_sar")$p_value)`) reflects the modest sample size ($N = 271$). On England MSOAs, both log-rate approximations do worse than the Poisson GLM (`SEM` rises from `r sc_val(england_scores, "spatial", "t1_glm", "pois_deviance", 3)` to `r sc_val(england_scores, "spatial", "t1_sem", "pois_deviance", 3)`, block-bootstrap $p$ = `r fmt_p(test_row(stat_tests$paired_deviance, "england", "spatial", "t1_glm", "t1_sem")$p_value)`; `SAR` rises to `r sc_val(england_scores, "spatial", "t1_sar", "pois_deviance", 3)`). Without neighboring outcomes inside held-out regions, Gaussian log-rate approximations lose the accuracy of a proper Poisson likelihood near zero.
 
 ---
 
@@ -96,15 +101,15 @@ To model counts directly without log-rate approximations, we fit BYM2 in compact
 #| tbl-cap: "Bayesian hierarchical and smooth coordinate models compared against Poisson GLM on England Leave-Region-Out CV."
 family_table(
   england_scores,
-  c("t1_glm", "t2_pspline_gam", "t2_bym2"),
+  c("t1_glm", "t2_pspline_gam", "t2_pspline_nb_gam", "t2_bym2"),
   "spatial",
   title = "England Spatial CV: Moving to Proper Hierarchical Priors"
 )
 ```
 
-On England (@tbl-family-bayes-en), moving from Poisson GLM to BYM2 lowers mean Poisson deviance from `3.05` to `2.99` (`-0.066`, block-bootstrap `p = 0.582`, spatial-HAC `p = 0.459`), drops MAE from `3.64` to `3.46`, and lowers predictive log-score from `3.28` to `2.80`. On Glasgow, BYM2 lowers deviance from `3.44` to `3.36`.
+On England (@tbl-family-bayes-en), moving from Poisson GLM to BYM2 lowers mean Poisson deviance from `r sc_val(england_scores, "spatial", "t1_glm", "pois_deviance", 2)` to `r sc_val(england_scores, "spatial", "t2_bym2", "pois_deviance", 2)` (`r sprintf("%+.3f", test_row(stat_tests$paired_deviance, "england", "spatial", "t1_glm", "t2_bym2")$delta_dev)`, block-bootstrap p = `r fmt_p(test_row(stat_tests$paired_deviance, "england", "spatial", "t1_glm", "t2_bym2")$p_value)`, spatial-HAC p = `r fmt_p(test_row(stat_tests$paired_deviance, "england", "spatial", "t1_glm", "t2_bym2")$p_hac_mid)`), drops MAE from `r sc_val(england_scores, "spatial", "t1_glm", "count_mae", 2)` to `r sc_val(england_scores, "spatial", "t2_bym2", "count_mae", 2)`, and lowers predictive log-score from `r sc_val(england_scores, "spatial", "t1_glm", "pred_logscore", 2)` to `r sc_val(england_scores, "spatial", "t2_bym2", "pred_logscore", 2)`. On Glasgow, BYM2 lowers deviance from `r sc_val(glasgow_scores, "spatial", "t1_glm", "pois_deviance", 2)` to `r sc_val(glasgow_scores, "spatial", "t2_bym2", "pois_deviance", 2)`.
 
-The 2D P-Spline GAM fails on both accuracy and calibration under regional extrapolation (`deviance = 3.223`, worse than non-spatial GLM; raw 95% coverage drops to `80.1%` on England and `77.1%` on Glasgow). Smooth coordinate splines extrapolate poorly into unseen regions and ignore count overdispersion, leaving uncertainty maps badly overconfident.
+The pure-Poisson 2D P-Spline GAM fails on both accuracy and calibration under regional extrapolation (deviance = `r sc_val(england_scores, "spatial", "t2_pspline_gam", "pois_deviance", 3)`, worse than non-spatial GLM; raw 95% coverage drops to `r sc_val(england_scores, "spatial", "t2_pspline_gam", "cov95", 1, pct = TRUE)` on England). Switching the spline GAM to Negative Binomial (`t2_pspline_nb_gam`) restores raw 95% coverage to `r sc_val(england_scores, "spatial", "t2_pspline_nb_gam", "cov95", 1, pct = TRUE)` and lowers deviance to `r sc_val(england_scores, "spatial", "t2_pspline_nb_gam", "pois_deviance", 3)`.
 
 ```{r}
 #| label: tbl-bym2-full
@@ -166,13 +171,13 @@ if (!is.null(england_lgocv) && is.data.frame(england_lgocv)) {
 
 ```{r}
 #| label: fig-ch6-lgocv-mcmc
-#| fig-cap: "Left: England shared-reference LGOCV log-scores showing Dual-Graph BYM2 improving on BYM2 at every group size. Right: London MSOA (N = 983) runtime parity showing R-INLA matching CARBayes MCMC (r = 0.998) at 5.7x the speed."
+#| fig-cap: "Left: England shared-reference LGOCV log-scores showing Dual-Graph BYM2 improving on BYM2 at every group size. Right: London MSOA (N = 983) runtime parity showing R-INLA matching CARBayes MCMC (r = 0.998) at 12.8x the speed."
 if (has_fig("ch6_lgocv_and_mcmc_parity.png")) {
   knitr::include_graphics(fig_rel("ch6_lgocv_and_mcmc_parity.png"))
 }
 ```
 
-When every model shares the same posterior-correlation group sets $I_i$ (@tbl-lgocv-shared, @fig-ch6-lgocv-mcmc; Adin et al., 2024), Dual-Graph BYM2 beats plain BYM2 by `123` DIC points (`34,494` vs. `34,617`), `156` WAIC points, and lower log-score across `CPO` and `LGOCV (m = 3, 5, 10)`. On the right panel, exact MCMC verification on London MSOAs ($N = 983$) shows `R-INLA` matching `CARBayes` to Pearson $r = 0.998$ while running `5.7x` faster (`17.2s` vs. `98.2s`, and `192s` for two chains).
+When every model shares the same posterior-correlation group sets $I_i$ (@tbl-lgocv-shared, @fig-ch6-lgocv-mcmc; Adin et al., 2024), Dual-Graph BYM2 beats plain BYM2 by `123` DIC points (`34,494` vs. `34,617`), `156` WAIC points, and lower log-score across `CPO` and `LGOCV (m = 3, 5, 10)`. On the right panel, exact MCMC verification on London MSOAs ($N = 983$) shows `R-INLA` matching `CARBayes` to Pearson $r$ = `r sprintf("%.3f", london_scaling$rr_pearson_r)` while running `r sprintf("%.1fx", london_scaling$speedup_1chain)` faster (`r sprintf("%.1fs", london_scaling$inla_sec)` vs. `r sprintf("%.0fs", london_scaling$carbayes_1chain_sec)`, and `r sprintf("%.0fs", london_scaling$carbayes_2chain_sec)` for two chains).
 
 ```{r}
 #| label: tbl-leroux-diag
@@ -262,7 +267,7 @@ On England Random CV, Dual-Graph BYM2 (`2.453`) and GATv2-BYM2* (`2.455`) virtua
 
 *\*Note on compute transparency: England `t4a_gatv2_bym2` retains its earlier Laplace fit (`NA` proper count scores) rather than rerunning the ~60-minute non-planar `generic1` Stage 2 after confirming parity with refreshed `t4a_dualgraph` (`~60 min`, `731–733s/fold`); the code remains intact in `R/05a_gatv2_bym2_and_geoknn.R` for future revisit.*
 
-The clearest neural finding sits between Poisson GCN and NB-GATv2. Replacing the Poisson loss with a Negative Binomial dispersion head raises raw 95% coverage from `80.3%` to `93.8%` on England (and `73.1%` to `95.9%` on Glasgow) while cutting `WIS95` from `1.833` to `1.650`. Fixing the likelihood matters more than adding attention layers.
+The clearest neural finding sits between Poisson GCN and NB-GATv2. Replacing the Poisson loss with a Negative Binomial dispersion head raises raw 95% coverage from `r sc_val(england_scores, "spatial", "t4b_gcn", "cov95", 1, pct = TRUE)` to `r sc_val(england_scores, "spatial", "t4b_nb_gat", "cov95", 1, pct = TRUE)` on England (and `r sc_val(glasgow_scores, "spatial", "t4b_gcn", "cov95", 1, pct = TRUE)` to `r sc_val(glasgow_scores, "spatial", "t4b_nb_gat", "cov95", 1, pct = TRUE)` on Glasgow) while cutting `WIS95` from `r sc_val(england_scores, "spatial", "t4b_gcn", "wis95", 3)` to `r sc_val(england_scores, "spatial", "t4b_nb_gat", "wis95", 3)`. Fixing the likelihood matters more than adding attention layers.
 
 ---
 
@@ -272,7 +277,7 @@ Combining structurally distinct estimators (`BYM2`, `SPAR-Forest`, `NB-GATv2` / 
 
 ```{r}
 #| label: tbl-paired-tests-en
-#| tbl-cap: "Paired Wilcoxon signed-rank and 2,000-resample bootstrap tests on per-area Poisson deviance differences across model steps."
+#| tbl-cap: "Spatially valid paired mean-deviance tests (B = 45 block bootstrap & 50 km Wendland-C2 HAC) across model steps on England Spatial CV."
 if (!is.null(stat_tests)) {
   render_paired_tests_gt(
     stat_tests$paired_deviance,
@@ -284,10 +289,10 @@ if (!is.null(stat_tests)) {
 }
 ```
 
-@tbl-paired-tests-en separates solid gains from noise. Moving from Poisson GLM to BYM2 cuts deviance by `-0.083` (`95% CI [-0.141, -0.025]`, $p = 3.2 \times 10^{-14}$). Moving from BYM2 to SPAR-Forest trims only `-0.009` (`95% CI [-0.062, +0.048]`, $p = 0.030$). Moving from SPAR-Forest to the 3-Model Pool drops deviance another `-0.069` (`95% CI [-0.098, -0.040]`, $p = 3.5 \times 10^{-11}$), nearly eight times the best single-model margin over BYM2. Against BYM2 directly, the 3-Model Pool gains `-0.078` (`95% CI [-0.108, -0.049]`, $p = 0.0089$).
+@tbl-paired-tests-en separates solid spatial gains from noise under spatially valid inference. Moving from Poisson GLM to BYM2 shifts deviance by `r sprintf("%+.3f", test_row(stat_tests$paired_deviance, "england", "spatial", "t1_glm", "t2_bym2")$delta_dev)` (p = `r fmt_p(test_row(stat_tests$paired_deviance, "england", "spatial", "t1_glm", "t2_bym2")$p_value)` block bootstrap, p = `r fmt_p(test_row(stat_tests$paired_deviance, "england", "spatial", "t1_glm", "t2_bym2")$p_hac_mid)` HAC). Moving from SPAR-Forest to the 3-Model Pool drops deviance by `r sprintf("%+.3f", test_row(stat_tests$paired_deviance, "england", "spatial", "t3_spar_forest", "t5_eq3_pool")$delta_dev)` (p = `r fmt_p(test_row(stat_tests$paired_deviance, "england", "spatial", "t3_spar_forest", "t5_eq3_pool")$p_value)` block bootstrap, p = `r fmt_p(test_row(stat_tests$paired_deviance, "england", "spatial", "t3_spar_forest", "t5_eq3_pool")$p_hac_mid)` HAC). Against BYM2 directly, the pre-specified family pool gains `r sprintf("%+.3f", test_row(stat_tests$paired_deviance, "england", "spatial", "t2_bym2", "t5_prespec_pool")$delta_dev)` (p = `r fmt_p(test_row(stat_tests$paired_deviance, "england", "spatial", "t2_bym2", "t5_prespec_pool")$p_value)` block bootstrap) and the 3-Model Pool gains `r sprintf("%+.3f", test_row(stat_tests$paired_deviance, "england", "spatial", "t2_bym2", "t5_eq3_pool")$delta_dev)` (p = `r fmt_p(test_row(stat_tests$paired_deviance, "england", "spatial", "t2_bym2", "t5_eq3_pool")$p_value)`).
 
-On Greater Glasgow ($N = 271$), nested Bayesian predictive-density stacking (`t5_stack_loo`) finishes lowest in spatial deviance (`3.05`), ahead of `t5_eq3_pool` (`3.09`), `t5_prespec_pool` (`3.14`), `XGB-BYM2` (`3.19`), `SAR` (`3.33`), and `BYM2` (`3.36`).
+On Greater Glasgow ($N = 271$), nested Bayesian predictive-density stacking (`t5_stack_loo`) finishes lowest in spatial deviance (`r sc_val(glasgow_scores, "spatial", "t5_stack_loo", "pois_deviance", 2)`), ahead of `t5_eq3_pool` (`r sc_val(glasgow_scores, "spatial", "t5_eq3_pool", "pois_deviance", 2)`), `t5_prespec_pool` (`r sc_val(glasgow_scores, "spatial", "t5_prespec_pool", "pois_deviance", 2)`), `XGB-BYM2` (`r sc_val(glasgow_scores, "spatial", "t3_xgb_bym2", "pois_deviance", 2)`), `SAR` (`r sc_val(glasgow_scores, "spatial", "t1_sar", "pois_deviance", 2)`), and `BYM2` (`r sc_val(glasgow_scores, "spatial", "t2_bym2", "pois_deviance", 2)`).
 
 ## Summary of model progression {#sec-modeling-summary}
 
-Adding spatial priors yields the largest single parametric gain (`-0.083` deviance, $p < 10^{-13}$). Fusing trees with BYM2 beats standalone ML, fixing the neural likelihood repairs interval coverage, and pooling three diverse estimators produces the strongest extrapolation result overall (`-0.078` vs. BYM2). @sec-evaluation checks whether those deviance gains hold up under full diagnostic testing.
+Adding spatial priors improves point accuracy and proper log-score, though nine-region cluster-level uncertainty leaves single-model margins wide. Fusing trees with BYM2 restores raw interval coverage, fixing the neural likelihood repairs GNN calibration, and zero-parameter cross-family pooling (`t5_prespec_pool` on England; `t5_stack_loo` on Glasgow) delivers the strongest extrapolation scores overall. @sec-evaluation checks whether those gains hold up under full diagnostic testing.

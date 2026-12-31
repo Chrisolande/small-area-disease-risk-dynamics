@@ -191,6 +191,10 @@ if (has_fig("ch4_anselin_lm_comparison.png")) {
 
 On Greater Glasgow (@tbl-lm-results, @fig-ch4-lm), `adjRSlag` is `14.22` ($p = 0.0002$) while `adjRSerr` collapses to `0.11` ($p = 0.739$), favoring a Spatial Lag (`SAR`) process consistent with neighborhood spillover. On England MSOAs, the result flips cleanly: `adjRSerr` reaches `45.09` ($p < 0.001$) while `adjRSlag` falls to `1.02` ($p = 0.313$), favoring a Spatial Error (`SEM`) process consistent with spatially structured omitted confounders such as epidemic seeding waves and healthcare capacity. Because the two datasets favor opposite classical mechanisms, @sec-modeling fits both `SAR` and `SEM` alongside hierarchical and tree-based models.
 
+::: {.callout-note title="Robustness check: Anscombe variance-stabilized & E-weighted WLS LM tests"}
+Both Anscombe variance-stabilized and $E$-weighted WLS regressions preserve the opposite diagnostic sign: on Glasgow, Anscombe `adjRSlag` = `r sprintf("%.2f", glasgow_eda$lm_tests_anscombe$results["adjRSlag", "statistic"])` ($p$ = `r fmt_p(glasgow_eda$lm_tests_anscombe$results["adjRSlag", "p.value"])`) vs. `adjRSerr` = `r sprintf("%.2f", glasgow_eda$lm_tests_anscombe$results["adjRSerr", "statistic"])` ($p$ = `r fmt_p(glasgow_eda$lm_tests_anscombe$results["adjRSerr", "p.value"])`). On England, Anscombe `adjRSerr` = `r sprintf("%.2f", england_eda$lm_tests_anscombe$results["adjRSerr", "statistic"])` ($p$ `r fmt_p(england_eda$lm_tests_anscombe$results["adjRSerr", "p.value"])`) vs. `adjRSlag` = `r sprintf("%.2f", england_eda$lm_tests_anscombe$results["adjRSlag", "statistic"])` ($p$ = `r fmt_p(england_eda$lm_tests_anscombe$results["adjRSlag", "p.value"])`), and WLS($E$) gives `adjRSerr` = `r sprintf("%.2f", england_eda$lm_tests_wls$results["adjRSerr", "statistic"])` ($p$ `r fmt_p(england_eda$lm_tests_wls$results["adjRSerr", "p.value"])`) vs. `adjRSlag` = `r sprintf("%.2f", england_eda$lm_tests_wls$results["adjRSlag", "statistic"])` ($p$ = `r fmt_p(england_eda$lm_tests_wls$results["adjRSlag", "p.value"])`).
+:::
+
 ---
 
 ## Summary and modeling implications {#sec-eda-summary}

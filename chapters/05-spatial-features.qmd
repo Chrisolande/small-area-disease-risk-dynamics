@@ -17,7 +17,7 @@ On England MSOA ($N = 6{,}791$), one dense $N \times N$ double-precision matrix 
 | Spatial Lag / Error (`SAR`, `SEM`) | Row-standardized Queen $W_r$ | $(I - \rho W_r)^{-1} X\beta$ via sparse LU | ~1 MB matrix (~520 MB RSS) |
 | BYM2 (`R-INLA`) | Scaled ICAR precision $Q^*$ | $\frac{1}{\sqrt{\tau}}(\sqrt{1-\phi}\,v + \sqrt{\phi}\,u^*)$ | Sparse GMRF (`inla.mode = "compact"`) |
 | Leroux CAR (`CARBayes`) | Dense binary $W$ | $\rho Q + (1-\rho) I$ (MCMC) | Restricted to Glasgow & London ($N \le 983$) |
-| Regional BYM2 (`bigDM`) | 9 regional sub-graphs ($k=1$ overlap) | Separate BYM2 per region + border overlap | 90.9s total, 515 MB peak RSS |
+| Regional BYM2 (`bigDM`) | 9 regional sub-graphs ($k=1$ overlap) | Separate BYM2 per region + border overlap | 105.7s total, 2,247 MB peak RSS |
 | 2D P-Spline GAM (`mgcv`) | Thin-plate coordinate spline | $s(\text{easting}, \text{northing}; k)$ via `REML` | $k = 25$ (Glasgow) / $60$ (England) |
 | Spatial ML (`XGBoost`, `RF`) | $W_r X$ lags + `MESF` | Leading positive eigenvectors of $M W_{\text{sym}} M$ | 15 (Glasgow) / 30 (England) |
 | SPAR-Forest | OOB RF offset + BYM2 + Berkson | $\eta_i = \hat{m}_{\text{OOB}}(x_i) + \epsilon_i + \phi_i$ | Sparse INLA + `ranger` |

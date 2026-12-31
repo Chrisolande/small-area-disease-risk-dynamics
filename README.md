@@ -13,17 +13,17 @@ Comparative statistical analysis of small-area disease counts across **Greater G
 
 | Model | Dataset (Spatial CV) | Deviance | Log-Score | RPS | RMSE | Cov95 | WIS95 | Time (s) |
 | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Pre-Spec Family Pool** | England LRO ($N=6{,}791$) | **2.91** | **2.79** | **2.48** | **4.84** | **95.8%** | **1.53** | — |
-| **3-Model Log-Linear Pool** | England LRO ($N=6{,}791$) | 2.97 | 2.80 | 2.50 | 4.89 | 95.4% | 1.54 | — |
-| **Nested Bayesian Stack** | England LRO ($N=6{,}791$) | 2.98 | 2.80 | 2.51 | 4.89 | 95.5% | 1.55 | — |
+| **Pre-Spec Family Pool** | England LRO ($N=6{,}791$) | **2.91** | **2.79** | **2.48** | **4.84** | **95.8%** | **1.53** | - |
+| **3-Model Log-Linear Pool** | England LRO ($N=6{,}791$) | 2.97 | 2.80 | 2.50 | 4.89 | 95.4% | 1.54 | - |
+| **Nested Bayesian Stack** | England LRO ($N=6{,}791$) | 2.98 | 2.80 | 2.51 | 4.89 | 95.5% | 1.55 | - |
 | **BYM2 (`R-INLA`)** | England LRO ($N=6{,}791$) | 2.99 | 2.80 | 2.51 | 4.91 | 94.6% | 1.55 | 63/fold |
 | **XGB-BYM2** | England LRO ($N=6{,}791$) | 3.06 | 2.81 | 2.54 | 4.95 | 94.3% | 1.56 | 72/fold |
 | **SPAR-Forest** | England LRO ($N=6{,}791$) | 3.09 | 2.82 | 2.56 | 4.97 | 94.6% | 1.57 | 75/fold |
 | **NB-GATv2 (PyTorch T4)** | England LRO ($N=6{,}791$) | 3.18 | 2.85 | 2.58 | 5.01 | 93.7% | 1.64 | **~25** |
-| **Nested Bayesian Stack** | Glasgow Block ($N=271$) | **3.05** | 4.13 | **8.68** | **15.8** | 96.7% | **5.35** | — |
-| **3-Model Log-Linear Pool** | Glasgow Block ($N=271$) | 3.09 | **4.12** | 8.75 | 16.0 | 96.3% | 5.39 | — |
-| **XGB-BYM2** | Glasgow Block ($N=271$) | 3.19 | 4.14 | 8.90 | 16.2 | 93.4% | 5.48 | — |
-| **BYM2 (`R-INLA`)** | Glasgow Block ($N=271$) | 3.36 | 4.15 | 8.97 | 16.8 | 93.7% | 5.63 | — |
+| **Nested Bayesian Stack** | Glasgow Block ($N=271$) | **3.05** | 4.13 | **8.68** | **15.8** | 96.7% | **5.35** | - |
+| **3-Model Log-Linear Pool** | Glasgow Block ($N=271$) | 3.09 | **4.12** | 8.75 | 16.0 | 96.3% | 5.39 | - |
+| **XGB-BYM2** | Glasgow Block ($N=271$) | 3.19 | 4.14 | 8.90 | 16.2 | 93.4% | 5.48 | - |
+| **BYM2 (`R-INLA`)** | Glasgow Block ($N=271$) | 3.36 | 4.15 | 8.97 | 16.8 | 93.7% | 5.63 | - |
 
 Metrics come directly from [england_scorecard.csv](outputs/metrics/england_scorecard.csv) and [glasgow_scorecard.csv](outputs/metrics/glasgow_scorecard.csv). The Pre-Spec Family Pool combines one model per family (`BYM2 + SPAR-Forest + NB-GATv2`) via equal 1/3 geometric mean with zero fitted meta-weights.
 
@@ -39,31 +39,16 @@ Metrics come directly from [england_scorecard.csv](outputs/metrics/england_score
 ## Pipeline
 
 ```bash
-# 1. Fetch data, build connected Queen graph, and lock CV folds
-Rscript scripts/fetch_data.R
-Rscript R/01_prep_and_weights.R
-
-# 2. Fit models across all five families
-Rscript R/02_tier1_classical.R
-Rscript R/03_tier2_bayesian.R
-Rscript R/04_tier3_spatial_ml.R
-Rscript R/05_tier4_dl_bridge.R   # calls python/poisson_gcn.py (pass --only-gcn to skip Dual-Graph)
-Rscript R/05b_t4b_nb_gat_bridge.R # calls python/nb_gatv2.py (use Kaggle T4 GPU for England)
-Rscript R/05c_ensemble_pool.R     # zero-parameter equal 1/3 log-linear pool (law-of-total-variance PI)
-
-# 3. Evaluate scorecards, formal hypothesis tests, and publication visuals
-Rscript R/06_evaluate_compare.R
-Rscript R/07_publication_figures.R
-Rscript R/08_deep_diagnostics.R
-Rscript R/09_monograph_figures.R
-Rscript R/10_synthesis_figures.R
-Rscript R/11_monograph_stats_and_charts.R
-Rscript R/11b_modern_chapter_charts.R
-Rscript R/12_esda_figures.R
-
-# 4. Render Quarto book to docs/
-quarto render
+# End-to-end orchestration via Makefile:
+make prep      # Fetch data, build connected Queen graph, lock CV folds
+make local     # Fast local CPU models (Tier 1, GAMs, standalone ML, GCN/NB-GAT)
+make kaggle    # Heavy Bayesian / hybrid / Dual-Graph / GATv2-BYM2 runs
+make eval      # R/05c, R/06, R/08, R/11 (scorecards, diagnostics, formal tests)
+make figures   # R/07, R/09, R/10, R/11b, R/12, R/13 (300 DPI publication plates)
+make book      # Render Quarto book to docs/
 ```
+
+Key scripts include `R/03b_sensitivity_audits.R` (AOA & PC-prior/weights grids), `R/03c_scaling_bigdm_lgocv.R` (London MCMC scaling, partitioned `bigDM`, shared-reference LGOCV), `R/04b_xgb_bym2.R` (iterative XGB-BYM2), `R/05a_gatv2_bym2_and_geoknn.R` (GATv2-BYM2 & Geo-kNN control), and `R/13_audit_figures.R` (audit diagnostic plates).
 
 The global seed is locked to `20261229L` across R and Python. Sparse matrices (`Matrix`, `RSpectra`, `R-INLA` compact mode, `torch.sparse`) keep local CPU baselines within `7.1 GiB` RAM.
 

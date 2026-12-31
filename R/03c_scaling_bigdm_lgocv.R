@@ -21,17 +21,6 @@ suppressPackageStartupMessages({
 source("R/00_helpers.R")
 init_benchmark_env()
 
-build_full_x <- function(sf_sub, cont_covs, cat_covs) {
-  df_raw <- sf::st_drop_geometry(sf_sub)
-  sc <- scale_train_test(df_raw, cont_covs, seq_len(nrow(df_raw)))
-  x_df <- sc$x_scaled
-  for (cv in cat_covs) {
-    fac <- droplevels(as.factor(df_raw[[cv]]))
-    if (nlevels(fac) >= 2L) x_df[[cv]] <- fac
-  }
-  x_df
-}
-
 run_london_mcmc_scaling <- function(bundle) {
   if (!requireNamespace("CARBayes", quietly = TRUE)) {
     cli::cli_warn("CARBayes not installed; skipping London MCMC scaling audit.")
@@ -48,7 +37,8 @@ run_london_mcmc_scaling <- function(bundle) {
   g_path <- file.path(tempdir(), "london_queen.graph")
   spdep::nb2INLA(g_path, nb_lon)
 
-  x_df <- build_full_x(sf_lon, bundle$cont_covs, bundle$cat_covs)
+  sub_bundle <- list(sf = sf_lon, cont_covs = bundle$cont_covs, cat_covs = bundle$cat_covs)
+  x_df <- prepare_fold_covariates(sub_bundle, seq_len(nrow(sf_lon)))$x_df
   cov_terms <- paste(names(x_df), collapse = " + ")
 
   # 1. R-INLA BYM2 (compact)
@@ -56,13 +46,7 @@ run_london_mcmc_scaling <- function(bundle) {
   dat_inla$y <- sf_lon$y
   dat_inla$E <- sf_lon$E
   dat_inla$area_idx <- sf_lon$area_idx
-  fml_inla <- stats::as.formula(paste0(
-    "y ~ ", cov_terms,
-    " + f(area_idx, model = 'bym2', graph = '", g_path,
-    "', scale.model = TRUE, constr = TRUE, ",
-    "hyper = list(prec = list(prior = 'pc.prec', param = c(1, 0.01)), ",
-    "phi = list(prior = 'pc', param = c(0.5, 0.5))))"
-  ))
+  fml_inla <- stats::as.formula(paste0("y ~ ", cov_terms, " + ", bym2_term(g_path)))
   t0 <- proc.time()[["elapsed"]]
   fit_inla <- INLA::inla(
     fml_inla, family = "poisson", E = E, data = dat_inla,
@@ -134,17 +118,14 @@ run_bigdm_regions <- function(bundle) {
     g_sub <- file.path(tempdir(), sprintf("bigdm_%s.graph", gsub("[^A-Za-z0-9]", "_", r_nm)))
     spdep::nb2INLA(g_sub, nb_sub)
 
-    x_sub <- build_full_x(sf_sub, bundle$cont_covs, bundle$cat_covs)
+    sub_bundle <- list(sf = sf_sub, cont_covs = bundle$cont_covs, cat_covs = bundle$cat_covs)
+    x_sub <- prepare_fold_covariates(sub_bundle, seq_len(nrow(sf_sub)))$x_df
     dat <- x_sub
     dat$y <- sf_sub$y
     dat$E <- sf_sub$E
     dat$area_idx <- seq_len(nrow(sf_sub))
     fml <- stats::as.formula(paste0(
-      "y ~ ", paste(names(x_sub), collapse = " + "),
-      " + f(area_idx, model = 'bym2', graph = '", g_sub,
-      "', scale.model = TRUE, constr = TRUE, ",
-      "hyper = list(prec = list(prior = 'pc.prec', param = c(1, 0.01)), ",
-      "phi = list(prior = 'pc', param = c(0.5, 0.5))))"
+      "y ~ ", paste(names(x_sub), collapse = " + "), " + ", bym2_term(g_sub)
     ))
     t0 <- proc.time()[["elapsed"]]
     fit <- INLA::inla(
@@ -190,7 +171,7 @@ run_shared_lgocv_audit <- function(bundle) {
   cli::cli_h2("Shared-Reference LGOCV Audit on England (Adin et al., 2024)")
   ref_bym2 <- readRDS(file.path(PROJECT_ROOT, "outputs", "metrics", "england_bym2_full.rds"))
   sf_en <- bundle$sf
-  x_df <- build_full_x(sf_en, bundle$cont_covs, bundle$cat_covs)
+  x_df <- prepare_fold_covariates(bundle, seq_len(nrow(sf_en)))$x_df
   cov_terms <- paste(names(x_df), collapse = " + ")
 
   dat <- x_df
@@ -232,9 +213,8 @@ run_shared_lgocv_audit <- function(bundle) {
 
   fml_dg <- stats::as.formula(paste0(
     "y ~ ", cov_terms,
-    " + f(id_geo, model = 'bym2', graph = '", bundle$inla_graph_path,
-    "', scale.model = TRUE, constr = TRUE, hyper = list(prec = list(prior = 'pc.prec', param = c(1, 0.01)), phi = list(prior = 'pc', param = c(0.5, 0.5))))",
-    " + f(id_cov, model = 'generic1', Cmatrix = c_star, constr = TRUE, hyper = list(prec = list(prior = 'loggamma', param = c(1, 1)), beta = list(prior = 'gaussian', param = c(0, 10))))"
+    " + ", bym2_term(bundle$inla_graph_path, id_col = "id_geo"),
+    " + ", generic1_term("c_star", id_col = "id_cov")
   ))
   fml_rw2 <- stats::as.formula(paste0(
     "y ~ ", cov_terms,

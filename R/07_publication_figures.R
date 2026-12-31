@@ -24,50 +24,10 @@ suppressPackageStartupMessages({
 source("R/00_helpers.R")
 source("R/plot_theme.R")
 
-label_model <- pretty_model
-
 RR_BREAKS <- c(-Inf, 0.60, 0.80, 1.00, 1.25, 1.50, Inf)
 RR_LABELS <- c("< 0.60", "0.60–0.80", "0.80–1.00", "1.00–1.25", "1.25–1.50", "> 1.50")
 RR_PALETTE <- rev(RColorBrewer::brewer.pal(6L, "RdBu"))
 names(RR_PALETTE) <- RR_LABELS
-
-label_model <- function(m) {
-  out <- MODEL_LABELS[m]
-  ifelse(is.na(out), m, unname(out))
-}
-
-theme_pub <- function(base_size = 10.5) {
-  theme_minimal(base_size = base_size, base_family = FONT_FAMILY) +
-    theme(
-      plot.background = element_rect(fill = "#FFFFFF", colour = NA),
-      panel.background = element_rect(fill = "#FFFFFF", colour = NA),
-      plot.title = element_text(face = "bold", size = base_size + 3, colour = "#111827", margin = margin(b = 4)),
-      plot.subtitle = element_text(size = base_size - 0.5, colour = "#4B5563", margin = margin(b = 10)),
-      plot.caption = element_text(size = base_size - 2.5, colour = "#6B7280", hjust = 0, margin = margin(t = 10)),
-      plot.title.position = "plot",
-      plot.caption.position = "plot",
-      axis.title = element_text(face = "bold", size = base_size - 0.5, colour = "#374151"),
-      axis.text = element_text(size = base_size - 1, colour = "#374151"),
-      panel.grid.major = element_line(colour = "#E5E7EB", linewidth = 0.4),
-      panel.grid.minor = element_blank(),
-      legend.title = element_text(face = "bold", size = base_size - 1, colour = "#374151"),
-      legend.text = element_text(size = base_size - 1.2, colour = "#374151"),
-      strip.text = element_text(face = "bold", size = base_size, colour = "#111827", margin = margin(b = 6)),
-      plot.margin = margin(14, 18, 12, 14)
-    )
-}
-
-save_pub_plot <- function(plot_obj, fig_dir, stem, width, height, emit_svg = TRUE) {
-  png_path <- file.path(fig_dir, paste0(stem, ".png"))
-  ggplot2::ggsave(png_path, plot_obj, device = ragg::agg_png, width = width, height = height, dpi = 300)
-  if (emit_svg) {
-    svg_path <- file.path(fig_dir, paste0(stem, ".svg"))
-    ggplot2::ggsave(svg_path, plot_obj, device = svglite::svglite, width = width, height = height)
-    cli::cli_inform("Exported {basename(png_path)} (300 DPI) + {basename(svg_path)}")
-  } else {
-    cli::cli_inform("Exported {basename(png_path)} (300 DPI; SVG skipped for dense polygons)")
-  }
-}
 
 # Pure ggplot2 cartographic scale bar + subtle north arrow for projected CRS (meters).
 add_scale_bar_north <- function(p, sf_obj, km_len = 10) {
@@ -128,7 +88,7 @@ build_all_pub_figures <- function(dataset_name) {
     dplyr::select(model, tier, regime, pois_deviance) |>
     tidyr::pivot_wider(names_from = regime, values_from = pois_deviance) |>
     dplyr::mutate(
-      label = label_model(model),
+      label = pretty_model(model),
       gap = spatial - random,
       gap_pct = 100 * (spatial - random) / random
     ) |>
@@ -156,8 +116,8 @@ build_all_pub_figures <- function(dataset_name) {
     ) +
     labs(
       title = "Spatial Optimism Gap Across All Four Modeling Tiers",
-      subtitle = sprintf("%s — Mean Poisson deviance (lower is better); largest optimism gap: %s (+%.3f)",
-                         ds_title, max_gap$model, max_gap$gap),
+      subtitle = sprintf("%s: Mean Poisson deviance (lower is better); largest optimism gap: %s (+%.3f)",
+                         ds_title, pretty_model(max_gap$model), max_gap$gap),
       x = "Out-of-Fold Mean Poisson Deviance",
       y = NULL,
       caption = sprintf("Connecting segment shows deviance penalty moving from random 5-fold CV (interpolation) to %s (extrapolation).", tolower(sp_cv_label))
@@ -175,7 +135,7 @@ build_all_pub_figures <- function(dataset_name) {
       shape = guide_legend(nrow = 1, override.aes = list(fill = c("#1F2937", "#6B7280"), size = 3.2))
     )
 
-  save_pub_plot(p1, fig_dir, sprintf("%s_fig1_deviance_dumbbell", dataset_name), width = 10.2, height = 6.0)
+  save_pub_plot(p1, sprintf("%s_fig1_deviance_dumbbell", dataset_name), width = 10.2, height = 6.0, emit_svg = TRUE, fig_dir = fig_dir)
 
   # -------------------------------------------------------------------------
   # FIG 2: Residual Spatial Autocorrelation Lollipop (ALL 4 tiers)
@@ -187,7 +147,7 @@ build_all_pub_figures <- function(dataset_name) {
 
   moran_df <- scorecard |>
     dplyr::mutate(
-      label = factor(label_model(model), levels = label_model(sp_ord)),
+      label = factor(pretty_model(model), levels = pretty_model(sp_ord)),
       regime_lab = factor(
         dplyr::if_else(regime == "random", "A. Random CV (Interpolation)", "B. Spatial CV (Extrapolation)"),
         levels = c("A. Random CV (Interpolation)", "B. Spatial CV (Extrapolation)")
@@ -219,7 +179,7 @@ build_all_pub_figures <- function(dataset_name) {
     ) +
     labs(
       title = "Residual Spatial Autocorrelation Reveals Hidden Leakage",
-      subtitle = sprintf("%s — Out-of-fold Pearson residual Global Moran's I (W_queen, 999 permutations)", ds_title),
+      subtitle = sprintf("%s: Out-of-fold Pearson residual Global Moran's I (W_queen, 999 permutations)", ds_title),
       x = "Residual Global Moran's I  (0 = spatially uncorrelated residuals)",
       y = NULL,
       caption = "Filled red markers reject spatial randomness (p < 0.05); hollow teal markers show spatially clean residuals. Models sorted by Spatial CV |I|."
@@ -231,7 +191,7 @@ build_all_pub_figures <- function(dataset_name) {
       panel.spacing = unit(1.4, "lines")
     )
 
-  save_pub_plot(p2, fig_dir, sprintf("%s_fig2_residual_moran", dataset_name), width = 10.6, height = 5.9)
+  save_pub_plot(p2, sprintf("%s_fig2_residual_moran", dataset_name), width = 10.6, height = 5.9, emit_svg = TRUE, fig_dir = fig_dir)
 
   # -------------------------------------------------------------------------
   # FIG 3: Spatial CV Accuracy vs. Compute Pareto Frontier
@@ -240,8 +200,9 @@ build_all_pub_figures <- function(dataset_name) {
     dplyr::filter(regime == "spatial") |>
     dplyr::arrange(total_runtime_sec) |>
     dplyr::mutate(
-      short_lab = label_model(model),
+      short_lab = pretty_model(model),
       cal_status = dplyr::case_when(
+        is.na(cov95) ~ "Point forecast (conformal only)",
         cov95 < 0.90 ~ "Under-covered (< 90%)",
         cov95 > 0.97 ~ "Conservative (> 97%)",
         .default = "Well-calibrated (90–97%)"
@@ -281,12 +242,17 @@ build_all_pub_figures <- function(dataset_name) {
     ) +
     scale_colour_manual(values = TIER_COLORS, name = "Model Tier") +
     scale_shape_manual(
-      values = c("Well-calibrated (90–97%)" = 16, "Under-covered (< 90%)" = 4, "Conservative (> 97%)" = 17),
+      values = c(
+        "Well-calibrated (90–97%)" = 16,
+        "Under-covered (< 90%)" = 4,
+        "Conservative (> 97%)" = 17,
+        "Point forecast (conformal only)" = 22
+      ),
       name = "95% PI Calibration"
     ) +
     labs(
       title = sprintf("Accuracy vs. Compute Pareto Frontier (%s)", sp_cv_label),
-      subtitle = sprintf("%s — Dashed line traces non-dominated models (bottom-left is optimal)", ds_title),
+      subtitle = sprintf("%s: Dashed line traces non-dominated models (bottom-left is optimal)", ds_title),
       x = sprintf("Total Wall-Clock Time Across All %d %s (log10 scale)", n_sp_folds, sp_fold_unit),
       y = "Spatial CV Mean Poisson Deviance (lower is better)",
       caption = "Hardware: mixed local CPU (i5-3427U, 7.1 GiB RAM), Kaggle 4-vCPU (XGB-BYM2), and Kaggle Tesla T4 GPU (NB-GATv2 / GATv2-BYM2)."
@@ -298,15 +264,15 @@ build_all_pub_figures <- function(dataset_name) {
       shape = guide_legend(nrow = 1)
     )
 
-  save_pub_plot(p3, fig_dir, sprintf("%s_fig3_pareto_frontier", dataset_name), width = 10.0, height = 6.3)
+  save_pub_plot(p3, sprintf("%s_fig3_pareto_frontier", dataset_name), width = 10.0, height = 6.3, emit_svg = TRUE, fig_dir = fig_dir)
 
   # -------------------------------------------------------------------------
   # FIG 4: Balanced 4 x 2 Relative Risk Epidemiological Atlas (Manual Breaks)
   # -------------------------------------------------------------------------
   pick_models <- if (file.exists(file.path(PROJECT_ROOT, "outputs", "predictions", sprintf("%s_spatial_t2_leroux.rds", dataset_name)))) {
-    c("t1_glm", "t1_sar", "t2_bym2", "t2_leroux", "t3_xgb_spatial", "t3_spar_forest", "t5_eq3_pool")
+    c("t1_glm", "t1_sar", "t2_bym2", "t2_leroux", "t3_xgb_spatial", "t3_spar_forest", "t5_stack_loo")
   } else {
-    c("t1_glm", "t1_sar", "t2_bym2", "t3_xgb_spatial", "t3_spar_forest", "t4b_nb_gat", "t5_eq3_pool")
+    c("t1_glm", "t1_sar", "t2_bym2", "t3_xgb_spatial", "t3_spar_forest", "t4b_nb_gat", "t5_prespec_pool")
   }
   pred_dir <- file.path(PROJECT_ROOT, "outputs", "predictions")
   base_sf <- bundle$sf |> dplyr::select(id, geometry)
@@ -326,7 +292,9 @@ build_all_pub_figures <- function(dataset_name) {
     "t4a_dualgraph"  = "T4: Dual-Graph (INLA)",
     "t4b_gcn"        = "T4: Poisson-GCN",
     "t4b_nb_gat"     = "T4: NB-GATv2",
-    "t5_eq3_pool"    = "T5: 3-Model Pool"
+    "t5_eq3_pool"    = "T5: 3-Model Pool",
+    "t5_prespec_pool" = "T5: Pre-Spec Family Pool",
+    "t5_stack_loo"   = "T5: Nested Bayesian Stack"
   )
 
   map_list <- list()
@@ -371,7 +339,7 @@ build_all_pub_figures <- function(dataset_name) {
   p4 <- patchwork::wrap_plots(map_list, ncol = n_col, guides = "collect") +
     patchwork::plot_annotation(
       title = sprintf("Out-of-Fold Relative Risk Atlas Across All Four Tiers (%s)", sp_cv_label),
-      subtitle = sprintf("%s — Diverging ColorBrewer RdBu scale centered at RR = 1.0 (manual epidemiological breaks)", ds_title),
+      subtitle = sprintf("%s: Diverging ColorBrewer RdBu scale centered at RR = 1.0 (manual epidemiological breaks)", ds_title),
       caption = paste0("Same manual breaks across all panels enable honest visual comparison. Blue < 1.0 (below expected); Red > 1.0 (elevated risk).\n", crs_caption),
       theme = theme(
         plot.background = element_rect(fill = "#FFFFFF", colour = NA),
@@ -387,87 +355,7 @@ build_all_pub_figures <- function(dataset_name) {
     ) &
     guides(fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top", title.hjust = 0.5))
 
-  save_pub_plot(p4, fig_dir, sprintf("%s_fig4_rr_atlas", dataset_name), width = 12.6, height = 6.9, emit_svg = emit_map_svg)
-
-  # -------------------------------------------------------------------------
-  # FIG 5: Dual-Panel Uncertainty Calibration & Top-10% Hotspot Heatmap
-  # -------------------------------------------------------------------------
-  cal_df <- scorecard |>
-    dplyr::filter(regime == "spatial") |>
-    dplyr::mutate(label = factor(label_model(model), levels = label_model(rev(sp_ord))))
-
-  p5a <- ggplot(cal_df, aes(x = cov95 * 100, y = miw95, colour = tier)) +
-    annotate("rect", xmin = 92.5, xmax = 97.5, ymin = -Inf, ymax = Inf, fill = "#008080", alpha = 0.08) +
-    geom_vline(xintercept = 95, linetype = "dashed", colour = "#008080", linewidth = 0.7) +
-    geom_point(size = 3.2, alpha = 0.95) +
-    ggrepel::geom_text_repel(
-      aes(label = model), size = 2.45, family = FONT_FAMILY,
-      box.padding = 0.35, max.overlaps = 20L, show.legend = FALSE, seed = BENCHMARK_SEED
-    ) +
-    scale_colour_manual(values = TIER_COLORS, name = "Model Tier") +
-    scale_x_continuous(
-      limits = c(min(68, floor(min(cal_df$cov95, na.rm = TRUE) * 100 - 2)), 101),
-      breaks = seq(50, 100, by = 5),
-      labels = \(x) paste0(x, "%")
-    ) +
-    labs(
-      title = "A. 95% Interval Calibration",
-      subtitle = "Ideal: tight MIW inside shaded 92.5–97.5% band",
-      x = "Empirical 95% Count Coverage",
-      y = "Mean Interval Width (counts)"
-    ) +
-    theme_pub(base_size = 9.8) +
-    theme(legend.position = "bottom", legend.justification = "center", legend.title.position = "top") +
-    guides(colour = guide_legend(nrow = 2, byrow = TRUE, title.hjust = 0.5))
-
-  hs_df <- scorecard |>
-    dplyr::filter(regime == "spatial") |>
-    dplyr::select(model, hs_eb_p10, hs_bym2_p10, hs_highe_p10) |>
-    dplyr::mutate(label = label_model(model)) |>
-    dplyr::arrange(hs_eb_p10) |>
-    dplyr::mutate(label = factor(label, levels = label)) |>
-    tidyr::pivot_longer(cols = c(hs_eb_p10, hs_bym2_p10, hs_highe_p10), names_to = "ref", values_to = "p10") |>
-    dplyr::mutate(
-      ref_lab = dplyr::recode(ref,
-        "hs_eb_p10" = "EB-SMR",
-        "hs_bym2_p10" = "BYM2 Full\n(Agreement)",
-        "hs_highe_p10" = "High-E\nObserved"
-      ),
-      ref_lab = factor(ref_lab, levels = c("EB-SMR", "High-E\nObserved", "BYM2 Full\n(Agreement)"))
-    )
-
-  p5b <- ggplot(hs_df, aes(x = ref_lab, y = label, fill = p10)) +
-    geom_tile(colour = "#FFFFFF", linewidth = 0.7) +
-    geom_text(
-      aes(label = sprintf("%.0f%%", 100 * p10), colour = p10 > 0.62),
-      size = 2.8, family = FONT_FAMILY, fontface = "bold"
-    ) +
-    scale_fill_viridis_c(option = "mako", direction = -1, limits = c(0.35, 0.80), oob = scales::squish,
-                         labels = scales::percent_format(accuracy = 1), name = "P@10%") +
-    scale_colour_manual(values = c("FALSE" = "#111827", "TRUE" = "#FFFFFF"), guide = "none") +
-    labs(
-      title = "B. Top-10% Hotspot Precision",
-      subtitle = "Scored against 3 independent references",
-      x = NULL, y = NULL
-    ) +
-    theme_pub(base_size = 9.8) +
-    theme(panel.grid = element_blank(), legend.position = "bottom")
-
-  p5 <- (p5a | p5b) +
-    patchwork::plot_layout(widths = c(1.15, 1.0)) +
-    patchwork::plot_annotation(
-      title = sprintf("Uncertainty Calibration & Hotspot Detection Utility (%s)", sp_cv_label),
-      subtitle = sprintf("%s — Pure Poisson models under-cover due to overdispersion; Bayesian/conformal methods hold nominal 95%%", ds_title),
-      caption = "BYM2 Full measures agreement with the full-data Bayesian reference (not independent ground truth); compare alongside EB-SMR and High-E observed rates.",
-      theme = theme(
-        plot.background = element_rect(fill = "#FFFFFF", colour = NA),
-        plot.title = element_text(family = FONT_FAMILY, face = "bold", size = 13.5, colour = "#111827"),
-        plot.subtitle = element_text(family = FONT_FAMILY, size = 10, colour = "#4B5563"),
-        plot.caption = element_text(family = FONT_FAMILY, size = 8, colour = "#6B7280", hjust = 0)
-      )
-    )
-
-  save_pub_plot(p5, fig_dir, sprintf("%s_fig5_calibration_hotspots", dataset_name), width = 12.0, height = 6.2)
+  save_pub_plot(p4, sprintf("%s_fig4_rr_atlas", dataset_name), width = 12.6, height = 6.9, emit_svg = emit_map_svg, fig_dir = fig_dir)
 
   # -------------------------------------------------------------------------
   # FIG 6: Exploratory Spatial Cluster Atlas (EB-SMR | FDR-LISA | FDR-Gi*)
@@ -533,7 +421,7 @@ build_all_pub_figures <- function(dataset_name) {
   p6 <- (p6a | p6b | p6c) +
     patchwork::plot_annotation(
       title = "Baseline Spatial Structure & FDR-Corrected Cluster Detection",
-      subtitle = sprintf("%s — Global Moran's I = %.3f (p = %s) justifies explicit spatial modeling across all tiers",
+      subtitle = sprintf("%s: Global Moran's I = %.3f (p = %s) justifies explicit spatial modeling across all tiers",
                          ds_title, eda$moran_eb$statistic, eda$moran_eb$p_value),
       caption = paste0("Multiple-testing correction: Benjamini–Hochberg FDR < 0.05 on 999 conditional permutations (connected Queen contiguity).\n", crs_caption),
       theme = theme(
@@ -544,8 +432,8 @@ build_all_pub_figures <- function(dataset_name) {
       )
     )
 
-  save_pub_plot(p6, fig_dir, sprintf("%s_fig6_eda_clusters", dataset_name), width = 12.6, height = 5.4, emit_svg = emit_map_svg)
-  cli::cli_alert_success("All 6 publication figures (300 DPI PNG + vector SVG) complete for {dataset_name}")
+  save_pub_plot(p6, sprintf("%s_fig6_eda_clusters", dataset_name), width = 12.6, height = 5.4, emit_svg = emit_map_svg, fig_dir = fig_dir)
+  cli::cli_alert_success("All 5 publication figures (300 DPI PNG + vector SVG) complete for {dataset_name}")
 }
 
 args <- commandArgs(trailingOnly = TRUE)

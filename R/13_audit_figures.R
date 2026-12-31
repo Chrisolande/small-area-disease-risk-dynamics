@@ -141,7 +141,13 @@ build_ch7_pit_and_strata <- function() {
       )
     )
 
+  n_pit <- nrow(dd_en$oof_pit_tbl) / length(unique(dd_en$oof_pit_tbl$model))
+  pit_band <- 1.96 * sqrt(0.1 * 0.9 / n_pit) / 0.1
+
   p_pit <- ggplot(pit_df, aes(x = bin_mid, y = density, fill = cal_col)) +
+    annotate("rect", xmin = -Inf, xmax = Inf, ymin = 1.0 - pit_band, ymax = 1.0 + pit_band,
+             fill = "#E2E8F0", alpha = 0.35) +
+    geom_hline(yintercept = c(1.0 - pit_band, 1.0 + pit_band), linetype = "dotted", colour = "#64748B", linewidth = 0.4) +
     geom_hline(yintercept = 1.0, linetype = "dashed", colour = "#111827", linewidth = 0.55) +
     geom_col(width = 0.088, alpha = 0.9, colour = "#FFFFFF", linewidth = 0.25) +
     facet_wrap(~panel_lab, ncol = 3L) +
@@ -218,10 +224,10 @@ build_ch8_aoa_extrapolation <- function() {
   aoa_f <- sens$aoa$folds
 
   fb <- dd$fold_breakdown |>
-    dplyr::filter(model %in% c("t2_bym2", "t5_eq3_pool")) |>
+    dplyr::filter(model %in% c("t2_bym2", "t5_prespec_pool")) |>
     dplyr::select(fold, fold_label, model, pois_deviance) |>
     tidyr::pivot_wider(names_from = model, values_from = pois_deviance) |>
-    dplyr::mutate(pool_gain_vs_bym2 = t2_bym2 - t5_eq3_pool)
+    dplyr::mutate(pool_gain_vs_bym2 = t2_bym2 - t5_prespec_pool)
 
   joined <- aoa_f |>
     dplyr::left_join(fb, by = dplyr::join_by(fold, fold_label)) |>
@@ -248,19 +254,20 @@ build_ch8_aoa_extrapolation <- function() {
   p_scat <- ggplot(joined, aes(x = di_mean, y = pool_gain_vs_bym2, colour = is_london)) +
     geom_hline(yintercept = 0, linetype = "dashed", colour = "#374151", linewidth = 0.6) +
     geom_point(size = 3.8, alpha = 0.95) +
-    geom_text(
+    ggrepel::geom_text_repel(
       aes(label = fold_label),
-      nudge_y = ifelse(joined$is_london, 0.035, 0.025),
-      hjust = ifelse(joined$is_london, 0.92, 0.08),
-      size = 2.85, family = FONT_FAMILY, fontface = "bold", show.legend = FALSE
+      size = 2.85, family = FONT_FAMILY, fontface = "bold",
+      box.padding = 0.35, point.padding = 0.25, max.overlaps = 20L,
+      segment.colour = "#9CA3AF", segment.size = 0.3,
+      seed = BENCHMARK_SEED, show.legend = FALSE
     ) +
     scale_colour_manual(values = c("FALSE" = "#1B365D", "TRUE" = "#D95F02"), guide = "none") +
     scale_x_continuous(expand = expansion(mult = c(0.10, 0.14))) +
     labs(
-      title = "B. Covariate Shift vs. Pool Gain over BYM2",
-      subtitle = "Positive y favors 3-Model Pool; negative favors pure BYM2",
+      title = "B. Covariate Shift vs. Pre-Spec Pool Gain over BYM2",
+      subtitle = "Positive y favors Pre-Spec Family Pool; negative favors pure BYM2",
       x = "Mean regional Dissimilarity Index (DI)",
-      y = "Mean Delta Deviance (BYM2 - 3-Model Pool)"
+      y = "Mean Delta Deviance (BYM2 - Pre-Spec Pool)"
     ) +
     theme_pub(base_size = 9.8)
 

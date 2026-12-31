@@ -1,4 +1,4 @@
-# Script 02: Tier 1 — Classical Spatial Statistics & Parametric Count Baselines
+# Script 02: Tier 1: Classical Spatial Statistics & Parametric Count Baselines
 # Exploratory: SMR, Empirical Bayes (EBest), Global Moran's I, FDR-corrected LISA
 #              & Getis-Ord Gi*, OLS -> Anselin LM tests (+ Anscombe variance-stabilized
 #              and E-weighted WLS sensitivity checks) -> SAR impacts.
@@ -16,22 +16,6 @@ suppressPackageStartupMessages({
 
 source("R/00_helpers.R")
 init_benchmark_env()
-
-build_model_matrix_df <- function(bundle, train_idx) {
-  df_raw <- sf::st_drop_geometry(bundle$sf)
-  sc <- scale_train_test(df_raw, bundle$cont_covs, train_idx)
-  x_df <- sc$x_scaled
-  if (length(bundle$cat_covs) > 0L) {
-    for (cv in bundle$cat_covs) {
-      fac <- df_raw[[cv]]
-      tr_levels <- unique(as.character(fac[train_idx]))
-      mode_lvl <- names(which.max(table(as.character(fac[train_idx]))))
-      vals <- ifelse(as.character(fac) %in% tr_levels, as.character(fac), mode_lvl)
-      x_df[[cv]] <- factor(vals, levels = tr_levels)
-    }
-  }
-  x_df
-}
 
 # Compute diag((A^{-1})(A^{-T})) for sparse A = I - rho * W_r.
 # Exact dense solve for N <= 1000; single sparse LU + Rademacher Hutchinson probes above.
@@ -104,7 +88,7 @@ run_eda_diagnostics <- function(bundle) {
 
   # OLS -> Anselin LM tests on continuity-corrected log-rate
   all_idx <- seq_len(nrow(sf_df))
-  x_df <- build_model_matrix_df(bundle, all_idx)
+  x_df <- prepare_fold_covariates(bundle, all_idx)$x_df
   ols_df <- x_df
   ols_df$z <- safe_log_rate(sf_df$y, sf_df$E)
   ols_fit <- stats::lm(z ~ ., data = ols_df)
@@ -192,7 +176,7 @@ run_eda_diagnostics <- function(bundle) {
   )
 
   cli::cli_inform(
-    "Anselin Robust LM sensitivity — Anscombe: adjRSerr={round(unname(lm_tests_anscombe$adjRSerr$statistic), 2)} vs adjRSlag={round(unname(lm_tests_anscombe$adjRSlag$statistic), 2)} | WLS(E): adjRSerr={round(unname(lm_tests_wls$adjRSerr$statistic), 2)} vs adjRSlag={round(unname(lm_tests_wls$adjRSlag$statistic), 2)}"
+    "Anselin Robust LM sensitivity: Anscombe: adjRSerr={round(unname(lm_tests_anscombe$adjRSerr$statistic), 2)} vs adjRSlag={round(unname(lm_tests_anscombe$adjRSlag$statistic), 2)} | WLS(E): adjRSerr={round(unname(lm_tests_wls$adjRSerr$statistic), 2)} vs adjRSlag={round(unname(lm_tests_wls$adjRSlag$statistic), 2)}"
   )
   invisible(eda_tbl)
 }
@@ -215,7 +199,7 @@ run_t1_cv <- function(bundle, regime) {
   for (f in fold_ids) {
     train_idx <- which(folds != f)
     test_idx <- which(folds == f)
-    x_df <- build_model_matrix_df(bundle, train_idx)
+    x_df <- prepare_fold_covariates(bundle, train_idx)$x_df
 
     nb_tr <- spdep::subset.nb(bundle$nb_queen, folds != f)
     lw_tr <- spdep::nb2listw(nb_tr, style = "W", zero.policy = TRUE)

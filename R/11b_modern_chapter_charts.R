@@ -26,16 +26,7 @@ col_orange <- "#D95F02"
 col_purple <- "#7570B3"
 col_slate  <- "#64748B"
 
-base_theme <- function(base_size = 10.5) {
-  theme_minimal(base_size = base_size) +
-    theme(
-      plot.title = element_text(face = "bold", size = base_size + 2, color = "#0F172A"),
-      plot.subtitle = element_text(size = base_size - 1, color = "#475569", margin = margin(b = 7)),
-      strip.text = element_text(face = "bold", size = base_size - 0.5, color = "#0F172A"),
-      panel.grid.minor = element_blank(),
-      panel.grid.major = element_line(color = "#E2E8F0", linewidth = 0.35)
-    )
-}
+base_theme <- theme_pub
 
 glasgow_bundle <- readRDS("data/processed/glasgow_bundle.rds")
 england_bundle <- readRDS("data/processed/england_bundle.rds")
@@ -268,11 +259,12 @@ ggplot2::ggsave("outputs/figures/ch5_mesf_and_graph_structure.png", p_ch5,
 # 4. Chapter 6 Visual 1: BYM2-Anchored Diverging Deviance Lollipop
 # ------------------------------------------------------------------------------
 cat("Building ch6_progressive_deviance_steps.png...\n")
-step_order <- c("t1_glm", "t1_sar", "t1_sem", "t2_pspline_gam", "t2_bym2",
+step_order <- c("t1_glm", "t1_nb_glm", "t1_sar", "t1_sem",
+                "t2_pspline_gam", "t2_pspline_nb_gam", "t2_bym2",
                 "t3_xgb_raw", "t3_xgb_spatial", "t3_rf_spatial",
                 "t3_spar_forest", "t3_xgb_bym2",
                 "t4a_dualgraph", "t4a_gatv2_bym2", "t4b_gcn", "t4b_nb_gat",
-                "t5_eq3_pool")
+                "t5_eq3_pool", "t5_prespec_pool", "t5_stack_loo")
 
 make_div_df <- function(sc, label) {
   bym2_ref <- sc$pois_deviance[sc$regime == "spatial" & sc$model == "t2_bym2"][1]
@@ -284,12 +276,12 @@ make_div_df <- function(sc, label) {
       bym2_ref = bym2_ref,
       delta = pois_deviance - bym2_ref,
       status = dplyr::case_when(
-        model == "t5_eq3_pool" ~ "3-Model Pool",
+        model %in% c("t5_eq3_pool", "t5_prespec_pool", "t5_stack_loo") ~ "Ensemble / Pool",
         delta < -0.001 ~ "Beats BYM2",
         model == "t2_bym2" ~ "BYM2 baseline",
         TRUE ~ "Trails BYM2"
       ),
-      status = factor(status, levels = c("3-Model Pool", "Beats BYM2", "BYM2 baseline", "Trails BYM2"))
+      status = factor(status, levels = c("Ensemble / Pool", "Beats BYM2", "BYM2 baseline", "Trails BYM2"))
     )
 }
 
@@ -309,7 +301,7 @@ p_ch6_prog <- ggplot(prog_df, aes(x = delta, y = model_label, color = status)) +
   facet_wrap(~dataset, scales = "free_x") +
   scale_x_continuous(expand = expansion(mult = c(0.24, 0.24))) +
   scale_color_manual(values = c(
-    "3-Model Pool" = col_orange,
+    "Ensemble / Pool" = col_orange,
     "Beats BYM2" = col_teal,
     "BYM2 baseline" = col_navy,
     "Trails BYM2" = "#94A3B8"

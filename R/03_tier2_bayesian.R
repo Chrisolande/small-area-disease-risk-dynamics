@@ -1,4 +1,4 @@
-# Script 03: Tier 2 — Bayesian Hierarchical Disease Mapping & Smooth GAMs
+# Script 03: Tier 2: Bayesian Hierarchical Disease Mapping & Smooth GAMs
 # Models:
 #   - t2_bym2           : R-INLA BYM2 with PC priors (compact mode, warm-started CV)
 #                         + full-data fit with DIC, WAIC, CPO, and inla.group.cv()
@@ -24,70 +24,12 @@ suppressPackageStartupMessages({
 source("R/00_helpers.R")
 init_benchmark_env()
 
-build_cov_df <- function(bundle, train_idx) {
-  df_raw <- sf::st_drop_geometry(bundle$sf)
-  sc <- scale_train_test(df_raw, bundle$cont_covs, train_idx)
-  x_df <- sc$x_scaled
-  if (length(bundle$cat_covs) > 0L) {
-    for (cv in bundle$cat_covs) {
-      fac <- df_raw[[cv]]
-      tr_levels <- unique(as.character(fac[train_idx]))
-      mode_lvl <- names(which.max(table(as.character(fac[train_idx]))))
-      vals <- ifelse(as.character(fac) %in% tr_levels, as.character(fac), mode_lvl)
-      x_df[[cv]] <- factor(vals, levels = tr_levels)
-    }
-  }
-  x_df
-}
-
-extract_inla_post_pred <- function(fit, y_test, e_test, test_idx, n_samp = 300L, seed_val = BENCHMARK_SEED) {
-  set.seed(seed_val)
-  n_thr <- if (length(e_test) > 1000L || max(test_idx) > 1000L) "1:1" else "2:1"
-  samps <- INLA::inla.posterior.sample(
-    n_samp, fit,
-    selection = list(Predictor = test_idx),
-    num.threads = n_thr
-  )
-  lp_mat <- vapply(
-    samps,
-    \(s) as.numeric(s$latent[, 1L]),
-    FUN.VALUE = numeric(length(test_idx))
-  )
-  rm(samps)
-  rr_mat <- exp(lp_mat)
-  mu_mat <- rr_mat * e_test
-  set.seed(seed_val + 11L)
-  y_pred_mat <- matrix(
-    stats::rpois(length(mu_mat), lambda = pmax(mu_mat, 1e-8)),
-    nrow = nrow(mu_mat),
-    ncol = ncol(mu_mat)
-  )
-  ps <- compute_count_proper_scores_draws(
-    y_obs = y_test, e_obs = e_test,
-    mu_draws = mu_mat, y_pred_mat = y_pred_mat,
-    theta_nb = NULL, seed_val = seed_val
-  )
-  out <- list(
-    mu_hat = rowMeans(mu_mat),
-    rr_hat = rowMeans(rr_mat),
-    lo95 = apply(y_pred_mat, 1L, stats::quantile, probs = 0.025, names = FALSE),
-    hi95 = apply(y_pred_mat, 1L, stats::quantile, probs = 0.975, names = FALSE),
-    exceed_125 = rowMeans(rr_mat > 1.25),
-    pred_loglik = ps$pred_loglik,
-    pred_rps = ps$pred_rps,
-    pit_u = ps$pit_u,
-    exceed_obs_125 = ps$exceed_obs_125
-  )
-  rm(lp_mat, rr_mat, mu_mat, y_pred_mat)
-  out
-}
-
 run_bym2_full <- function(bundle) {
   suppressPackageStartupMessages(library(INLA))
   cli::cli_h2("Tier 2 Full-Data BYM2 + LGOCV: {bundle$dataset}")
   sf_df <- bundle$sf
   all_idx <- seq_len(nrow(sf_df))
-  x_df <- build_cov_df(bundle, all_idx)
+  x_df <- prepare_fold_covariates(bundle, all_idx)$x_df
 
   dat <- x_df
   dat$y <- sf_df$y
@@ -96,11 +38,7 @@ run_bym2_full <- function(bundle) {
 
   cov_terms <- paste(names(x_df), collapse = " + ")
   fml <- stats::as.formula(paste0(
-    "y ~ ", cov_terms,
-    " + f(area_idx, model = 'bym2', graph = '", bundle$inla_graph_path,
-    "', scale.model = TRUE, constr = TRUE, ",
-    "hyper = list(prec = list(prior = 'pc.prec', param = c(1, 0.01)), ",
-    "phi = list(prior = 'pc', param = c(0.5, 0.5))))"
+    "y ~ ", cov_terms, " + ", bym2_term(bundle$inla_graph_path)
   ))
 
   t0 <- proc.time()[["elapsed"]]
@@ -122,7 +60,8 @@ run_bym2_full <- function(bundle) {
   gcv_m10 <- INLA::inla.group.cv(fit, num.level.sets = 10L)
 
   n_samp_full <- if (nrow(sf_df) > 1000L) 300L else 500L
-  pp <- extract_inla_post_pred(fit, sf_df$y, sf_df$E, all_idx, n_samp = n_samp_full)
+  n_thr_samp <- if (nrow(sf_df) > 1000L) "1:1" else "2:1"
+  pp <- sample_inla_predictions(fit, sf_df$y, sf_df$E, all_idx, n_samp = n_samp_full, n_threads = n_thr_samp)
 
   out_obj <- list(
     dataset = bundle$dataset,
@@ -157,7 +96,7 @@ run_bym2_full <- function(bundle) {
 }
 
 run_t2_gams_cv <- function(bundle, regime) {
-  cli::cli_h2("Tier 2 Smooth GAMs — Poisson & Negative Binomial ({regime}): {bundle$dataset}")
+  cli::cli_h2("Tier 2 Smooth GAMs (Poisson & Negative Binomial, {regime}): {bundle$dataset}")
   sf_df <- bundle$sf
   folds <- bundle$folds[[regime]]
   fold_ids <- sort(unique(folds))
@@ -170,7 +109,7 @@ run_t2_gams_cv <- function(bundle, regime) {
   for (f in fold_ids) {
     train_idx <- which(folds != f)
     test_idx <- which(folds == f)
-    x_df <- build_cov_df(bundle, train_idx)
+    x_df <- prepare_fold_covariates(bundle, train_idx)$x_df
     cov_terms <- paste(names(x_df), collapse = " + ")
     coord_sc <- scale_train_test(sf::st_drop_geometry(sf_df), c("easting", "northing"), train_idx)$x_scaled
     gam_df <- dplyr::bind_cols(x_df, coord_sc)
@@ -272,7 +211,7 @@ run_t2_bym2_leroux_cv <- function(bundle, regime, run_leroux = TRUE) {
   fit_one_bym2_fold <- function(f, theta_init = NULL, int_strat = "eb", n_thr = "1:1") {
     train_idx <- which(folds != f)
     test_idx <- which(folds == f)
-    x_df <- build_cov_df(bundle, train_idx)
+    x_df <- prepare_fold_covariates(bundle, train_idx)$x_df
     cov_terms <- paste(names(x_df), collapse = " + ")
     dat <- x_df
     dat$y <- sf_df$y
@@ -281,11 +220,7 @@ run_t2_bym2_leroux_cv <- function(bundle, regime, run_leroux = TRUE) {
     dat$area_idx <- sf_df$area_idx
 
     fml <- stats::as.formula(paste0(
-      "y ~ ", cov_terms,
-      " + f(area_idx, model = 'bym2', graph = '", bundle$inla_graph_path,
-      "', scale.model = TRUE, constr = TRUE, ",
-      "hyper = list(prec = list(prior = 'pc.prec', param = c(1, 0.01)), ",
-      "phi = list(prior = 'pc', param = c(0.5, 0.5))))"
+      "y ~ ", cov_terms, " + ", bym2_term(bundle$inla_graph_path)
     ))
     t0 <- proc.time()[["elapsed"]]
     fit_inla <- fit_inla_cv_fast(
@@ -294,8 +229,10 @@ run_t2_bym2_leroux_cv <- function(bundle, regime, run_leroux = TRUE) {
       int_strategy = int_strat, strategy = "adaptive", n_threads = n_thr
     )
     n_samp_cv <- if (n > 1000L) 300L else 500L
-    pp <- extract_inla_post_pred(fit_inla, sf_df$y[test_idx], sf_df$E[test_idx], test_idx,
-                                 n_samp = n_samp_cv, seed_val = BENCHMARK_SEED + f)
+    n_thr_samp <- if (n > 1000L || max(test_idx) > 1000L) "1:1" else "2:1"
+    pp <- sample_inla_predictions(fit_inla, sf_df$y[test_idx], sf_df$E[test_idx], test_idx,
+                                  n_samp = n_samp_cv, seed_val = BENCHMARK_SEED + f,
+                                  n_threads = n_thr_samp)
     dt <- proc.time()[["elapsed"]] - t0
     th_mode <- fit_inla$mode$theta
     rm(fit_inla)
@@ -315,56 +252,40 @@ run_t2_bym2_leroux_cv <- function(bundle, regime, run_leroux = TRUE) {
     )
   }
 
-  # Fit fold 1 first to capture warm-start theta (and log auto-vs-eb parity once on England spatial).
   int_strat_cv <- if (n > 1000L) "eb" else "auto"
-  f1_res <- fit_one_bym2_fold(fold_ids[1L], theta_init = NULL, int_strat = int_strat_cv,
-                              n_thr = if (n > 1000L) "2:1" else paste0(MAX_THREADS, ":1"))
-  theta_warm <- f1_res$theta_mode
-  cli::cli_inform("  [{regime}] BYM2 Fold 1/{length(fold_ids)} done in {round(f1_res$runtime_sec, 1)}s")
-
-  if (bundle$dataset == "england" && regime == "spatial") {
-    f1_auto <- fit_one_bym2_fold(fold_ids[1L], theta_init = theta_warm, int_strat = "auto", n_thr = "2:1")
-    p_eb <- f1_res$pred
-    p_au <- f1_auto$pred
-    dev_fn <- function(y, mu) {
-      ms <- pmax(mu, 1e-8)
-      2 * mean(ifelse(y > 0, y * log(y / ms) - (y - ms), -(y - ms)))
-    }
-    parity <- tibble::tibble(
-      dataset = "england", regime = "spatial", fold = fold_ids[1L],
-      dev_eb = dev_fn(p_eb$y_obs, p_eb$mu_hat),
-      dev_auto = dev_fn(p_au$y_obs, p_au$mu_hat),
-      abs_delta_dev = abs(dev_fn(p_eb$y_obs, p_eb$mu_hat) - dev_fn(p_au$y_obs, p_au$mu_hat)),
-      rr_cor = stats::cor(p_eb$rr_hat, p_au$rr_hat),
-      sec_eb = f1_res$runtime_sec,
-      sec_auto = f1_auto$runtime_sec
-    )
-    saveRDS(parity, file.path(PROJECT_ROOT, "outputs", "metrics", "inla_eb_parity.rds"))
-    cli::cli_inform("  INLA EB-vs-Auto Fold 1 parity: |Delta dev|={round(parity$abs_delta_dev, 5)}, r_RR={round(parity$rr_cor, 5)}")
-  }
-
-  n_workers <- if (n > 1000L && .Platform$OS.type == "unix") {
-    min(length(fold_ids) - 1L, max(1L, min(4L, parallel::detectCores(logical = FALSE))))
-  } else {
-    1L
-  }
-  if (n_workers > 1L) {
-    cli::cli_inform("  Running remaining {length(fold_ids) - 1L} BYM2 folds across {n_workers} workers (1:1 thread each)...")
-    rest_res <- parallel::mclapply(
-      fold_ids[-1L],
-      \(f) fit_one_bym2_fold(f, theta_init = theta_warm, int_strat = int_strat_cv, n_thr = "1:1"),
-      mc.cores = n_workers,
-      mc.preschedule = FALSE
-    )
-  } else {
-    rest_res <- lapply(fold_ids[-1L], \(f) {
-      r <- fit_one_bym2_fold(f, theta_init = theta_warm, int_strat = int_strat_cv,
-                             n_thr = if (n > 1000L) "2:1" else paste0(MAX_THREADS, ":1"))
+  all_bym2 <- run_warm_cv_folds(
+    fold_ids,
+    fit_fn = \(f, theta_warm, is_first) {
+      n_thr <- if (n > 1000L) {
+        if (is_first) "2:1" else "1:1"
+      } else {
+        paste0(MAX_THREADS, ":1")
+      }
+      r <- fit_one_bym2_fold(f, theta_init = theta_warm, int_strat = int_strat_cv, n_thr = n_thr)
       cli::cli_inform("  [{regime}] BYM2 Fold {f}/{length(fold_ids)} done in {round(r$runtime_sec, 1)}s")
+      if (is_first && bundle$dataset == "england" && regime == "spatial") {
+        f1_auto <- fit_one_bym2_fold(f, theta_init = r$theta_mode, int_strat = "auto", n_thr = "2:1")
+        p_eb <- r$pred
+        p_au <- f1_auto$pred
+        parity <- tibble::tibble(
+          dataset = "england", regime = "spatial", fold = f,
+          dev_eb = poisson_deviance_mean(p_eb$y_obs, p_eb$mu_hat),
+          dev_auto = poisson_deviance_mean(p_au$y_obs, p_au$mu_hat),
+          abs_delta_dev = abs(poisson_deviance_mean(p_eb$y_obs, p_eb$mu_hat) -
+                              poisson_deviance_mean(p_au$y_obs, p_au$mu_hat)),
+          rr_cor = stats::cor(p_eb$rr_hat, p_au$rr_hat),
+          sec_eb = r$runtime_sec,
+          sec_auto = f1_auto$runtime_sec
+        )
+        saveRDS(parity, file.path(PROJECT_ROOT, "outputs", "metrics", "inla_eb_parity.rds"))
+        cli::cli_inform("  INLA EB-vs-Auto Fold 1 parity: |Delta dev|={round(parity$abs_delta_dev, 5)}, r_RR={round(parity$rr_cor, 5)}")
+      }
       r
-    })
-  }
-  bym2_tbl <- dplyr::bind_rows(c(list(f1_res$pred), purrr::map(rest_res, "pred")))
+    },
+    parallel = (n > 1000L),
+    max_workers = 4L
+  )
+  bym2_tbl <- dplyr::bind_rows(purrr::map(all_bym2, "pred"))
   save_predictions(bym2_tbl, bundle$dataset, regime, "t2_bym2")
 
   if (do_leroux) {
@@ -373,7 +294,7 @@ run_t2_bym2_leroux_cv <- function(bundle, regime, run_leroux = TRUE) {
     for (f in fold_ids) {
       train_idx <- which(folds != f)
       test_idx <- which(folds == f)
-      x_df <- build_cov_df(bundle, train_idx)
+      x_df <- prepare_fold_covariates(bundle, train_idx)$x_df
       cov_terms <- paste(names(x_df), collapse = " + ")
       t0 <- proc.time()[["elapsed"]]
       cb_df <- x_df
@@ -422,7 +343,7 @@ run_leroux_diag <- function(bundle) {
   suppressPackageStartupMessages(library(CARBayes))
   cli::cli_h2("Tier 2 CARBayes Convergence Diagnostics (2 chains): {bundle$dataset}")
   sf_df <- bundle$sf
-  x_df <- build_cov_df(bundle, seq_len(nrow(sf_df)))
+  x_df <- prepare_fold_covariates(bundle, seq_len(nrow(sf_df)))$x_df
   cb_df <- x_df
   cb_df$y <- sf_df$y
   cb_df$log_e <- log(sf_df$E)

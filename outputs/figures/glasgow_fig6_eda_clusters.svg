@@ -19,7 +19,7 @@
     }
   ]]></style>
 </defs>
-<rect width='100%' height='100%' style='stroke: none; fill: none;'/>
+<rect width='100%' height='100%' style='stroke: none; fill: #FFFFFF;'/>
 <defs>
   <clipPath id='cpMC4wMHw5MDcuMjB8MC4wMHwzODguODA='>
     <rect x='0.00' y='0.00' width='907.20' height='388.80' />
@@ -967,7 +967,7 @@
 <text x='749.86' y='53.58' text-anchor='middle' style='font-size: 11.40px; font-weight: bold; font-family: "Lato";' textLength='165.97px' lengthAdjust='spacingAndGlyphs'>C. Gi* Intensity (Hot=9, Cold=14)</text>
 <text x='9.21' y='373.22' style='font-size: 8.00px;fill: #6B7280; font-family: "Lato";' textLength='438.53px' lengthAdjust='spacingAndGlyphs'>Multiple-testing correction: Benjamini–Hochberg FDR &lt; 0.05 on 999 conditional permutations (connected Queen contiguity).</text>
 <text x='9.21' y='381.86' style='font-size: 8.00px;fill: #6B7280; font-family: "Lato";' textLength='325.09px' lengthAdjust='spacingAndGlyphs'>CRS: OSGB36 / British National Grid | Source: CARBayesdata (GGHB.IZ, pollutionhealthdata)</text>
-<text x='9.21' y='30.81' style='font-size: 10.00px;fill: #4B5563; font-family: "Lato";' textLength='648.70px' lengthAdjust='spacingAndGlyphs'>Greater Glasgow Respiratory Hospitalizations (2010, N = 271) — Global Moran's I = 0.465 (p = 0.001) justifies explicit spatial modeling across all tiers</text>
+<text x='9.21' y='30.81' style='font-size: 10.00px;fill: #4B5563; font-family: "Lato";' textLength='640.70px' lengthAdjust='spacingAndGlyphs'>Greater Glasgow Respiratory Hospitalizations (2010, N = 271): Global Moran's I = 0.465 (p = 0.001) justifies explicit spatial modeling across all tiers</text>
 <text x='9.21' y='15.60' style='font-size: 14.00px; font-weight: bold;fill: #111827; font-family: "Lato";' textLength='384.47px' lengthAdjust='spacingAndGlyphs'>Baseline Spatial Structure &amp; FDR-Corrected Cluster Detection</text>
 </g>
 </g>

@@ -9,6 +9,10 @@ source("../R/report_helpers.R")
 glasgow_scores <- safe_read_rds("outputs/metrics/glasgow_scorecard.rds")
 england_scores <- safe_read_rds("outputs/metrics/england_scorecard.rds")
 stat_tests     <- safe_read_rds("outputs/metrics/statistical_tests.rds")
+london_scaling <- safe_read_rds("outputs/metrics/london_leroux_scaling.rds")
+bigdm          <- safe_read_rds("outputs/metrics/england_bigdm_regions.rds")
+rs_en          <- stat_tests$rank_summary[stat_tests$rank_summary$dataset == "england", ]
+rs_gl          <- stat_tests$rank_summary[stat_tests$rank_summary$dataset == "glasgow", ]
 ```
 
 ---
@@ -55,23 +59,21 @@ To test whether random CV preserves model rankings under spatial extrapolation, 
 
 ```{r}
 #| label: tbl-rank-tests
-#| tbl-cap: "Formal rank-correlation tests comparing random CV vs. spatial CV deviance rankings."
+#| tbl-cap: "Random vs. Spatial CV Rank Concordance (Descriptive)."
 if (!is.null(stat_tests)) {
   stat_tests$rank_summary |>
     dplyr::transmute(
       Dataset = tools::toTitleCase(dataset),
       Models = n_models,
       `Spearman rho` = spearman_rho,
-      `p (Spearman)` = sprintf("%.3f", spearman_p),
       `Kendall tau` = kendall_tau,
-      `p (Kendall)` = sprintf("%.3f", kendall_p),
       `Mean Gap` = mean_gap,
       `Range` = sprintf("+%.3f to +%.3f", min_gap, max_gap)
     ) |>
     gt::gt() |>
     gt::fmt_number(columns = c(`Spearman rho`, `Kendall tau`, `Mean Gap`), decimals = 3) |>
     style_gt_pub(
-      title = "Random vs. Spatial CV Rank-Reversal Tests",
+      title = "Random vs. Spatial CV Rank Concordance (Descriptive)",
       subtitle = "Low rank correlation confirms random CV cannot reliably pick the best extrapolation model"
     )
 }
@@ -90,14 +92,14 @@ if (has_fig("glasgow_fig1_deviance_dumbbell.png")) {
 ### England MSOA
 ```{r}
 #| label: fig-en-dumb
-#| fig-cap: "England MSOA: random vs. Leave-Region-Out CV deviance gap (+0.105 to +0.691) and rank reversals between BYM2, SPAR-Forest, and the 3-Model Pool."
+#| fig-cap: "England MSOA: random vs. Leave-Region-Out CV deviance gap and rank reversals across modeling tiers."
 if (has_fig("england_fig1_deviance_dumbbell.png")) {
   knitr::include_graphics(fig_rel("england_fig1_deviance_dumbbell.png"))
 }
 ```
 :::
 
-@tbl-rank-tests puts numbers on the dumbbell gaps (@fig-gl-dumb, @fig-en-dumb). On England, shifting from random to regional hold-out CV adds `+0.454` deviance on average (up to `+0.691`), and Kendall's $\tau$ falls to `0.371` ($p = 0.054$), missing conventional significance for rank preservation. On Glasgow, rank agreement is only moderate ($\rho = 0.624$, $\tau = 0.464$). Random CV alone regularly promotes models that memorize adjacent neighborhoods over models that generalize to unseen regions.
+@tbl-rank-tests puts numbers on the dumbbell gaps (@fig-gl-dumb, @fig-en-dumb). On England, shifting from random to regional hold-out CV adds +`r sprintf("%.3f", rs_en$mean_gap)` deviance on average (up to +`r sprintf("%.3f", rs_en$max_gap)`), and Kendall's $\tau$ falls to `r sprintf("%.3f", rs_en$kendall_tau)` (Spearman $\rho$ = `r sprintf("%.3f", rs_en$spearman_rho)`). On Glasgow, rank agreement is moderate ($\rho$ = `r sprintf("%.3f", rs_gl$spearman_rho)`, $\tau$ = `r sprintf("%.3f", rs_gl$kendall_tau)`). Random CV alone regularly promotes models that memorize adjacent neighborhoods over models that generalize to unseen regions.
 
 ---
 
@@ -139,13 +141,13 @@ if (has_fig("ch8_aoa_extrapolation_error.png")) {
 
 ```{r}
 #| label: fig-en-bigdm
-#| fig-cap: "Partitioned BYM2 across all nine official English Regions (k=1 border overlap, 90.9s total, 515 MB peak RSS). Posterior spatial SD nearly doubles from London to the South West."
+#| fig-cap: "Partitioned BYM2 across all nine official English Regions (k=1 border overlap). Posterior spatial SD nearly doubles from London to the South West."
 if (has_fig("england_fig13_bigdm_regions.png")) {
   knitr::include_graphics(fig_rel("england_fig13_bigdm_regions.png"))
 }
 ```
 
-@fig-en-bigdm refutes the assumption of one uniform spatial variance across England: posterior spatial SD ranges from `0.356` in London to `0.666` in the South West, and structured mixing $\phi$ spans `0.114` (North East) to `0.558` (South East). Fitting nine overlapping regional models takes `90.9s` (`515 MB` RAM), which makes partitioned BYM2 practical at national scale when regional variance shifts matter.
+@fig-en-bigdm refutes the assumption of one uniform spatial variance across England: posterior spatial SD ranges from `r sprintf("%.3f", min(bigdm$region_summary$spatial_sd))` (London) to `r sprintf("%.3f", max(bigdm$region_summary$spatial_sd))` (South West), and structured mixing $\phi$ spans `r sprintf("%.3f", min(bigdm$region_summary$phi_mixing))` (North East) to `r sprintf("%.3f", max(bigdm$region_summary$phi_mixing))` (South East). Fitting nine overlapping regional models takes `r sprintf("%.1fs", bigdm$total_runtime_sec)` (`r sprintf("%.0f MB", bigdm$peak_ram_mb)` peak RSS), which makes partitioned BYM2 practical at national scale when regional variance shifts matter.
 
 ```{r}
 #| label: fig-cross-scaling
@@ -165,12 +167,12 @@ Tracking wall-clock runtime across a 25x increase in spatial units (@fig-cross-s
 | :--- | :--- | :--- | :--- |
 | Random CV hides optimism bias and flips rankings | Schratz et al. (2018) | England mean gap `+0.488` (up to `+0.690`), Kendall $\tau = 0.333$, Spearman $\rho = 0.482$. | Confirmed |
 | Shared-reference `LGOCV` tracks spatial fit fairly | Adin et al. (2024) | Dual-Graph BYM2 beats BYM2 on DIC (`-123`), WAIC (`-156`), CPO (`3.72` vs. `3.92`), and LGOCV (`m=3,5,10`). | Confirmed |
-| `R-INLA` matches `CARBayes` MCMC far faster | Sun et al. (2023) | London $N=983$: `17.2s` vs. `98.2s` (`5.7x` faster, $r = 0.998$, max $\hat{R} = 1.003$). | Confirmed |
-| Partitioned `bigDM` scales and exposes non-stationarity | Urdangarin et al. (2024) | 9 regions fit in `90.9s` (`515 MB`); spatial SD spans `0.356` to `0.666`. | Confirmed |
+| `R-INLA` matches `CARBayes` MCMC far faster | Sun et al. (2023) | London $N=983$: `r sprintf("%.1fs", london_scaling$inla_sec)` vs. `r sprintf("%.0fs", london_scaling$carbayes_1chain_sec)` (`r sprintf("%.1fx", london_scaling$speedup_1chain)` faster, $r$ = `r sprintf("%.3f", london_scaling$rr_pearson_r)`). | Confirmed |
+| Partitioned `bigDM` scales and exposes non-stationarity | Urdangarin et al. (2024) | 9 regions fit in `r sprintf("%.1fs", bigdm$total_runtime_sec)`; spatial SD spans `r sprintf("%.3f", min(bigdm$region_summary$spatial_sd))` to `r sprintf("%.3f", max(bigdm$region_summary$spatial_sd))`. | Confirmed |
 | Compact `R-INLA` scales far past dense MCMC | Fattah et al. (2026) | Smooth full-England fit (`N=6,791`), while dense MCMC hits limits past $N \approx 1{,}000$. | Confirmed |
-| Iterative ML-CAR hybrids outperform standalone ML | MacBride et al. (2023); Lee & Davies (2026) | Glasgow #1 single model is `XGB-BYM2` (`3.19` spatial, `3.16` random); on England, hybrids tighten coverage to nominal (`0.943–0.946`) but do not beat `BYM2` (`2.99`) significantly. | Partially confirmed (dataset-dependent) |
-| Fixed covariate $k$-NN matches learned GATv2 attention | Bamidele et al. (2026) | England Random CV: GATv2-BYM2 (`2.455`) matches Dual-Graph (`2.453`). NB head rescues GNN coverage (`80.3%` to `93.8%`). | Confirmed and extended |
+| Iterative ML-CAR hybrids outperform standalone ML | MacBride et al. (2023); Lee & Davies (2026) | Glasgow #1 single model is `XGB-BYM2` (`r sc_val(glasgow_scores, "spatial", "t3_xgb_bym2", "pois_deviance", 2)` spatial, `r sc_val(glasgow_scores, "random", "t3_xgb_bym2", "pois_deviance", 2)` random); on England, hybrids tighten coverage to nominal (`0.943–0.946`) but do not beat `BYM2` (`2.99`) significantly. | Partially confirmed (dataset-dependent) |
+| Fixed covariate $k$-NN matches learned GATv2 attention | Bamidele et al. (2026) | England Random CV: GATv2-BYM2 (`r sc_val(england_scores, "random", "t4a_gatv2_bym2", "pois_deviance", 3)`) matches Dual-Graph (`r sc_val(england_scores, "random", "t4a_dualgraph", "pois_deviance", 3)`). NB head rescues GNN coverage (`r sc_val(england_scores, "spatial", "t4b_gcn", "cov95", 1, pct = TRUE)` to `r sc_val(england_scores, "spatial", "t4b_nb_gat", "cov95", 1, pct = TRUE)`). | Confirmed and extended |
 
 ## Synthesis {#sec-selection-summary}
 
-Three lessons carry into @sec-conclusion. Random CV does not preserve extrapolation rankings reliably ($\tau = 0.371$ on England). Proper count variance and regional non-stationarity matter more than minor architectural tweaks. Zero-parameter cross-family pooling beats every single estimator on both datasets.
+Three lessons carry into @sec-conclusion. Random CV does not preserve extrapolation rankings reliably ($\tau$ = `r sprintf("%.3f", rs_en$kendall_tau)` on England). Proper count variance and regional non-stationarity matter more than minor architectural tweaks. Zero-parameter cross-family pooling beats every single estimator on both datasets.

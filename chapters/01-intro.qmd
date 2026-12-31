@@ -24,7 +24,7 @@ Finally, random $K$-fold splits leave test polygons sitting beside training poly
 
 Recent spatial machine learning and graph neural network studies often report 21% to 83% gains over BYM2. Those margins usually come from synthetic setups built around the exact mechanism a method exploits, such as sharp nonlinear interactions or tight covariate-space clusters.
 
-Real mortality counts are smoother, noisier, and heavily confounded across space. On England MSOA COVID-19 mortality, single-model improvements over BYM2 compress to roughly 0.3% to 1.6%. Running every model family on the same real datasets separates out-of-region skill from synthetic home-field advantage.
+Real mortality counts are smoother, noisier, and heavily confounded across space. On England MSOA COVID-19 mortality under Leave-Region-Out CV, no single model beats BYM2 (`2.99`) significantly; meaningful gains come from combining diverse model families. Running every model family on the same real datasets separates out-of-region skill from synthetic home-field advantage.
 
 ---
 
@@ -69,7 +69,7 @@ In @tbl-structure, data diagnostics come before feature design, feature design c
 
 ## Research questions {#sec-objectives}
 
-Do real disease counts violate pure Poisson variance, and what breaks when they do? @sec-sensitivity evaluates overdispersion and zero-count calibration across Poisson GLM, Negative Binomial GLM, and BYM2. @sec-evaluation then runs exact binomial coverage tests against nominal 95% to measure how variance misspecification affects interval reliability.
+Do real disease counts violate pure Poisson variance, and what breaks when they do? @sec-sensitivity evaluates overdispersion and zero-count calibration across Poisson GLM, Negative Binomial GLM, and BYM2. @sec-evaluation then runs spatially valid block-bootstrapped coverage tests against nominal 95% to measure how variance misspecification affects interval reliability.
 
 How strongly does random CV flatter flexible models and reorder rankings? @sec-data locks matched random 5-fold and contiguous spatial CV splits across both datasets. @sec-selection uses Spearman's $\rho$ and Kendall's $\tau$ rank tests to quantify the optimism gap and rank reversals between interpolation and extrapolation.
 
@@ -77,17 +77,17 @@ Which spatial mechanism dominates each dataset? @sec-eda pairs global and FDR-co
 
 How can five distinct modeling families share one graph without dense-matrix bottlenecks? A dense $6{,}791 \times 6{,}791$ matrix uses 369 MB of RAM and breaks CPU-only MCMC. @sec-features builds sparse operators and matrix-free spatial eigenvectors, and @sec-modeling compares runtime scaling for `R-INLA`, `CARBayes`, `bigDM`, and PyTorch from $N = 271$ to $N = 6{,}791$.
 
-When does combining structurally diverse models beat every single estimator? @sec-modeling progresses from simple baselines to a zero-parameter 3-Model Log-Linear Pool, and @sec-evaluation tests paired deviance and exceedance AUC differences with Wilcoxon signed-rank, bootstrap, and ROC tests.
+When does combining structurally diverse models beat every single estimator? @sec-modeling progresses from simple baselines to a zero-parameter pre-specified one-per-family pool (`t5_prespec_pool`), 3-Model Pool (`t5_eq3_pool`), and nested Bayesian stack (`t5_stack_loo`), and @sec-evaluation tests paired deviance, log-score, RPS, and exceedance AUC differences with spatial block-bootstrap and Wendland-$C^2$ HAC tests.
 
 ---
 
 ## Shared evaluation criteria {#sec-protocol}
 
-Every model saves the same standardized out-of-fold prediction table (`id`, `fold`, `y_obs`, `E_obs`, `mu_hat`, `rr_hat`, `lo95`, `hi95`, `exceed_125`, `runtime_sec`, `peak_ram_mb`). Scoring covers six criteria:
+Every model saves the same standardized 15-column out-of-fold prediction table (`id`, `fold`, `y_obs`, `E_obs`, `mu_hat`, `rr_hat`, `lo95`, `hi95`, `exceed_125`, `runtime_sec`, `peak_ram_mb`, `pred_loglik`, `pred_rps`, `pit_u`, `exceed_obs_125`). Scoring covers six criteria:
 
-1. Proper count accuracy: mean Poisson deviance and Poisson log-score.
+1. Proper count accuracy: mean Poisson deviance, true predictive log-score, and discrete Ranked Probability Score (RPS).
 2. Point error: count RMSE, count MAE, and $E$-weighted relative risk RMSE.
 3. Public-health targeting: top-10% hotspot `Precision@10%` and `Jaccard` overlap, plus $P(\text{RR} > 1.25)$ exceedance AUC, Brier Score, and Brier Skill Score.
 4. Residual independence: out-of-fold Pearson residual Global Moran's $I$ (999 permutations) on `W_queen` and `W_knn6`.
-5. Uncertainty calibration: empirical 95% coverage (tested against nominal 0.95 via exact binomial test), mean interval width (`MIW95`), Weighted Interval Score (`WIS95`), and leave-one-fold-out split-conformal intervals.
+5. Uncertainty calibration: empirical 95% coverage (tested against nominal 0.95 via spatial block bootstrap), mean interval width (`MIW95`), Weighted Interval Score (`WIS95`), and leave-one-fold-out NB-scaled split-conformal intervals.
 6. Computational cost: wall-clock seconds and peak RSS (MB), keeping CPU-only runs separate from Tesla T4 GPU runs.

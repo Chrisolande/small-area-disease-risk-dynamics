@@ -29,12 +29,6 @@ safe_mean <- function(x) {
   if (!any(ok)) NA_real_ else mean(x[ok])
 }
 
-poisson_deviance_mean <- function(y, mu) {
-  mu_s <- pmax(mu, 1e-8)
-  term <- ifelse(y > 0, y * log(y / mu_s) - (y - mu_s), -(y - mu_s))
-  2 * mean(term)
-}
-
 # Bracher et al. (2021) Weighted Interval Score (95% PI + point forecast)
 wis_95_mean <- function(y, mu, lo95, hi95, alpha = 0.05) {
   ok <- is.finite(y) & is.finite(mu) & is.finite(lo95) & is.finite(hi95)

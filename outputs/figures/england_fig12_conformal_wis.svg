@@ -26,194 +26,204 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpMC4wMHw4MDYuNDB8MC4wMHw0NDYuNDA=)'>
-<rect x='0.000000000000064' y='0.00' width='806.40' height='446.40' style='stroke-width: 1.07; stroke: #FFFFFF; fill: #FFFFFF;' />
+<rect x='0.00' y='0.00' width='806.40' height='446.40' style='stroke-width: 1.07; stroke: #FFFFFF; fill: #FFFFFF;' />
 </g>
 <defs>
-  <clipPath id='cpMTE5LjAxfDc4Mi45OXw2Ni45M3wzMTguNDQ='>
-    <rect x='119.01' y='66.93' width='663.97' height='251.51' />
+  <clipPath id='cpMTE3LjAyfDc4NC45OHw2NC43NXwzMjAuNDQ='>
+    <rect x='117.02' y='64.75' width='667.96' height='255.69' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMTE5LjAxfDc4Mi45OXw2Ni45M3wzMTguNDQ=)'>
+<g clip-path='url(#cpMTE3LjAyfDc4NC45OHw2NC43NXwzMjAuNDQ=)'>
 </g>
 <g clip-path='url(#cpMC4wMHw4MDYuNDB8MC4wMHw0NDYuNDA=)'>
 </g>
 <defs>
-  <clipPath id='cpNS40OHw0ODguMTF8MzcuNjd8NDI4LjI0'>
-    <rect x='5.48' y='37.67' width='482.63' height='390.57' />
+  <clipPath id='cpNS40OHw0ODguNTV8MzcuNjd8NDI4LjI0'>
+    <rect x='5.48' y='37.67' width='483.07' height='390.57' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpNS40OHw0ODguMTF8MzcuNjd8NDI4LjI0)'>
-<rect x='5.48' y='37.67' width='482.63' height='390.57' style='stroke-width: 0.92; stroke: none; fill: #FFFFFF;' />
+<g clip-path='url(#cpNS40OHw0ODguNTV8MzcuNjd8NDI4LjI0)'>
+<rect x='5.48' y='37.67' width='483.07' height='390.57' style='stroke-width: 0.92; stroke: none; fill: #FFFFFF;' />
 </g>
 <g clip-path='url(#cpMC4wMHw4MDYuNDB8MC4wMHw0NDYuNDA=)'>
 </g>
 <defs>
-  <clipPath id='cpNDg4LjExfDgwMC45MnwzNy42N3w0MjguMjQ='>
-    <rect x='488.11' y='37.67' width='312.81' height='390.57' />
+  <clipPath id='cpNDg4LjU1fDgwMC45MnwzNy42N3w0MjguMjQ='>
+    <rect x='488.55' y='37.67' width='312.37' height='390.57' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpNDg4LjExfDgwMC45MnwzNy42N3w0MjguMjQ=)'>
-<rect x='488.11' y='37.67' width='312.81' height='390.57' style='stroke-width: 0.92; stroke: none; fill: #FFFFFF;' />
+<g clip-path='url(#cpNDg4LjU1fDgwMC45MnwzNy42N3w0MjguMjQ=)'>
+<rect x='488.55' y='37.67' width='312.37' height='390.57' style='stroke-width: 0.92; stroke: none; fill: #FFFFFF;' />
 </g>
 <g clip-path='url(#cpMC4wMHw4MDYuNDB8MC4wMHw0NDYuNDA=)'>
 </g>
 <defs>
-  <clipPath id='cpMTE5LjAxfDQ3MC4xOHw2Ni45M3wzMTguNDQ='>
-    <rect x='119.01' y='66.93' width='351.16' height='251.51' />
+  <clipPath id='cpMTE3LjAyfDQ3Mi42MXw2NC43NXwzMjAuNDQ='>
+    <rect x='117.02' y='64.75' width='355.59' height='255.69' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMTE5LjAxfDQ3MC4xOHw2Ni45M3wzMTguNDQ=)'>
-<rect x='119.01' y='66.93' width='351.16' height='251.51' style='stroke-width: 0.92; stroke: none; fill: #FFFFFF;' />
-<polyline points='176.62,318.44 176.62,66.93 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
-<polyline points='246.02,318.44 246.02,66.93 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
-<polyline points='315.42,318.44 315.42,66.93 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
-<polyline points='384.82,318.44 384.82,66.93 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
-<polyline points='454.22,318.44 454.22,66.93 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
-<line x1='384.82' y1='318.44' x2='384.82' y2='66.93' style='stroke-width: 1.07; stroke: #111827; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
-<line x1='191.37' y1='284.38' x2='384.93' y2='284.38' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
-<line x1='396.99' y1='245.08' x2='384.11' y2='245.08' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
-<line x1='378.59' y1='179.59' x2='383.70' y2='179.59' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
-<line x1='180.74' y1='297.48' x2='374.10' y2='297.48' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
-<line x1='372.05' y1='271.28' x2='375.53' y2='271.28' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
-<line x1='379.41' y1='205.79' x2='384.72' y2='205.79' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
-<line x1='375.73' y1='192.69' x2='384.11' y2='192.69' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
-<line x1='375.93' y1='218.89' x2='383.29' y2='218.89' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
-<line x1='375.73' y1='231.99' x2='383.09' y2='231.99' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
-<line x1='149.88' y1='310.58' x2='382.68' y2='310.58' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
-<line x1='366.94' y1='258.18' x2='383.50' y2='258.18' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
-<line x1='390.24' y1='153.39' x2='384.31' y2='153.39' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
-<line x1='396.37' y1='140.29' x2='385.34' y2='140.29' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
-<line x1='392.08' y1='166.49' x2='384.31' y2='166.49' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
-<circle cx='191.37' cy='284.38' r='3.29' style='stroke-width: 0.61; stroke: #1B365D;' />
-<circle cx='384.93' cy='284.38' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #1B365D;' />
-<circle cx='396.99' cy='245.08' r='3.29' style='stroke-width: 0.61; stroke: #1B365D;' />
-<circle cx='384.11' cy='245.08' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #1B365D;' />
-<circle cx='384.93' cy='114.09' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #1B365D;' />
-<circle cx='385.34' cy='127.19' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #1B365D;' />
-<circle cx='378.59' cy='179.59' r='3.29' style='stroke-width: 0.61; stroke: #008080;' />
-<circle cx='383.70' cy='179.59' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #008080;' />
-<circle cx='180.74' cy='297.48' r='3.29' style='stroke-width: 0.61; stroke: #008080;' />
-<circle cx='374.10' cy='297.48' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #008080;' />
-<circle cx='372.05' cy='271.28' r='3.29' style='stroke-width: 0.61; stroke: #008080;' />
-<circle cx='375.53' cy='271.28' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #008080;' />
-<circle cx='384.31' cy='74.79' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #D95F02;' />
-<circle cx='384.11' cy='87.89' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #D95F02;' />
-<circle cx='379.00' cy='100.99' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #D95F02;' />
-<circle cx='379.41' cy='205.79' r='3.29' style='stroke-width: 0.61; stroke: #D95F02;' />
-<circle cx='384.72' cy='205.79' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #D95F02;' />
-<circle cx='375.73' cy='192.69' r='3.29' style='stroke-width: 0.61; stroke: #D95F02;' />
-<circle cx='384.11' cy='192.69' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #D95F02;' />
-<circle cx='375.93' cy='218.89' r='3.29' style='stroke-width: 0.61; stroke: #7570B3;' />
-<circle cx='383.29' cy='218.89' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #7570B3;' />
-<circle cx='375.73' cy='231.99' r='3.29' style='stroke-width: 0.61; stroke: #7570B3;' />
-<circle cx='383.09' cy='231.99' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #7570B3;' />
-<circle cx='149.88' cy='310.58' r='3.29' style='stroke-width: 0.61; stroke: #7570B3;' />
-<circle cx='382.68' cy='310.58' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #7570B3;' />
-<circle cx='366.94' cy='258.18' r='3.29' style='stroke-width: 0.61; stroke: #7570B3;' />
-<circle cx='383.50' cy='258.18' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #7570B3;' />
-<circle cx='390.24' cy='153.39' r='3.29' style='stroke-width: 0.61; stroke: #1F78B4;' />
-<circle cx='384.31' cy='153.39' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #1F78B4;' />
-<circle cx='396.37' cy='140.29' r='3.29' style='stroke-width: 0.61; stroke: #1F78B4;' />
-<circle cx='385.34' cy='140.29' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #1F78B4;' />
-<circle cx='392.08' cy='166.49' r='3.29' style='stroke-width: 0.61; stroke: #1F78B4;' />
-<circle cx='384.31' cy='166.49' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #1F78B4;' />
+<g clip-path='url(#cpMTE3LjAyfDQ3Mi42MXw2NC43NXwzMjAuNDQ=)'>
+<rect x='117.02' y='64.75' width='355.59' height='255.69' style='stroke-width: 0.92; stroke: none; fill: #FFFFFF;' />
+<polyline points='133.18,320.44 133.18,64.75 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='197.84,320.44 197.84,64.75 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='262.49,320.44 262.49,64.75 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='327.14,320.44 327.14,64.75 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='391.80,320.44 391.80,64.75 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='456.45,320.44 456.45,64.75 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<line x1='391.80' y1='320.44' x2='391.80' y2='64.75' style='stroke-width: 1.07; stroke: #111827; stroke-dasharray: 5.69,5.69; stroke-linecap: butt;' />
+<line x1='211.59' y1='259.18' x2='391.90' y2='259.18' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
+<line x1='403.14' y1='245.86' x2='391.14' y2='245.86' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
+<line x1='386.00' y1='179.28' x2='390.76' y2='179.28' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
+<line x1='201.68' y1='312.45' x2='381.81' y2='312.45' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
+<line x1='379.91' y1='299.13' x2='383.14' y2='299.13' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
+<line x1='386.76' y1='205.91' x2='391.71' y2='205.91' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
+<line x1='383.33' y1='192.59' x2='391.14' y2='192.59' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
+<line x1='383.52' y1='219.23' x2='390.38' y2='219.23' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
+<line x1='383.33' y1='232.54' x2='390.19' y2='232.54' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
+<line x1='172.93' y1='285.81' x2='389.81' y2='285.81' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
+<line x1='375.15' y1='272.49' x2='390.57' y2='272.49' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
+<line x1='396.85' y1='152.64' x2='391.33' y2='152.64' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
+<line x1='402.56' y1='139.32' x2='392.28' y2='139.32' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
+<line x1='398.57' y1='165.96' x2='391.33' y2='165.96' style='stroke-width: 1.49; stroke: #9CA3AF; stroke-linecap: butt;' />
+<circle cx='211.59' cy='259.18' r='3.29' style='stroke-width: 0.61; stroke: #1B365D;' />
+<circle cx='391.90' cy='259.18' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #1B365D;' />
+<circle cx='403.14' cy='245.86' r='3.29' style='stroke-width: 0.61; stroke: #1B365D;' />
+<circle cx='391.14' cy='245.86' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #1B365D;' />
+<circle cx='391.90' cy='126.01' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #1B365D;' />
+<circle cx='392.28' cy='112.69' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #1B365D;' />
+<circle cx='386.00' cy='179.28' r='3.29' style='stroke-width: 0.61; stroke: #008080;' />
+<circle cx='390.76' cy='179.28' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #008080;' />
+<circle cx='201.68' cy='312.45' r='3.29' style='stroke-width: 0.61; stroke: #008080;' />
+<circle cx='381.81' cy='312.45' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #008080;' />
+<circle cx='379.91' cy='299.13' r='3.29' style='stroke-width: 0.61; stroke: #008080;' />
+<circle cx='383.14' cy='299.13' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #008080;' />
+<circle cx='391.33' cy='86.06' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #D95F02;' />
+<circle cx='391.14' cy='99.37' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #D95F02;' />
+<circle cx='386.38' cy='72.74' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #D95F02;' />
+<circle cx='386.76' cy='205.91' r='3.29' style='stroke-width: 0.61; stroke: #D95F02;' />
+<circle cx='391.71' cy='205.91' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #D95F02;' />
+<circle cx='383.33' cy='192.59' r='3.29' style='stroke-width: 0.61; stroke: #D95F02;' />
+<circle cx='391.14' cy='192.59' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #D95F02;' />
+<circle cx='383.52' cy='219.23' r='3.29' style='stroke-width: 0.61; stroke: #7570B3;' />
+<circle cx='390.38' cy='219.23' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #7570B3;' />
+<circle cx='383.33' cy='232.54' r='3.29' style='stroke-width: 0.61; stroke: #7570B3;' />
+<circle cx='390.19' cy='232.54' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #7570B3;' />
+<circle cx='172.93' cy='285.81' r='3.29' style='stroke-width: 0.61; stroke: #7570B3;' />
+<circle cx='389.81' cy='285.81' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #7570B3;' />
+<circle cx='375.15' cy='272.49' r='3.29' style='stroke-width: 0.61; stroke: #7570B3;' />
+<circle cx='390.57' cy='272.49' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #7570B3;' />
+<circle cx='396.85' cy='152.64' r='3.29' style='stroke-width: 0.61; stroke: #1F78B4;' />
+<circle cx='391.33' cy='152.64' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #1F78B4;' />
+<circle cx='402.56' cy='139.32' r='3.29' style='stroke-width: 0.61; stroke: #1F78B4;' />
+<circle cx='392.28' cy='139.32' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #1F78B4;' />
+<circle cx='398.57' cy='165.96' r='3.29' style='stroke-width: 0.61; stroke: #1F78B4;' />
+<circle cx='391.33' cy='165.96' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #1F78B4;' />
 </g>
 <g clip-path='url(#cpMC4wMHw4MDYuNDB8MC4wMHw0NDYuNDA=)'>
-<text x='114.76' y='313.63' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='49.22px' lengthAdjust='spacingAndGlyphs'>Poisson GCN</text>
-<text x='114.76' y='300.53' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='88.12px' lengthAdjust='spacingAndGlyphs'>2D P-Spline GAM (Pois)</text>
-<text x='114.76' y='287.43' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='49.31px' lengthAdjust='spacingAndGlyphs'>Poisson GLM</text>
-<text x='114.76' y='274.33' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='84.86px' lengthAdjust='spacingAndGlyphs'>2D P-Spline GAM (NB)</text>
-<text x='114.76' y='261.23' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='40.06px' lengthAdjust='spacingAndGlyphs'>NB-GATv2</text>
-<text x='114.76' y='248.13' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='88.47px' lengthAdjust='spacingAndGlyphs'>Negative Binomial GLM</text>
-<text x='114.76' y='235.03' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='51.50px' lengthAdjust='spacingAndGlyphs'>GATv2-BYM2</text>
-<text x='114.76' y='221.93' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='69.02px' lengthAdjust='spacingAndGlyphs'>Dual-Graph BYM2</text>
-<text x='114.76' y='208.83' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='46.92px' lengthAdjust='spacingAndGlyphs'>SPAR-Forest</text>
-<text x='114.76' y='195.74' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='43.55px' lengthAdjust='spacingAndGlyphs'>XGB-BYM2</text>
-<text x='114.76' y='182.64' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='57.58px' lengthAdjust='spacingAndGlyphs'>BYM2 (R-INLA)</text>
-<text x='114.76' y='169.54' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='84.20px' lengthAdjust='spacingAndGlyphs'>Nested Bayesian Stack</text>
-<text x='114.76' y='156.44' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='91.98px' lengthAdjust='spacingAndGlyphs'>3-Model Log-Linear Pool</text>
-<text x='114.76' y='143.34' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='77.91px' lengthAdjust='spacingAndGlyphs'>Pre-Spec Family Pool</text>
-<text x='114.76' y='130.24' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='69.70px' lengthAdjust='spacingAndGlyphs'>Spatial Error (SEM)</text>
-<text x='114.76' y='117.14' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='62.34px' lengthAdjust='spacingAndGlyphs'>Spatial Lag (SAR)</text>
-<text x='114.76' y='104.04' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='83.42px' lengthAdjust='spacingAndGlyphs'>Spatial Random Forest</text>
-<text x='114.76' y='90.94' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='60.33px' lengthAdjust='spacingAndGlyphs'>Spatial XGBoost</text>
-<text x='114.76' y='77.84' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='95.33px' lengthAdjust='spacingAndGlyphs'>XGBoost (covariates only)</text>
-<text x='176.62' y='328.80' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='16.69px' lengthAdjust='spacingAndGlyphs'>80%</text>
-<text x='246.02' y='328.80' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='16.69px' lengthAdjust='spacingAndGlyphs'>85%</text>
-<text x='315.42' y='328.80' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='16.69px' lengthAdjust='spacingAndGlyphs'>90%</text>
-<text x='384.82' y='328.80' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='16.69px' lengthAdjust='spacingAndGlyphs'>95%</text>
-<text x='454.22' y='328.80' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='21.62px' lengthAdjust='spacingAndGlyphs'>100%</text>
-<text x='294.60' y='339.23' text-anchor='middle' style='font-size: 9.00px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='96.00px' lengthAdjust='spacingAndGlyphs'>Coverage (target = 95%)</text>
-<text x='19.43' y='60.66' style='font-size: 12.50px; font-weight: bold;fill: #111827; font-family: "Lato";' textLength='148.86px' lengthAdjust='spacingAndGlyphs'>A. Empirical 95% Coverage</text>
+<text x='112.76' y='315.49' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='88.12px' lengthAdjust='spacingAndGlyphs'>2D P-Spline GAM (Pois)</text>
+<text x='112.76' y='302.18' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='84.86px' lengthAdjust='spacingAndGlyphs'>2D P-Spline GAM (NB)</text>
+<text x='112.76' y='288.86' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='49.22px' lengthAdjust='spacingAndGlyphs'>Poisson GCN</text>
+<text x='112.76' y='275.54' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='40.06px' lengthAdjust='spacingAndGlyphs'>NB-GATv2</text>
+<text x='112.76' y='262.23' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='49.31px' lengthAdjust='spacingAndGlyphs'>Poisson GLM</text>
+<text x='112.76' y='248.91' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='88.47px' lengthAdjust='spacingAndGlyphs'>Negative Binomial GLM</text>
+<text x='112.76' y='235.59' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='51.50px' lengthAdjust='spacingAndGlyphs'>GATv2-BYM2</text>
+<text x='112.76' y='222.28' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='69.02px' lengthAdjust='spacingAndGlyphs'>Dual-Graph BYM2</text>
+<text x='112.76' y='208.96' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='46.92px' lengthAdjust='spacingAndGlyphs'>SPAR-Forest</text>
+<text x='112.76' y='195.64' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='43.55px' lengthAdjust='spacingAndGlyphs'>XGB-BYM2</text>
+<text x='112.76' y='182.32' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='57.58px' lengthAdjust='spacingAndGlyphs'>BYM2 (R-INLA)</text>
+<text x='112.76' y='169.01' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='84.20px' lengthAdjust='spacingAndGlyphs'>Nested Bayesian Stack</text>
+<text x='112.76' y='155.69' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='91.98px' lengthAdjust='spacingAndGlyphs'>3-Model Log-Linear Pool</text>
+<text x='112.76' y='142.37' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='77.91px' lengthAdjust='spacingAndGlyphs'>Pre-Spec Family Pool</text>
+<text x='112.76' y='129.06' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='62.34px' lengthAdjust='spacingAndGlyphs'>Spatial Lag (SAR)</text>
+<text x='112.76' y='115.74' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='69.70px' lengthAdjust='spacingAndGlyphs'>Spatial Error (SEM)</text>
+<text x='112.76' y='102.42' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='60.33px' lengthAdjust='spacingAndGlyphs'>Spatial XGBoost</text>
+<text x='112.76' y='89.11' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='95.33px' lengthAdjust='spacingAndGlyphs'>XGBoost (covariates only)</text>
+<text x='112.76' y='75.79' text-anchor='end' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='83.42px' lengthAdjust='spacingAndGlyphs'>Spatial Random Forest</text>
+<text x='133.18' y='330.79' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='16.69px' lengthAdjust='spacingAndGlyphs'>75%</text>
+<text x='197.84' y='330.79' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='16.69px' lengthAdjust='spacingAndGlyphs'>80%</text>
+<text x='262.49' y='330.79' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='16.69px' lengthAdjust='spacingAndGlyphs'>85%</text>
+<text x='327.14' y='330.79' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='16.69px' lengthAdjust='spacingAndGlyphs'>90%</text>
+<text x='391.80' y='330.79' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='16.69px' lengthAdjust='spacingAndGlyphs'>95%</text>
+<text x='456.45' y='330.79' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='21.62px' lengthAdjust='spacingAndGlyphs'>100%</text>
+<text x='294.82' y='341.22' text-anchor='middle' style='font-size: 9.00px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='96.00px' lengthAdjust='spacingAndGlyphs'>Coverage (target = 95%)</text>
+<text x='17.43' y='58.52' style='font-size: 12.30px; font-weight: bold;fill: #111827; font-family: "Lato";' textLength='146.47px' lengthAdjust='spacingAndGlyphs'>A. Empirical 95% Coverage</text>
 </g>
 <defs>
-  <clipPath id='cpNTAyLjA2fDc4Mi45OXw2Ni45M3wzMTguNDQ='>
-    <rect x='502.06' y='66.93' width='280.93' height='251.51' />
+  <clipPath id='cpNTAwLjUxfDc4NC45OHw2NC43NXwzMjAuNDQ='>
+    <rect x='500.51' y='64.75' width='284.47' height='255.69' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpNTAyLjA2fDc4Mi45OXw2Ni45M3wzMTguNDQ=)'>
-<rect x='502.06' y='66.93' width='280.93' height='251.51' style='stroke-width: 0.92; stroke: none; fill: #FFFFFF;' />
-<polyline points='502.06,318.44 502.06,66.93 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
-<polyline points='565.52,318.44 565.52,66.93 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
-<polyline points='628.98,318.44 628.98,66.93 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
-<polyline points='692.44,318.44 692.44,66.93 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
-<polyline points='755.90,318.44 755.90,66.93 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
-<rect x='502.06' y='279.67' width='230.52' height='9.43' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #1B365D; fill-opacity: 0.92;' />
-<rect x='502.06' y='240.37' width='203.80' height='9.43' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #1B365D; fill-opacity: 0.92;' />
-<rect x='502.06' y='174.87' width='197.30' height='9.43' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #008080; fill-opacity: 0.92;' />
-<rect x='502.06' y='292.77' width='237.71' height='9.43' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #008080; fill-opacity: 0.92;' />
-<rect x='502.06' y='266.57' width='209.79' height='9.43' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #008080; fill-opacity: 0.92;' />
-<rect x='502.06' y='201.07' width='198.86' height='9.43' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #D95F02; fill-opacity: 0.92;' />
-<rect x='502.06' y='187.97' width='198.01' height='9.43' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #D95F02; fill-opacity: 0.92;' />
-<rect x='502.06' y='214.17' width='198.97' height='9.43' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #7570B3; fill-opacity: 0.92;' />
-<rect x='502.06' y='227.27' width='199.02' height='9.43' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #7570B3; fill-opacity: 0.92;' />
-<rect x='502.06' y='305.87' width='242.18' height='9.43' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #7570B3; fill-opacity: 0.92;' />
-<rect x='502.06' y='253.47' width='208.21' height='9.43' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #7570B3; fill-opacity: 0.92;' />
-<rect x='502.06' y='148.67' width='194.89' height='9.43' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #1F78B4; fill-opacity: 0.92;' />
-<rect x='502.06' y='135.57' width='194.01' height='9.43' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #1F78B4; fill-opacity: 0.92;' />
-<rect x='502.06' y='161.77' width='196.31' height='9.43' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #1F78B4; fill-opacity: 0.92;' />
-<text x='735.11' y='287.34' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.816</text>
-<text x='708.39' y='248.04' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.606</text>
-<text x='701.89' y='182.55' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.555</text>
-<text x='742.30' y='300.44' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.873</text>
-<text x='714.38' y='274.24' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.653</text>
-<text x='703.45' y='208.74' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.567</text>
-<text x='702.60' y='195.65' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.560</text>
-<text x='703.56' y='221.84' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.568</text>
-<text x='703.60' y='234.94' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.568</text>
-<text x='746.77' y='313.54' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.908</text>
-<text x='712.79' y='261.14' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.640</text>
-<text x='699.48' y='156.35' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.536</text>
-<text x='698.59' y='143.25' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.529</text>
-<text x='700.90' y='169.45' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.547</text>
+<g clip-path='url(#cpNTAwLjUxfDc4NC45OHw2NC43NXwzMjAuNDQ=)'>
+<rect x='500.51' y='64.75' width='284.47' height='255.69' style='stroke-width: 0.92; stroke: none; fill: #FFFFFF;' />
+<polyline points='500.51,320.44 500.51,64.75 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='572.70,320.44 572.70,64.75 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='644.89,320.44 644.89,64.75 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='717.07,320.44 717.07,64.75 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<rect x='500.51' y='227.75' width='234.74' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #1B365D; fill-opacity: 0.92;' />
+<rect x='500.51' y='214.43' width='234.74' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #1B365D; fill-opacity: 0.92;' />
+<rect x='500.51' y='307.65' width='245.23' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #1B365D; fill-opacity: 0.92;' />
+<rect x='500.51' y='281.02' width='243.46' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #1B365D; fill-opacity: 0.92;' />
+<rect x='500.51' y='107.90' width='226.22' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #008080; fill-opacity: 0.92;' />
+<rect x='500.51' y='294.33' width='244.08' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #008080; fill-opacity: 0.92;' />
+<rect x='500.51' y='267.70' width='242.32' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #008080; fill-opacity: 0.92;' />
+<rect x='500.51' y='187.80' width='233.87' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #D95F02; fill-opacity: 0.92;' />
+<rect x='500.51' y='201.12' width='234.08' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #D95F02; fill-opacity: 0.92;' />
+<rect x='500.51' y='174.48' width='233.62' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #D95F02; fill-opacity: 0.92;' />
+<rect x='500.51' y='134.53' width='226.38' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #D95F02; fill-opacity: 0.92;' />
+<rect x='500.51' y='121.21' width='226.25' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #D95F02; fill-opacity: 0.92;' />
+<rect x='500.51' y='147.85' width='226.86' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #7570B3; fill-opacity: 0.92;' />
+<rect x='500.51' y='161.16' width='226.93' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #7570B3; fill-opacity: 0.92;' />
+<rect x='500.51' y='254.38' width='240.75' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #7570B3; fill-opacity: 0.92;' />
+<rect x='500.51' y='241.07' width='237.15' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #7570B3; fill-opacity: 0.92;' />
+<rect x='500.51' y='81.26' width='223.11' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #1F78B4; fill-opacity: 0.92;' />
+<rect x='500.51' y='67.95' width='222.71' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #1F78B4; fill-opacity: 0.92;' />
+<rect x='500.51' y='94.58' width='225.14' height='9.59' style='stroke-width: 0.92; stroke: none; stroke-linecap: butt; stroke-linejoin: miter; fill: #1F78B4; fill-opacity: 0.92;' />
+<text x='737.78' y='235.50' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.626</text>
+<text x='737.78' y='222.19' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.626</text>
+<text x='748.27' y='315.40' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.699</text>
+<text x='746.49' y='288.77' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.686</text>
+<text x='729.25' y='115.65' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.567</text>
+<text x='747.11' y='302.09' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.691</text>
+<text x='745.36' y='275.45' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.678</text>
+<text x='736.91' y='195.55' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.620</text>
+<text x='737.12' y='208.87' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.621</text>
+<text x='736.66' y='182.23' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.618</text>
+<text x='729.42' y='142.28' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.568</text>
+<text x='729.28' y='128.97' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.567</text>
+<text x='729.90' y='155.60' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.571</text>
+<text x='729.97' y='168.92' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.572</text>
+<text x='743.79' y='262.14' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.668</text>
+<text x='740.18' y='248.82' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.643</text>
+<text x='726.14' y='89.02' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.545</text>
+<text x='725.75' y='75.70' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.543</text>
+<text x='728.17' y='102.33' style='font-size: 8.25px;fill: #111827; font-family: "Lato";' textLength='21.08px' lengthAdjust='spacingAndGlyphs'>1.559</text>
 </g>
 <g clip-path='url(#cpMC4wMHw4MDYuNDB8MC4wMHw0NDYuNDA=)'>
-<text x='502.06' y='328.80' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='11.88px' lengthAdjust='spacingAndGlyphs'>0.0</text>
-<text x='565.52' y='328.80' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='11.88px' lengthAdjust='spacingAndGlyphs'>0.5</text>
-<text x='628.98' y='328.80' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='11.88px' lengthAdjust='spacingAndGlyphs'>1.0</text>
-<text x='692.44' y='328.80' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='11.88px' lengthAdjust='spacingAndGlyphs'>1.5</text>
-<text x='755.90' y='328.80' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='11.88px' lengthAdjust='spacingAndGlyphs'>2.0</text>
-<text x='642.52' y='339.23' text-anchor='middle' style='font-size: 9.00px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='124.72px' lengthAdjust='spacingAndGlyphs'>Mean WIS (Bracher et al. 2021)</text>
-<text x='502.06' y='60.66' style='font-size: 12.50px; font-weight: bold;fill: #111827; font-family: "Lato";' textLength='265.41px' lengthAdjust='spacingAndGlyphs'>B. Weighted Interval Score (WIS, lower = better)</text>
-<text x='167.37' y='368.28' style='font-size: 8.50px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='40.98px' lengthAdjust='spacingAndGlyphs'>Model Tier</text>
-<circle cx='221.72' cy='365.21' r='3.29' style='stroke-width: 0.61; stroke: #1B365D; fill: #1B365D;' />
-<circle cx='304.53' cy='365.21' r='3.29' style='stroke-width: 0.61; stroke: #008080; fill: #008080;' />
-<circle cx='416.02' cy='365.21' r='3.29' style='stroke-width: 0.61; stroke: #D95F02; fill: #D95F02;' />
-<circle cx='538.96' cy='365.21' r='3.29' style='stroke-width: 0.61; stroke: #7570B3; fill: #7570B3;' />
-<circle cx='660.97' cy='365.21' r='3.29' style='stroke-width: 0.61; stroke: #1F78B4; fill: #1F78B4;' />
-<text x='235.10' y='368.18' style='font-size: 8.30px;fill: #374151; font-family: "Lato";' textLength='56.06px' lengthAdjust='spacingAndGlyphs'>Tier 1: Classical</text>
-<text x='317.90' y='368.18' style='font-size: 8.30px;fill: #374151; font-family: "Lato";' textLength='84.75px' lengthAdjust='spacingAndGlyphs'>Tier 2: Bayesian / GAM</text>
-<text x='429.40' y='368.18' style='font-size: 8.30px;fill: #374151; font-family: "Lato";' textLength='96.19px' lengthAdjust='spacingAndGlyphs'>Tier 3: Spatial ML / Hybrid</text>
-<text x='552.33' y='368.18' style='font-size: 8.30px;fill: #374151; font-family: "Lato";' textLength='95.27px' lengthAdjust='spacingAndGlyphs'>Tier 4: Deep / Dual-Graph</text>
-<text x='674.34' y='368.18' style='font-size: 8.30px;fill: #374151; font-family: "Lato";' textLength='60.30px' lengthAdjust='spacingAndGlyphs'>Tier 5: Ensemble</text>
-<text x='335.62' y='405.99' style='font-size: 8.50px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='48.83px' lengthAdjust='spacingAndGlyphs'>Interval Type</text>
-<circle cx='397.82' cy='402.91' r='3.29' style='stroke-width: 0.61;' />
-<circle cx='467.99' cy='402.91' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #000000;' />
-<text x='411.20' y='405.89' style='font-size: 8.30px;fill: #374151; font-family: "Lato";' textLength='43.42px' lengthAdjust='spacingAndGlyphs'>Raw 95% PI</text>
-<text x='481.36' y='405.89' style='font-size: 8.30px;fill: #374151; font-family: "Lato";' textLength='85.02px' lengthAdjust='spacingAndGlyphs'>Split-Conformal 95% PI</text>
-<text x='19.43' y='439.46' style='font-size: 8.00px;fill: #6B7280; font-family: "Lato";' textLength='303.61px' lengthAdjust='spacingAndGlyphs'>Source: England MSOA benchmark scorecard (outputs/metrics/england_scorecard.csv).</text>
-<text x='19.43' y='30.36' style='font-size: 10.00px;fill: #4B5563; font-family: "Lato";' textLength='477.81px' lengthAdjust='spacingAndGlyphs'>NB-GATv2 lifts GNN coverage (78.1% → 93.7%); t5_eq3_pool raw WIS = 1.536, NB-conformal width = 16.02</text>
-<text x='19.43' y='15.24' style='font-size: 13.50px; font-weight: bold;fill: #111827; font-family: "Lato";' textLength='434.11px' lengthAdjust='spacingAndGlyphs'>Uncertainty Calibration &amp; Proper Scoring: England Spatial CV (N = 6,791)</text>
+<text x='500.51' y='330.79' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='11.88px' lengthAdjust='spacingAndGlyphs'>0.0</text>
+<text x='572.70' y='330.79' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='11.88px' lengthAdjust='spacingAndGlyphs'>0.5</text>
+<text x='644.89' y='330.79' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='11.88px' lengthAdjust='spacingAndGlyphs'>1.0</text>
+<text x='717.07' y='330.79' text-anchor='middle' style='font-size: 8.50px;fill: #374151; font-family: "Lato";' textLength='11.88px' lengthAdjust='spacingAndGlyphs'>1.5</text>
+<text x='642.74' y='341.22' text-anchor='middle' style='font-size: 9.00px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='137.78px' lengthAdjust='spacingAndGlyphs'>Mean WIS95 (NB Split-Conformal)</text>
+<text x='500.51' y='58.52' style='font-size: 12.30px; font-weight: bold;fill: #111827; font-family: "Lato";' textLength='206.25px' lengthAdjust='spacingAndGlyphs'>B. NB-Conformal WIS (lower = better)</text>
+<text x='167.37' y='370.28' style='font-size: 8.50px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='40.98px' lengthAdjust='spacingAndGlyphs'>Model Tier</text>
+<circle cx='221.72' cy='367.20' r='3.29' style='stroke-width: 0.61; stroke: #1B365D; fill: #1B365D;' />
+<circle cx='304.53' cy='367.20' r='3.29' style='stroke-width: 0.61; stroke: #008080; fill: #008080;' />
+<circle cx='416.02' cy='367.20' r='3.29' style='stroke-width: 0.61; stroke: #D95F02; fill: #D95F02;' />
+<circle cx='538.96' cy='367.20' r='3.29' style='stroke-width: 0.61; stroke: #7570B3; fill: #7570B3;' />
+<circle cx='660.97' cy='367.20' r='3.29' style='stroke-width: 0.61; stroke: #1F78B4; fill: #1F78B4;' />
+<text x='235.10' y='370.18' style='font-size: 8.30px;fill: #374151; font-family: "Lato";' textLength='56.06px' lengthAdjust='spacingAndGlyphs'>Tier 1: Classical</text>
+<text x='317.90' y='370.18' style='font-size: 8.30px;fill: #374151; font-family: "Lato";' textLength='84.75px' lengthAdjust='spacingAndGlyphs'>Tier 2: Bayesian / GAM</text>
+<text x='429.40' y='370.18' style='font-size: 8.30px;fill: #374151; font-family: "Lato";' textLength='96.19px' lengthAdjust='spacingAndGlyphs'>Tier 3: Spatial ML / Hybrid</text>
+<text x='552.33' y='370.18' style='font-size: 8.30px;fill: #374151; font-family: "Lato";' textLength='95.27px' lengthAdjust='spacingAndGlyphs'>Tier 4: Deep / Dual-Graph</text>
+<text x='674.34' y='370.18' style='font-size: 8.30px;fill: #374151; font-family: "Lato";' textLength='60.30px' lengthAdjust='spacingAndGlyphs'>Tier 5: Ensemble</text>
+<text x='335.62' y='407.98' style='font-size: 8.50px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='48.83px' lengthAdjust='spacingAndGlyphs'>Interval Type</text>
+<circle cx='397.82' cy='404.91' r='3.29' style='stroke-width: 0.61;' />
+<circle cx='467.99' cy='404.91' r='3.29' style='stroke-width: 0.61; stroke: none; fill: #000000;' />
+<text x='411.20' y='407.88' style='font-size: 8.30px;fill: #374151; font-family: "Lato";' textLength='43.42px' lengthAdjust='spacingAndGlyphs'>Raw 95% PI</text>
+<text x='481.36' y='407.88' style='font-size: 8.30px;fill: #374151; font-family: "Lato";' textLength='85.02px' lengthAdjust='spacingAndGlyphs'>Split-Conformal 95% PI</text>
+<text x='17.43' y='439.46' style='font-size: 8.00px;fill: #6B7280; font-family: "Lato";' textLength='303.61px' lengthAdjust='spacingAndGlyphs'>Source: England MSOA benchmark scorecard (outputs/metrics/england_scorecard.csv).</text>
+<text x='17.43' y='30.36' style='font-size: 10.00px;fill: #4B5563; font-family: "Lato";' textLength='471.38px' lengthAdjust='spacingAndGlyphs'>NB-GATv2 lifts GNN coverage (78.1% → 93.7%); Pre-Spec Family Pool NB-conf WIS = 1.543, width = 16.18</text>
+<text x='17.43' y='15.24' style='font-size: 13.50px; font-weight: bold;fill: #111827; font-family: "Lato";' textLength='434.11px' lengthAdjust='spacingAndGlyphs'>Uncertainty Calibration &amp; Proper Scoring: England Spatial CV (N = 6,791)</text>
 </g>
 </g>
 </svg>

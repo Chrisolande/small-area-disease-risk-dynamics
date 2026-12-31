@@ -654,3 +654,185 @@ compute_cov_lags <- function(x_scaled_df, lw_row, prefix = "lag_") {
   colnames(lag_mat) <- paste0(prefix, colnames(x_mat))
   tibble::as_tibble(lag_mat)
 }
+
+unit_poisson_deviance <- function(y, mu) {
+  mu_safe <- pmax(mu, 1e-12)
+  term1 <- ifelse(y > 0, y * log(y / mu_safe), 0)
+  2 * (term1 - (y - mu_safe))
+}
+
+poisson_deviance_mean <- function(y, mu) {
+  mu_s <- pmax(mu, 1e-8)
+  term <- ifelse(y > 0, y * log(y / mu_s) - (y - mu_s), -(y - mu_s))
+  2 * mean(term)
+}
+
+exact_auc <- function(y_bin, score) {
+  y <- as.integer(y_bin)
+  pos <- score[y == 1L]
+  neg <- score[y == 0L]
+  if (length(pos) == 0L || length(neg) == 0L) return(NA_real_)
+  r <- rank(c(pos, neg))
+  n_pos <- as.numeric(length(pos))
+  n_neg <- as.numeric(length(neg))
+  (sum(r[seq_len(length(pos))]) - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg)
+}
+
+build_spatial_blocks <- function(coords, n_blocks, seed_val = BENCHMARK_SEED) {
+  set.seed(seed_val)
+  km <- stats::kmeans(coords, centers = n_blocks, iter.max = 60L, nstart = 15L)
+  as.integer(km$cluster)
+}
+
+prepare_fold_covariates <- function(bundle, train_idx) {
+  df_raw <- sf::st_drop_geometry(bundle$sf)
+  sc <- scale_train_test(df_raw, bundle$cont_covs, train_idx)
+  x_df <- sc$x_scaled
+  if (length(bundle$cat_covs) > 0L) {
+    for (cv in bundle$cat_covs) {
+      fac <- df_raw[[cv]]
+      tr_levels <- unique(as.character(fac[train_idx]))
+      mode_lvl <- names(which.max(table(as.character(fac[train_idx]))))
+      vals <- ifelse(as.character(fac) %in% tr_levels, as.character(fac), mode_lvl)
+      x_df[[cv]] <- factor(vals, levels = tr_levels)
+    }
+  }
+  list(x_df = x_df, x_cont_std = sc$x_scaled)
+}
+
+bym2_term <- function(graph_path, id_col = "area_idx", sigma_u = 1, phi_med = 0.5, adjust_comp = FALSE) {
+  adj_str <- if (isTRUE(adjust_comp)) ", adjust.for.con.comp = TRUE" else ""
+  paste0(
+    "f(", id_col, ", model = 'bym2', graph = '", graph_path,
+    "', scale.model = TRUE, constr = TRUE", adj_str, ", ",
+    "hyper = list(prec = list(prior = 'pc.prec', param = c(", sigma_u, ", 0.01)), ",
+    "phi = list(prior = 'pc', param = c(", phi_med, ", 0.5))))"
+  )
+}
+
+generic1_term <- function(cmat = "c_star", id_col = "id_cov") {
+  paste0(
+    "f(", id_col, ", model = 'generic1', Cmatrix = ", cmat, ", constr = TRUE, ",
+    "hyper = list(prec = list(prior = 'loggamma', param = c(1, 1)), ",
+    "beta = list(prior = 'gaussian', param = c(0, 10))))"
+  )
+}
+
+sample_inla_predictions <- function(
+  fit,
+  y_test,
+  e_test,
+  test_idx,
+  n_samp = 300L,
+  seed_val = BENCHMARK_SEED,
+  n_threads = "1:1"
+) {
+  set.seed(seed_val)
+  samps <- INLA::inla.posterior.sample(
+    n_samp, fit,
+    selection = list(Predictor = test_idx),
+    num.threads = n_threads
+  )
+  lp_mat <- vapply(
+    samps,
+    \(s) as.numeric(s$latent[, 1L]),
+    FUN.VALUE = numeric(length(test_idx))
+  )
+  rm(samps)
+  rr_mat <- exp(lp_mat)
+  mu_mat <- rr_mat * e_test
+  set.seed(seed_val + 11L)
+  y_pred_mat <- matrix(
+    stats::rpois(length(mu_mat), lambda = pmax(mu_mat, 1e-8)),
+    nrow = nrow(mu_mat),
+    ncol = ncol(mu_mat)
+  )
+  ps <- compute_count_proper_scores_draws(
+    y_obs = y_test, e_obs = e_test,
+    mu_draws = mu_mat, y_pred_mat = y_pred_mat,
+    theta_nb = NULL, seed_val = seed_val
+  )
+  out <- list(
+    mu_hat = rowMeans(mu_mat),
+    rr_hat = rowMeans(rr_mat),
+    lo95 = apply(y_pred_mat, 1L, stats::quantile, probs = 0.025, names = FALSE),
+    hi95 = apply(y_pred_mat, 1L, stats::quantile, probs = 0.975, names = FALSE),
+    exceed_125 = rowMeans(rr_mat > 1.25),
+    pred_loglik = ps$pred_loglik,
+    pred_rps = ps$pred_rps,
+    pit_u = ps$pit_u,
+    exceed_obs_125 = ps$exceed_obs_125
+  )
+  rm(lp_mat, rr_mat, mu_mat, y_pred_mat)
+  out
+}
+
+# Fits fold 1 first to obtain theta_mode for warm-starting folds 2..K.
+run_warm_cv_folds <- function(fold_ids, fit_fn, parallel = FALSE, max_workers = 4L) {
+  f1 <- fit_fn(fold_ids[1L], NULL, TRUE)
+  if (length(fold_ids) == 1L) {
+    return(list(f1))
+  }
+  theta_warm <- f1$theta_mode
+  rest_ids <- fold_ids[-1L]
+  n_workers <- if (isTRUE(parallel) && .Platform$OS.type == "unix") {
+    min(length(rest_ids), max(1L, min(max_workers, parallel::detectCores(logical = FALSE))))
+  } else {
+    1L
+  }
+  rest <- if (n_workers > 1L) {
+    parallel::mclapply(
+      rest_ids,
+      \(f) fit_fn(f, theta_warm, FALSE),
+      mc.cores = n_workers,
+      mc.preschedule = FALSE
+    )
+  } else {
+    lapply(rest_ids, \(f) fit_fn(f, theta_warm, FALSE))
+  }
+  c(list(f1), rest)
+}
+
+export_gnn_bundle <- function(bundle, regime, tmp_dir, meta) {
+  dir.create(tmp_dir, recursive = TRUE, showWarnings = FALSE)
+  sf_df <- bundle$sf
+  df_raw <- sf::st_drop_geometry(sf_df)
+  export_cols <- c(bundle$cont_covs, bundle$cat_covs)
+  nodes_df <- tibble::tibble(
+    id = sf_df$id,
+    y = sf_df$y,
+    E = sf_df$E,
+    fold = bundle$folds[[regime]]
+  ) |>
+    dplyr::bind_cols(df_raw[, export_cols, drop = FALSE])
+  utils::write.csv(nodes_df, file.path(tmp_dir, "nodes.csv"), row.names = FALSE)
+
+  adj_t <- Matrix::summary(bundle$adj_queen)
+  edge_df <- tibble::tibble(from = adj_t$i - 1L, to = adj_t$j - 1L) |>
+    dplyr::filter(from < to)
+  utils::write.csv(edge_df, file.path(tmp_dir, "edges.csv"), row.names = FALSE)
+
+  jsonlite::write_json(meta, file.path(tmp_dir, "meta.json"), auto_unbox = TRUE, pretty = TRUE)
+  invisible(tmp_dir)
+}
+
+read_gnn_predictions <- function(out_csv) {
+  gnn_df <- utils::read.csv(out_csv) |> tibble::as_tibble()
+  build_pred_tibble(
+    id = gnn_df$id,
+    fold = gnn_df$fold,
+    y_obs = gnn_df$y_obs,
+    e_obs = gnn_df$E_obs,
+    mu_hat = gnn_df$mu_hat,
+    rr_hat = gnn_df$rr_hat,
+    lo95 = gnn_df$lo95,
+    hi95 = gnn_df$hi95,
+    exceed_125 = gnn_df$exceed_125,
+    runtime_sec = gnn_df$runtime_sec,
+    peak_ram_mb = gnn_df$peak_ram_mb,
+    pred_loglik = gnn_df$pred_loglik,
+    pred_rps = gnn_df$pred_rps,
+    pit_u = gnn_df$pit_u,
+    exceed_obs_125 = gnn_df$exceed_obs_125
+  )
+}

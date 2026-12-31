@@ -20,7 +20,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import resource
 import time
 from pathlib import Path
 
@@ -30,65 +29,15 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as functional
 
-
-DEFAULT_SEED = 20261229
-
-
-def get_peak_ram_mb() -> float:
-    return float(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) / 1024.0
-
-
-def set_reproducible_seed(seed: int) -> None:
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
-
-
-def build_fold_feature_matrix(
-    nodes: pd.DataFrame,
-    meta: dict,
-    train_mask: np.ndarray,
-) -> np.ndarray:
-    """Zero-leakage fold feature matrix: z-score continuous cols on train_mask,
-    anchor categorical cols to train_mask levels (unseen -> train mode)."""
-    cont_cols = meta.get("cont_cols", None)
-    cat_cols = meta.get("cat_cols", None)
-
-    if cont_cols is not None:
-        parts: list[np.ndarray] = []
-        if len(cont_cols) > 0:
-            x_c = nodes[cont_cols].to_numpy(dtype=np.float32)
-            mu = x_c[train_mask].mean(axis=0)
-            sd = x_c[train_mask].std(axis=0)
-            sd = np.where((sd == 0.0) | (~np.isfinite(sd)), 1.0, sd)
-            parts.append(((x_c - mu) / sd).astype(np.float32))
-        for col in (cat_cols or []):
-            vals = nodes[col].astype(str).to_numpy()
-            tr_vals = vals[train_mask]
-            uniq_lvls, counts = np.unique(tr_vals, return_counts=True)
-            mode_lvl = uniq_lvls[int(np.argmax(counts))]
-            safe_vals = np.where(np.isin(vals, uniq_lvls), vals, mode_lvl)
-            onehot = np.zeros((len(vals), len(uniq_lvls)), dtype=np.float32)
-            for j, lvl in enumerate(uniq_lvls):
-                onehot[:, j] = (safe_vals == lvl).astype(np.float32)
-            parts.append(onehot)
-        return np.concatenate(parts, axis=1).astype(np.float32)
-
-    feat_cols = meta["feature_cols"]
-    x_raw = nodes[feat_cols].to_numpy(dtype=np.float32)
-    x_out = x_raw.copy()
-    for j in range(x_raw.shape[1]):
-        col_tr = x_raw[train_mask, j]
-        uniq = np.unique(col_tr[np.isfinite(col_tr)])
-        is_binary = uniq.size <= 2 and np.all(np.isin(uniq, [0.0, 1.0]))
-        if not is_binary:
-            mu = float(col_tr.mean())
-            sd = float(col_tr.std())
-            if sd == 0.0 or not math.isfinite(sd):
-                sd = 1.0
-            x_out[:, j] = (x_raw[:, j] - mu) / sd
-    return x_out
+from gnn_utils import (
+    DEFAULT_SEED,
+    build_fold_feature_matrix,
+    build_split_masks,
+    crps_from_draws,
+    get_peak_ram_mb,
+    pack_prediction_records,
+    set_reproducible_seed,
+)
 
 
 def compute_negbin_proper_scores(
@@ -149,13 +98,7 @@ def compute_negbin_proper_scores(
 
     rng = np.random.default_rng(seed + 31)
     pit_u = rng.uniform(f_lo, f_hi)
-
-    # Fair finite-sample discrete RPS / CRPS from Gamma-Poisson draws y_samp.
-    ys = np.sort(y_samp.astype(np.float64), axis=0)
-    w_j = (2.0 * np.arange(1, s_cnt + 1, dtype=np.float64) - float(s_cnt) - 1.0)[:, None]
-    term1 = np.mean(np.abs(ys - y_int[None, :]), axis=0)
-    term2 = np.sum(w_j * ys, axis=0) / float(s_cnt * (s_cnt - 1))
-    pred_rps = np.maximum(term1 - term2, 0.0)
+    pred_rps = crps_from_draws(y_int, y_samp)
 
     return pred_loglik, pred_rps, pit_u, exceed_obs_125
 
@@ -318,33 +261,6 @@ def build_directed_edges(
     return pairs[:, 0], pairs[:, 1]
 
 
-def build_split_masks(
-    folds: np.ndarray,
-    unique_folds: list[int],
-    idx_f: int,
-    fold_id: int,
-    regime: str,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    num_nodes = len(folds)
-    train_full = folds != fold_id
-    test_mask = folds == fold_id
-    fit_mask = np.zeros(num_nodes, dtype=bool)
-    val_mask = np.zeros(num_nodes, dtype=bool)
-    if regime == "spatial" and len(unique_folds) >= 3:
-        train_folds = [uf for uf in unique_folds if uf != fold_id]
-        val_fold = train_folds[idx_f % len(train_folds)]
-        val_mask = folds == val_fold
-        fit_mask = train_full & (~val_mask)
-    else:
-        rng = np.random.default_rng(DEFAULT_SEED + fold_id)
-        tr_indices = np.where(train_full)[0]
-        rng.shuffle(tr_indices)
-        n_val = max(10, int(round(0.15 * len(tr_indices))))
-        val_mask[tr_indices[:n_val]] = True
-        fit_mask[tr_indices[n_val:]] = True
-    return train_full, fit_mask, val_mask, test_mask
-
-
 def fit_gatv2_fold(
     x_std: np.ndarray,
     y_vec: np.ndarray,
@@ -503,27 +419,27 @@ def run_nb_gat(
             f"theta={theta_hat:.2f} ll={pll.mean():.3f} dt={dt:.2f}s ram={ram_mb:.0f}MB",
             flush=True,
         )
-        for pos, node_i in enumerate(test_idx):
-            records.append(
-                {
-                    "id": ids[node_i],
-                    "fold": int(fold_id),
-                    "y_obs": float(y_all[node_i]),
-                    "E_obs": float(e_all[node_i]),
-                    "mu_hat": float(mu_hat[pos]),
-                    "rr_hat": float(rr_hat[pos]),
-                    "lo95": float(lo95[pos]),
-                    "hi95": float(hi95[pos]),
-                    "exceed_125": float(exceed_125[pos]),
-                    "runtime_sec": float(dt),
-                    "peak_ram_mb": float(ram_mb),
-                    "theta_hat": float(theta_hat),
-                    "pred_loglik": float(pll[pos]),
-                    "pred_rps": float(prps[pos]),
-                    "pit_u": float(pitu[pos]),
-                    "exceed_obs_125": float(ex_obs[pos]),
-                }
+        records.extend(
+            pack_prediction_records(
+                ids=ids,
+                test_idx=test_idx,
+                fold_id=fold_id,
+                y_all=y_all,
+                e_all=e_all,
+                mu_hat=mu_hat,
+                rr_hat=rr_hat,
+                lo95=lo95,
+                hi95=hi95,
+                exceed_125=exceed_125,
+                runtime_sec=dt,
+                peak_ram_mb=ram_mb,
+                pred_loglik=pll,
+                pred_rps=prps,
+                pit_u=pitu,
+                exceed_obs_125=ex_obs,
+                theta_hat=theta_hat,
             )
+        )
 
     pd.DataFrame(records).to_csv(output_csv, index=False)
 

@@ -103,3 +103,12 @@ save_pub_png <- function(plot_obj, filename, width = 10.8, height = 5.4, dpi = 3
   cli::cli_inform("Exported {out_path} ({dpi} DPI)")
   invisible(out_path)
 }
+
+save_pub_plot <- function(plot_obj, stem, width = 10.8, height = 5.4, emit_svg = FALSE, fig_dir = "outputs/figures") {
+  save_pub_png(plot_obj, paste0(stem, ".png"), width = width, height = height, dpi = 300, fig_dir = fig_dir)
+  if (isTRUE(emit_svg)) {
+    svg_path <- file.path(fig_dir, paste0(stem, ".svg"))
+    ggplot2::ggsave(svg_path, plot_obj, width = width, height = height, bg = "white")
+  }
+  invisible(file.path(fig_dir, paste0(stem, ".png")))
+}
