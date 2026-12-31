@@ -1,0 +1,198 @@
+# Exploratory Spatial Data Analysis {#sec-eda}
+
+> **Chapter Context.** @sec-sensitivity found severe overdispersion under non-spatial Poisson regression and extreme collinearity once spatial covariate lags enter linear models. This chapter explores the target distribution, Empirical Bayes shrinkage, covariate correlations, regional and urban-rural gradients, global Moran's $I$ scatterplots, FDR-corrected cluster maps, and Anselin's robust Lagrange Multiplier tests before moving to feature design and modeling.
+
+```{r}
+#| label: setup-ch4
+#| include: false
+source("../R/report_helpers.R")
+glasgow_eda <- safe_read_rds("outputs/metrics/glasgow_eda_diagnostics.rds")
+england_eda <- safe_read_rds("outputs/metrics/england_eda_diagnostics.rds")
+```
+
+## Small-number instability and Empirical Bayes shrinkage {#sec-eda-shrinkage}
+
+Raw SMRs ($Y_i / E_i$) fluctuate violently where expected counts are small. Before testing spatial clustering, @fig-ch4-funnel compares raw SMRs against Empirical Bayes (EB) smoothed SMRs across expected count $E_i$ on a log10 scale.
+
+```{r}
+#| label: fig-ch4-funnel
+#| fig-cap: "Poisson 95% and 99.8% control-limit funnels around RR = 1.0 with Empirical Bayes shrinkage arrows pulling extreme raw SMRs inward. Sparse English MSOAs dominate the high-variance left tail."
+if (has_fig("ch4_target_smr_vs_eb.png")) {
+  knitr::include_graphics(fig_rel("ch4_target_smr_vs_eb.png"))
+}
+```
+
+In Greater Glasgow (@fig-ch4-funnel), every zone has $E_i \ge 47.6$, so raw and EB-smoothed ratios stay close together. On England, the top-right panel forms a classic variance funnel: ratios swing above 3.0 and down to 0.0 almost exclusively on the left side where $E_i$ is low. Mapping raw SMRs would send public-health attention toward small rural denominators instead of high-risk areas. EB shrinkage trims that noise while leaving high-$E$ urban centers nearly untouched.
+
+---
+
+## Covariate correlations {#sec-eda-cor}
+
+Because disease counts and risk ratios are skewed, @fig-ch4-cor uses Spearman rank correlation across raw counts, EB-SMR, and continuous covariates for both datasets.
+
+```{r}
+#| label: fig-ch4-cor
+#| fig-cap: "Split-triangle Spearman correlation matrices: sized bubbles in the lower triangle and exact rho values with significance stars in the upper triangle."
+if (has_fig("ch4_covariate_correlations.png")) {
+  knitr::include_graphics(fig_rel("ch4_covariate_correlations.png"))
+}
+```
+
+In Glasgow (@fig-ch4-cor), deprivation (`jsa`) correlates strongly with EB-SMR and negatively with house price (`price`). In England, isolation (`isol`), household density (`hdd`), and air quality (`airq`) move together closely enough that unpenalized regressions will fight collinearity once spatial lags are added (matching the `VIF > 120` jump on `airq` seen in @sec-vif). The weaker pairwise correlations on England also warn against expecting covariates alone to explain national mortality patterns.
+
+---
+
+## Regional and urban-rural risk gradients {#sec-eda-gradients}
+
+@fig-ch4-strat breaks England EB-SMR down across all nine official ONS regions and all eight `urban_rural` classes.
+
+```{r}
+#| label: fig-ch4-strat
+#| fig-cap: "Gradient ridgeline densities of England EB-SMR with median dots and 50%/90% quantile bars across official ONS regions (left) and urban-rural classes (right). Dashed line marks RR = 1.0."
+if (has_fig("ch4_england_urban_rural_regions.png")) {
+  knitr::include_graphics(fig_rel("ch4_england_urban_rural_regions.png"))
+}
+```
+
+Two patterns jump out from @fig-ch4-strat. First, mortality risk shifts systematically across regions: median risk sits well above the national baseline in dense metropolitan regions such as London and the North West and drops well below it in the South West. Second, risk rises monotonically from sparse rural villages into major urban conurbations. Because `Region` labels stay excluded from every model matrix, Leave-Region-Out CV tests whether covariates and urban-rural class alone can predict those regional shifts without peeking at neighboring outcomes.
+
+---
+
+## Global autocorrelation and Moran scatterplots {#sec-eda-global}
+
+To test whether spatial clustering survives both EB shrinkage and covariate adjustment, @tbl-eda-summary reports Global Moran's $I$ (999 conditional permutations) alongside FDR-corrected cluster counts (`FDR < 0.05`).
+
+```{r}
+#| label: tbl-eda-summary
+#| tbl-cap: "Global Moran's I, FDR-corrected local cluster counts, and fitted SAR parameter across both datasets."
+eda_rows <- list()
+for (pair in list(list("Greater Glasgow (N=271)", glasgow_eda), list("England MSOA (N=6,791)", england_eda))) {
+  nm <- pair[[1]]
+  eda_obj <- pair[[2]]
+  if (!is.null(eda_obj)) {
+    eda_rows[[length(eda_rows) + 1]] <- tibble::tibble(
+      Dataset = nm,
+      `Moran I (SMR)` = eda_obj$moran_smr$statistic,
+      `Moran I (EB-SMR)` = eda_obj$moran_eb$statistic,
+      `Moran I (OLS resid)` = eda_obj$ols_resid_moran$statistic,
+      `LISA FDR<0.05` = eda_obj$lisa_sig_n,
+      `Gi* Hot` = eda_obj$gi_hot_n,
+      `Gi* Cold` = eda_obj$gi_cold_n,
+      `SAR rho` = eda_obj$sar_rho
+    )
+  }
+}
+dplyr::bind_rows(eda_rows) |>
+  gt::gt() |>
+  gt::fmt_number(columns = c(`Moran I (SMR)`, `Moran I (EB-SMR)`, `Moran I (OLS resid)`, `SAR rho`), decimals = 3) |>
+  gt::fmt_number(columns = c(`LISA FDR<0.05`, `Gi* Hot`, `Gi* Cold`), decimals = 0) |>
+  style_gt_pub(
+    title = "Global and Local Spatial Dependence Summary (999 Permutations)",
+    subtitle = "Multiple testing controlled with Benjamini-Hochberg FDR < 0.05"
+  )
+```
+
+```{r}
+#| label: fig-ch4-moran
+#| fig-cap: "Density-contoured Moran scatterplots plotting standardized EB-SMR against its Queen spatial lag (W·z), with marginal rugs, 95% CI slope ribbon, and FDR-corrected LISA quadrant badges."
+if (has_fig("ch4_moran_scatterplots.png")) {
+  knitr::include_graphics(fig_rel("ch4_moran_scatterplots.png"))
+}
+```
+
+In both datasets (@tbl-eda-summary, @fig-ch4-moran), the regression slope is steeply positive and Moran's $I$ stays positive even after fitting OLS covariates. Most significant points fall in the upper-right (High-High) and lower-left (Low-Low) quadrants, with very few spatial outliers (High-Low or Low-High). Non-spatial regression therefore leaves correlated error blocks across neighboring areas and understates uncertainty on covariate slopes.
+
+---
+
+## Local cluster atlases {#sec-eda-maps}
+
+::: {.panel-tabset}
+### Greater Glasgow
+```{r}
+#| label: fig-gl-eda
+#| fig-cap: "Greater Glasgow (2010, N = 271): Empirical Bayes SMR, FDR-corrected Local Moran's I clusters, and Getis-Ord Gi* hot/coldspots."
+if (has_fig("glasgow_fig6_eda_clusters.png")) {
+  knitr::include_graphics(fig_rel("glasgow_fig6_eda_clusters.png"))
+}
+```
+
+### England MSOA
+```{r}
+#| label: fig-en-eda
+#| fig-cap: "England MSOA COVID-19 Wave 1 (2020, N = 6,791): Empirical Bayes SMR, FDR-corrected LISA (all four quadrants populated), and Getis-Ord Gi* intensity."
+if (has_fig("england_fig6_eda_clusters.png")) {
+  knitr::include_graphics(fig_rel("england_fig6_eda_clusters.png"))
+}
+```
+:::
+
+On Glasgow (@fig-gl-eda), contiguous respiratory risk pockets persist after EB smoothing and FDR control. On England (@fig-en-eda), all four LISA quadrants appear, led by broad metropolitan hotspots and extensive rural coldspots. Those large multi-county clusters explain why random 5-fold CV flatters flexible models: holding out isolated polygons inside a cluster lets them borrow nearby outcomes rather than predicting an unseen region.
+
+```{r}
+#| label: tbl-lisa-quads
+#| tbl-cap: "FDR-corrected LISA quadrant breakdown across Greater Glasgow and England MSOAs (p_FDR < 0.05)."
+quad_rows <- list()
+if (!is.null(glasgow_eda)) {
+  quad_rows[[1]] <- glasgow_eda$eda_tbl |>
+    dplyr::filter(lisa_sig) |>
+    dplyr::count(lisa_quad, name = "n") |>
+    dplyr::mutate(Dataset = "Glasgow (N=271)")
+}
+if (!is.null(england_eda) && !is.null(england_eda$lisa_sig_quads)) {
+  quad_rows[[2]] <- dplyr::mutate(england_eda$lisa_sig_quads, Dataset = "England (N=6,791)")
+}
+if (length(quad_rows) > 0) {
+  dplyr::bind_rows(quad_rows) |>
+    tidyr::pivot_wider(names_from = lisa_quad, values_from = n, values_fill = 0L) |>
+    gt::gt() |>
+    style_gt_pub(title = "FDR-Corrected LISA Quadrant Counts")
+}
+```
+
+@tbl-lisa-quads puts exact counts on the cluster maps: positive local autocorrelation dominates both cities and nations, which favors smoothing priors (`BYM2`, `Leroux CAR`) while leaving scattered spatial outliers for nonlinear hybrid models to capture.
+
+---
+
+## Anselin robust Lagrange Multiplier tests {#sec-eda-lm}
+
+Standard LM tests (`RSerr`, `RSlag`) reject spatial randomness on both datasets. The robust tests (`adjRSerr`, `adjRSlag`), which adjust for the competing alternative, point in opposite directions (@tbl-lm-results, @fig-ch4-lm).
+
+```{r}
+#| label: tbl-lm-results
+#| tbl-cap: "Standard and robust Anselin Lagrange Multiplier diagnostics on OLS residuals (df = 1)."
+extract_lm_tbl <- function(eda_obj, label) {
+  res <- eda_obj$lm_tests$results
+  tibble::tibble(
+    Dataset = label,
+    Test = rownames(res),
+    Statistic = as.numeric(res[, "statistic"]),
+    `p-value` = ifelse(res[, "p.value"] < 0.001, "< 0.001", sprintf("%.4f", res[, "p.value"]))
+  )
+}
+dplyr::bind_rows(
+  extract_lm_tbl(glasgow_eda, "Greater Glasgow (N=271)"),
+  extract_lm_tbl(england_eda, "England MSOA (N=6,791)")
+) |>
+  gt::gt() |>
+  gt::fmt_number(columns = Statistic, decimals = 2) |>
+  style_gt_pub(
+    title = "Anselin Lagrange Multiplier Tests (SAR vs. SEM)",
+    subtitle = "Robust tests isolate spatial lag from spatial error dependence"
+  )
+```
+
+```{r}
+#| label: fig-ch4-lm
+#| fig-cap: "Log10-scale Anselin Lagrange Multiplier lollipop chart (df = 1) comparing standard and robust tests. Dashed line marks the 5% critical value (3.84); robust tests flip from SAR on Glasgow to SEM on England."
+if (has_fig("ch4_anselin_lm_comparison.png")) {
+  knitr::include_graphics(fig_rel("ch4_anselin_lm_comparison.png"))
+}
+```
+
+On Greater Glasgow (@tbl-lm-results, @fig-ch4-lm), `adjRSlag` is `14.22` ($p = 0.0002$) while `adjRSerr` collapses to `0.11` ($p = 0.739$), favoring a Spatial Lag (`SAR`) process consistent with neighborhood spillover. On England MSOAs, the result flips cleanly: `adjRSerr` reaches `45.09` ($p < 0.001$) while `adjRSlag` falls to `1.02` ($p = 0.313$), favoring a Spatial Error (`SEM`) process consistent with spatially structured omitted confounders such as epidemic seeding waves and healthcare capacity. Because the two datasets favor opposite classical mechanisms, @sec-modeling fits both `SAR` and `SEM` alongside hierarchical and tree-based models.
+
+---
+
+## Summary and modeling implications {#sec-eda-summary}
+
+Five empirical findings carry into @sec-features and @sec-modeling. Low-$E$ rural MSOAs distort raw SMRs (@fig-ch4-funnel), requiring proper count likelihoods and shrinkage. Strong covariate correlations on England (@fig-ch4-cor) explain the collinearity explosion under spatial lags. Regional and urban-rural shifts (@fig-ch4-strat) make Leave-Region-Out CV the right test of geographic extrapolation. Positive Moran scatterplots and High-High / Low-Low clusters (@fig-ch4-moran, @tbl-lisa-quads) rule out non-spatial models. Opposite robust LM tests (@fig-ch4-lm) require fitting both `SAR` and `SEM`.

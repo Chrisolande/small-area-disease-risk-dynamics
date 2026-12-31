@@ -1,0 +1,55 @@
+# Spatial Representation Across Model Families {#sec-features}
+
+> **Chapter Context.** @sec-eda found strong geographic clustering, and @sec-sensitivity showed that naive lagged regressions cause severe collinearity (`VIF > 120`). This chapter explains how each modeling family encodes the same connected Queen graph $\mathcal{G} = (V, E)$ without exhausting RAM on England's 6,791 MSOAs, plots the graph degree distribution and spectral basis, and sets up @sec-modeling.
+
+```{r}
+#| label: setup-ch5
+#| include: false
+source("../R/report_helpers.R")
+```
+
+## Sparse-first computational architecture {#sec-sparse-arch}
+
+On England MSOA ($N = 6{,}791$), one dense $N \times N$ double-precision matrix consumes 369 MB of RAM. Dense MCMC inversions (`CARBayes`) or naive `listw2mat()` calls quickly exceed a 7.1 GiB laptop. Every spatial operator below stays sparse (`Matrix::CsparseMatrix`, `RSpectra::eigs_sym`, `R-INLA` compact mode, and `torch.sparse.mm`).
+
+| Model Family / Estimator | Spatial Operator | Mathematical Form | Memory / Scaling at $N = 6{,}791$ |
+| :--- | :--- | :--- | :--- |
+| Spatial Lag / Error (`SAR`, `SEM`) | Row-standardized Queen $W_r$ | $(I - \rho W_r)^{-1} X\beta$ via sparse LU | ~1 MB matrix (~520 MB RSS) |
+| BYM2 (`R-INLA`) | Scaled ICAR precision $Q^*$ | $\frac{1}{\sqrt{\tau}}(\sqrt{1-\phi}\,v + \sqrt{\phi}\,u^*)$ | Sparse GMRF (`inla.mode = "compact"`) |
+| Leroux CAR (`CARBayes`) | Dense binary $W$ | $\rho Q + (1-\rho) I$ (MCMC) | Restricted to Glasgow & London ($N \le 983$) |
+| Regional BYM2 (`bigDM`) | 9 regional sub-graphs ($k=1$ overlap) | Separate BYM2 per region + border overlap | 90.9s total, 515 MB peak RSS |
+| 2D P-Spline GAM (`mgcv`) | Thin-plate coordinate spline | $s(\text{easting}, \text{northing}; k)$ via `REML` | $k = 25$ (Glasgow) / $60$ (England) |
+| Spatial ML (`XGBoost`, `RF`) | $W_r X$ lags + `MESF` | Leading positive eigenvectors of $M W_{\text{sym}} M$ | 15 (Glasgow) / 30 (England) |
+| SPAR-Forest | OOB RF offset + BYM2 + Berkson | $\eta_i = \hat{m}_{\text{OOB}}(x_i) + \epsilon_i + \phi_i$ | Sparse INLA + `ranger` |
+| XGB-BYM2 | Boosted offset + BYM2 + Berkson | Centered log-rate offset clamped in `[-4, 4]` | Sparse INLA + `xgboost` (~998 MB) |
+| Dual-Graph / GATv2-BYM2 | Geo BYM2 + cov-kNN `generic1` | $C^* = \lambda_{\max} I - C$ | Sparse `dgCMatrix` (~43k edges) |
+| Poisson GCN / NB-GATv2 | Sparse adjacency + multi-head attention | $\tilde{A} = \hat{D}^{-1/2}(A+I)\hat{D}^{-1/2}$ or GATv2 | Sparse COO (25-26s on Tesla T4) |
+| 3-Model Log-Linear Pool | Equal cross-family geometric mean | $(\hat{\mu}_{\text{BYM2}} \cdot \hat{\mu}_{\text{SPAR}} \cdot \hat{\mu}_{\text{XGB-BYM2}})^{1/3}$ | Zero extra parameters; leak-free |
+
+## Graph topology and spectral spatial basis {#sec-mesf}
+
+Instead of materializing the dense centering matrix $M = I - \frac{1}{N}\mathbf{1}\mathbf{1}^\top$, `compute_mesf_features()` passes a matrix-free operator to `RSpectra::eigs_sym()`:
+
+```r
+ax <- function(x, args) {
+  xc <- x - mean(x)
+  wx <- as.numeric(args$w %*% xc)
+  wx - mean(wx)
+}
+```
+
+```{r}
+#| label: fig-ch5-graph-mesf
+#| fig-cap: "Connected Queen neighbor degree distributions (left) and leading positive Moran Eigenvector Spatial Filter (MESF) eigenvalues computed matrix-free with RSpectra (right). Zero isolates remain after island bridging."
+if (has_fig("ch5_mesf_and_graph_structure.png")) {
+  knitr::include_graphics(fig_rel("ch5_mesf_and_graph_structure.png"))
+}
+```
+
+@fig-ch5-graph-mesf shows two things clearly. Degree distributions are unimodal around five neighbors in both datasets, so synthetic island bridges did not create artificial hub nodes. The leading positive eigenvalues also decay smoothly rather than dropping abruptly, consistent with multi-scale spatial structure across both cities and nations. Because only graph topology enters $M W_{\text{sym}} M$, `MESF` introduces no target leakage.
+
+## Non-Euclidean covariate graph ($C^*$) {#sec-cov-graph}
+
+Following Bamidele et al. (2026), Dual-Graph BYM2 pairs geographic proximity with a covariate-similarity graph linking each area to its $k = 5$ nearest neighbors in standardized continuous covariate space (`pm10`, `jsa`, `price` on Glasgow; `isol`, `nh`, `hdd`, `airq` on England). Categorical `urban_rural` stays out to avoid degenerate distance ties and preserve identifiability. The normalized graph Laplacian $C$ becomes its positive-semidefinite complement $C^* = \lambda_{\max} I - C$ for `R-INLA`'s `generic1` precision structure.
+
+Adding roughly 43,000 non-planar covariate $k$-NN edges breaks the near-planarity of Queen contiguity. Stage-1 GATv2 attention trains in 12 to 16 seconds on a Tesla T4 GPU, yet Stage-2 `R-INLA` sparse Cholesky factorization slows noticeably from fill-in. That trade-off shows up directly in the runtime frontier in @sec-selection.

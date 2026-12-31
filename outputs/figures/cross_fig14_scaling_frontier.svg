@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='763.20pt' height='446.40pt' viewBox='0 0 763.20 446.40'>
+<g class='svglite'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+    .svglite text {
+      white-space: pre;
+    }
+    .svglite g.glyphgroup path {
+      fill: inherit;
+      stroke: none;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: #FFFFFF;'/>
+<defs>
+  <clipPath id='cpMC4wMHw3NjMuMjB8MC4wMHw0NDYuNDA='>
+    <rect x='0.00' y='0.00' width='763.20' height='446.40' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw3NjMuMjB8MC4wMHw0NDYuNDA=)'>
+<rect x='0.00' y='0.00' width='763.20' height='446.40' style='stroke-width: 0.97; stroke: none; fill: #FFFFFF;' />
+</g>
+<defs>
+  <clipPath id='cpNDcuMzd8NzQ1LjI3fDQ4LjIyfDM4NC4zMw=='>
+    <rect x='47.37' y='48.22' width='697.90' height='336.11' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpNDcuMzd8NzQ1LjI3fDQ4LjIyfDM4NC4zMw==)'>
+<rect x='47.37' y='48.22' width='697.90' height='336.11' style='stroke-width: 0.97; stroke: none; fill: #FFFFFF;' />
+<polyline points='47.37,297.97 745.27,297.97 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='47.37,206.60 745.27,206.60 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='47.37,104.88 745.27,104.88 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='47.37,65.52 745.27,65.52 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='81.62,384.33 81.62,48.22 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='245.84,384.33 245.84,48.22 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='492.17,384.33 492.17,48.22 ' style='stroke-width: 0.85; stroke: #E5E7EB; stroke-linecap: butt;' />
+<polyline points='81.62,203.32 245.84,231.89 ' style='stroke-width: 1.81; stroke: #991B1B; stroke-opacity: 0.85; stroke-linecap: butt;' />
+<polyline points='81.62,273.49 492.17,63.50 ' style='stroke-width: 1.81; stroke: #4C1D95; stroke-opacity: 0.85; stroke-linecap: butt;' />
+<polyline points='81.62,284.69 492.17,347.46 ' style='stroke-width: 1.81; stroke: #7570B3; stroke-opacity: 0.85; stroke-linecap: butt;' />
+<polyline points='81.62,283.93 245.84,369.05 492.17,205.50 ' style='stroke-width: 1.81; stroke: #008080; stroke-opacity: 0.85; stroke-linecap: butt;' />
+<polyline points='81.62,169.08 492.17,146.28 ' style='stroke-width: 1.81; stroke: #D95F02; stroke-opacity: 0.85; stroke-linecap: butt;' />
+<circle cx='81.62' cy='283.93' r='3.74' style='stroke-width: 0.64; stroke: #008080; fill: #008080;' />
+<circle cx='245.84' cy='369.05' r='3.74' style='stroke-width: 0.64; stroke: #008080; fill: #008080;' />
+<circle cx='492.17' cy='205.50' r='3.74' style='stroke-width: 0.64; stroke: #008080; fill: #008080;' />
+<circle cx='245.84' cy='269.98' r='3.74' style='stroke-width: 0.64; stroke: #DC2626; fill: #DC2626;' />
+<circle cx='245.84' cy='231.89' r='3.74' style='stroke-width: 0.64; stroke: #991B1B; fill: #991B1B;' />
+<circle cx='81.62' cy='203.32' r='3.74' style='stroke-width: 0.64; stroke: #991B1B; fill: #991B1B;' />
+<circle cx='492.17' cy='274.39' r='3.74' style='stroke-width: 0.64; stroke: #1F78B4; fill: #1F78B4;' />
+<circle cx='81.62' cy='284.69' r='3.74' style='stroke-width: 0.64; stroke: #7570B3; fill: #7570B3;' />
+<circle cx='492.17' cy='347.46' r='3.74' style='stroke-width: 0.64; stroke: #7570B3; fill: #7570B3;' />
+<circle cx='492.17' cy='63.50' r='3.74' style='stroke-width: 0.64; stroke: #4C1D95; fill: #4C1D95;' />
+<circle cx='81.62' cy='273.49' r='3.74' style='stroke-width: 0.64; stroke: #4C1D95; fill: #4C1D95;' />
+<circle cx='81.62' cy='169.08' r='3.74' style='stroke-width: 0.64; stroke: #D95F02; fill: #D95F02;' />
+<circle cx='492.17' cy='146.28' r='3.74' style='stroke-width: 0.64; stroke: #D95F02; fill: #D95F02;' />
+<line x1='507.19' y1='205.50' x2='493.24' y2='205.50' style='stroke-width: 0.64; stroke: #9CA3AF;' />
+<line x1='259.01' y1='269.98' x2='246.91' y2='269.98' style='stroke-width: 0.64; stroke: #9CA3AF;' />
+<line x1='259.11' y1='231.89' x2='246.91' y2='231.89' style='stroke-width: 0.64; stroke: #9CA3AF;' />
+<line x1='506.43' y1='274.39' x2='493.24' y2='274.39' style='stroke-width: 0.64; stroke: #9CA3AF;' />
+<line x1='505.81' y1='347.46' x2='493.24' y2='347.46' style='stroke-width: 0.64; stroke: #9CA3AF;' />
+<line x1='506.56' y1='63.50' x2='493.24' y2='63.50' style='stroke-width: 0.64; stroke: #9CA3AF;' />
+<line x1='506.46' y1='146.28' x2='493.24' y2='146.28' style='stroke-width: 0.64; stroke: #9CA3AF;' />
+<text x='508.99' y='208.46' style='font-size: 8.25px;fill: #008080; font-family: "Lato";' textLength='75.45px' lengthAdjust='spacingAndGlyphs'>R-INLA BYM2 (306s)</text>
+<text x='260.81' y='272.94' style='font-size: 8.25px;fill: #DC2626; font-family: "Lato";' textLength='118.98px' lengthAdjust='spacingAndGlyphs'>CARBayes MCMC (1-chain) (98s)</text>
+<text x='260.91' y='234.85' style='font-size: 8.25px;fill: #991B1B; font-family: "Lato";' textLength='123.77px' lengthAdjust='spacingAndGlyphs'>CARBayes MCMC (2-chain) (192s)</text>
+<text x='508.23' y='277.35' style='font-size: 8.25px;fill: #1F78B4; font-family: "Lato";' textLength='101.69px' lengthAdjust='spacingAndGlyphs'>bigDM (9 regions, k=1) (91s)</text>
+<text x='507.61' y='350.42' style='font-size: 8.25px;fill: #7570B3; font-family: "Lato";' textLength='125.23px' lengthAdjust='spacingAndGlyphs'>PyTorch NB-GATv2 (T4/CPU) (25s)</text>
+<text x='508.36' y='66.46' style='font-size: 8.25px;fill: #4C1D95; font-family: "Lato";' textLength='120.95px' lengthAdjust='spacingAndGlyphs'>Dual-Graph BYM2 (INLA) (3731s)</text>
+<text x='508.26' y='149.24' style='font-size: 8.25px;fill: #D95F02; font-family: "Lato";' textLength='95.08px' lengthAdjust='spacingAndGlyphs'>XGB-BYM2 (fusion) (868s)</text>
+</g>
+<g clip-path='url(#cpMC4wMHw3NjMuMjB8MC4wMHw0NDYuNDA=)'>
+<text x='42.89' y='301.20' text-anchor='end' style='font-size: 9.00px;fill: #374151; font-family: "Lato";' textLength='12.62px' lengthAdjust='spacingAndGlyphs'>1m</text>
+<text x='42.89' y='209.83' text-anchor='end' style='font-size: 9.00px;fill: #374151; font-family: "Lato";' textLength='12.62px' lengthAdjust='spacingAndGlyphs'>5m</text>
+<text x='42.89' y='108.10' text-anchor='end' style='font-size: 9.00px;fill: #374151; font-family: "Lato";' textLength='17.84px' lengthAdjust='spacingAndGlyphs'>30m</text>
+<text x='42.89' y='68.75' text-anchor='end' style='font-size: 9.00px;fill: #374151; font-family: "Lato";' textLength='10.23px' lengthAdjust='spacingAndGlyphs'>1h</text>
+<text x='81.62' y='395.27' text-anchor='middle' style='font-size: 9.00px;fill: #374151; font-family: "Lato";' textLength='33.70px' lengthAdjust='spacingAndGlyphs'>Glasgow</text>
+<text x='81.62' y='404.99' text-anchor='middle' style='font-size: 9.00px;fill: #374151; font-family: "Lato";' textLength='37.16px' lengthAdjust='spacingAndGlyphs'>(N = 271)</text>
+<text x='245.84' y='395.27' text-anchor='middle' style='font-size: 9.00px;fill: #374151; font-family: "Lato";' textLength='29.59px' lengthAdjust='spacingAndGlyphs'>London</text>
+<text x='245.84' y='404.99' text-anchor='middle' style='font-size: 9.00px;fill: #374151; font-family: "Lato";' textLength='37.16px' lengthAdjust='spacingAndGlyphs'>(N = 983)</text>
+<text x='492.17' y='395.27' text-anchor='middle' style='font-size: 9.00px;fill: #374151; font-family: "Lato";' textLength='31.44px' lengthAdjust='spacingAndGlyphs'>England</text>
+<text x='492.17' y='404.99' text-anchor='middle' style='font-size: 9.00px;fill: #374151; font-family: "Lato";' textLength='44.42px' lengthAdjust='spacingAndGlyphs'>(N = 6,791)</text>
+<text x='396.32' y='415.99' text-anchor='middle' style='font-size: 9.50px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='137.56px' lengthAdjust='spacingAndGlyphs'>Number of Areal Units (log scale)</text>
+<text transform='translate(20.82,216.28) rotate(-90)' text-anchor='middle' style='font-size: 9.50px; font-weight: bold;fill: #374151; font-family: "Lato";' textLength='150.61px' lengthAdjust='spacingAndGlyphs'>Total Wall-Clock Runtime (log scale)</text>
+<text x='13.95' y='36.52' style='font-size: 9.50px;fill: #4B5563; font-family: "Lato";' textLength='472.97px' lengthAdjust='spacingAndGlyphs'>R-INLA is 5.7× faster than CARBayes at N=983 (r=0.998); bigDM fits England in 91s; T4 NB-GATv2 finishes in 25s</text>
+<text x='13.95' y='23.35' style='font-size: 13.00px; font-weight: bold;fill: #111827; font-family: "Lato";' textLength='408.56px' lengthAdjust='spacingAndGlyphs'>Cross-Scale Compute Wall: Log-Log Runtime (N = 271 → 983 → 6,791)</text>
+<text x='13.95' y='433.07' style='font-size: 7.50px;fill: #6B7280; font-family: "Lato";' textLength='361.45px' lengthAdjust='spacingAndGlyphs'>Source: Glasgow &amp; England random CV scorecards, london_leroux_scaling.rds, and england_bigdm_regions.rds.</text>
+</g>
+</g>
+</svg>

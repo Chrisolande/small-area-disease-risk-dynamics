@@ -1,0 +1,168 @@
+# Model Selection, Scaling, and Empirical Consistency {#sec-selection}
+
+> **Chapter Context.** Diagnostics in @sec-evaluation established which models are calibrated and regionally reliable. This chapter compares both datasets through full scorecards, formal Spearman and Kendall rank-reversal tests between random and spatial CV, runtime Pareto frontiers, regional heterogeneity (`bigDM`), and compute scaling from $N = 271$ to $N = 6{,}791$.
+
+```{r}
+#| label: setup-ch8
+#| include: false
+source("../R/report_helpers.R")
+glasgow_scores <- safe_read_rds("outputs/metrics/glasgow_scorecard.rds")
+england_scores <- safe_read_rds("outputs/metrics/england_scorecard.rds")
+stat_tests     <- safe_read_rds("outputs/metrics/statistical_tests.rds")
+```
+
+---
+
+## Full spatial extrapolation scorecards {#sec-scorecards}
+
+::: {.panel-tabset}
+### Greater Glasgow ($N = 271$)
+```{r}
+#| label: tbl-sc-gl
+#| tbl-cap: "Greater Glasgow Spatial Block CV scorecard sorted by mean Poisson deviance."
+if (!is.null(glasgow_scores)) {
+  render_scorecard_gt(
+    glasgow_scores,
+    "spatial",
+    title = "Greater Glasgow: Spatial Block CV Scorecard",
+    subtitle = "Sorted by mean Poisson deviance (lower is better)"
+  )
+}
+```
+
+### England MSOA ($N = 6{,}791$)
+```{r}
+#| label: tbl-sc-en
+#| tbl-cap: "England MSOA Leave-Region-Out CV scorecard sorted by mean Poisson deviance."
+if (!is.null(england_scores)) {
+  render_scorecard_gt(
+    england_scores,
+    "spatial",
+    title = "England MSOA: Leave-Region-Out CV Scorecard",
+    subtitle = "Sorted by mean Poisson deviance (lower is better)"
+  )
+}
+```
+:::
+
+On England Leave-Region-Out CV (@tbl-sc-en), the 3-Model Log-Linear Pool ranks first on every primary metric: deviance (`2.892`), count RMSE (`4.842`), $E$-weighted RR RMSE (`0.681`), raw `WIS95` (`1.526`), conformal 95% width (`15.74`), hotspot Precision@10% (`35.1%`), exceedance AUC (`0.773`), and Brier Skill Score (`+0.177`). On Greater Glasgow (@tbl-sc-gl), the same zero-parameter pool also ranks first (`3.269`), ahead of Spatial Lag (`3.320`) and both Bayesian baselines (`3.389`).
+
+---
+
+## The spatial optimism gap and rank-reversal tests {#sec-optimism-gap}
+
+To test whether random CV preserves model rankings under spatial extrapolation, @tbl-rank-tests computes Spearman's $\rho$ and Kendall's $\tau$ between random and spatial CV deviance rankings along with the mean optimism gap.
+
+```{r}
+#| label: tbl-rank-tests
+#| tbl-cap: "Formal rank-correlation tests comparing random CV vs. spatial CV deviance rankings."
+if (!is.null(stat_tests)) {
+  stat_tests$rank_summary |>
+    dplyr::transmute(
+      Dataset = tools::toTitleCase(dataset),
+      Models = n_models,
+      `Spearman rho` = spearman_rho,
+      `p (Spearman)` = sprintf("%.3f", spearman_p),
+      `Kendall tau` = kendall_tau,
+      `p (Kendall)` = sprintf("%.3f", kendall_p),
+      `Mean Gap` = mean_gap,
+      `Range` = sprintf("+%.3f to +%.3f", min_gap, max_gap)
+    ) |>
+    gt::gt() |>
+    gt::fmt_number(columns = c(`Spearman rho`, `Kendall tau`, `Mean Gap`), decimals = 3) |>
+    style_gt_pub(
+      title = "Random vs. Spatial CV Rank-Reversal Tests",
+      subtitle = "Low rank correlation confirms random CV cannot reliably pick the best extrapolation model"
+    )
+}
+```
+
+::: {.panel-tabset}
+### Greater Glasgow
+```{r}
+#| label: fig-gl-dumb
+#| fig-cap: "Greater Glasgow: random vs. spatial block CV mean Poisson deviance showing the optimism gap across all models."
+if (has_fig("glasgow_fig1_deviance_dumbbell.png")) {
+  knitr::include_graphics(fig_rel("glasgow_fig1_deviance_dumbbell.png"))
+}
+```
+
+### England MSOA
+```{r}
+#| label: fig-en-dumb
+#| fig-cap: "England MSOA: random vs. Leave-Region-Out CV deviance gap (+0.105 to +0.691) and rank reversals between BYM2, SPAR-Forest, and the 3-Model Pool."
+if (has_fig("england_fig1_deviance_dumbbell.png")) {
+  knitr::include_graphics(fig_rel("england_fig1_deviance_dumbbell.png"))
+}
+```
+:::
+
+@tbl-rank-tests puts numbers on the dumbbell gaps (@fig-gl-dumb, @fig-en-dumb). On England, shifting from random to regional hold-out CV adds `+0.454` deviance on average (up to `+0.691`), and Kendall's $\tau$ falls to `0.371` ($p = 0.054$), missing conventional significance for rank preservation. On Glasgow, rank agreement is only moderate ($\rho = 0.624$, $\tau = 0.464$). Random CV alone regularly promotes models that memorize adjacent neighborhoods over models that generalize to unseen regions.
+
+---
+
+## Accuracy vs. compute Pareto frontier {#sec-pareto}
+
+::: {.panel-tabset}
+### Greater Glasgow
+```{r}
+#| label: fig-gl-pareto
+#| fig-cap: "Greater Glasgow: Spatial CV Poisson deviance versus wall-clock runtime."
+if (has_fig("glasgow_fig3_pareto_frontier.png")) {
+  knitr::include_graphics(fig_rel("glasgow_fig3_pareto_frontier.png"))
+}
+```
+
+### England MSOA
+```{r}
+#| label: fig-en-pareto
+#| fig-cap: "England MSOA: Pareto frontier contrasting CPU-only R-INLA/hybrid runtimes against Tesla T4 GPU PyTorch GNNs."
+if (has_fig("england_fig3_pareto_frontier.png")) {
+  knitr::include_graphics(fig_rel("england_fig3_pareto_frontier.png"))
+}
+```
+:::
+
+Plotting extrapolation deviance against runtime (@fig-gl-pareto, @fig-en-pareto) separates practical defaults from heavy experiments. Classical Poisson GLM runs in under a second but misses spatial structure (`3.054`). BYM2 (`R-INLA`) anchors the single-model accuracy-to-compute frontier on England. NB-GATv2 (`25-26s` on Tesla T4) delivers fast, calibrated neural predictions with a modest deviance penalty, while non-planar Dual-Graph models pay heavy CPU Cholesky fill-in (`3,731s` at $N = 6{,}791$) without beating plain BYM2 under Leave-Region-Out CV.
+
+---
+
+## Regional heterogeneity (`bigDM`) and scaling limits {#sec-scaling-wall}
+
+```{r}
+#| label: fig-en-bigdm
+#| fig-cap: "Partitioned BYM2 across all nine official English Regions (k=1 border overlap, 90.9s total, 515 MB peak RSS). Posterior spatial SD nearly doubles from London to the South West."
+if (has_fig("england_fig13_bigdm_regions.png")) {
+  knitr::include_graphics(fig_rel("england_fig13_bigdm_regions.png"))
+}
+```
+
+@fig-en-bigdm refutes the assumption of one uniform spatial variance across England: posterior spatial SD ranges from `0.356` in London to `0.666` in the South West, and structured mixing $\phi$ spans `0.114` (North East) to `0.558` (South East). Fitting nine overlapping regional models takes `90.9s` (`515 MB` RAM), which makes partitioned BYM2 practical at national scale when regional variance shifts matter.
+
+```{r}
+#| label: fig-cross-scaling
+#| fig-cap: "Cross-scale log-log wall-clock runtime across Greater Glasgow (N = 271), London MSOAs (N = 983), and England MSOAs (N = 6,791)."
+if (has_fig("cross_fig14_scaling_frontier.png")) {
+  knitr::include_graphics(fig_rel("cross_fig14_scaling_frontier.png"))
+}
+```
+
+Tracking wall-clock runtime across a 25x increase in spatial units (@fig-cross-scaling) shows three scaling walls. Dense MCMC (`CARBayes`) stalls near $N = 1{,}000$; non-planar `generic1` dual-graph models hit steep sparse Cholesky fill-in; partitioned `bigDM` (`91s`) and GPU-backed NB-GATv2 (`25s`) stay inside interactive runtimes.
+
+---
+
+## Empirical consistency with prior methodological claims {#sec-literature-parity}
+
+| Prior finding | Source | Result on real UK data | Status |
+| :--- | :--- | :--- | :--- |
+| Random CV hides optimism bias and flips rankings | Schratz et al. (2018) | England random winner (BYM2, `2.451`) flips under Spatial CV (SPAR-Forest, `2.961`; Pool, `2.892`). Kendall $\tau = 0.371, p = 0.054$. | Confirmed |
+| Shared-reference `LGOCV` tracks spatial fit fairly | Adin et al. (2024) | Dual-Graph BYM2 beats BYM2 on DIC (`-123`), WAIC (`-156`), CPO (`3.72` vs. `3.92`), and LGOCV (`m=3,5,10`). | Confirmed |
+| `R-INLA` matches `CARBayes` MCMC far faster | Sun et al. (2023) | London $N=983$: `17.2s` vs. `98.2s` (`5.7x` faster, $r = 0.998$, max $\hat{R} = 1.003$). | Confirmed |
+| Partitioned `bigDM` scales and exposes non-stationarity | Urdangarin et al. (2024) | 9 regions fit in `90.9s` (`515 MB`); spatial SD spans `0.356` to `0.666`. | Confirmed |
+| Compact `R-INLA` scales far past dense MCMC | Fattah et al. (2026) | Smooth full-England fit (`N=6,791`), while dense MCMC hits limits past $N \approx 1{,}000$. | Confirmed |
+| Iterative ML-CAR hybrids outperform standalone ML | MacBride et al. (2023); Lee & Davies (2026) | SPAR-Forest leads single models on England Spatial CV (`2.961`); XGB-BYM2 uniquely removes random residual clustering. | Confirmed (narrower real margin) |
+| Fixed covariate $k$-NN matches learned GATv2 attention | Bamidele et al. (2026) | England Random CV: GATv2-BYM2 (`2.455`) matches Dual-Graph (`2.453`). NB head rescues GNN coverage (`80.3%` to `93.8%`). | Confirmed and extended |
+
+## Synthesis {#sec-selection-summary}
+
+Three lessons carry into @sec-conclusion. Random CV does not preserve extrapolation rankings reliably ($\tau = 0.371$ on England). Proper count variance and regional non-stationarity matter more than minor architectural tweaks. Zero-parameter cross-family pooling beats every single estimator on both datasets.

@@ -1,0 +1,107 @@
+# Conclusion and Practical Decision Guide {#sec-conclusion}
+
+When classical spatial econometrics, Bayesian hierarchical models, spatial machine learning, and graph neural networks run on the same real disease counts without synthetic home-field advantage, no single model dominates every metric. On England MSOA COVID-19 mortality ($N = 6{,}791$), single-model gains over a standard BYM2 prior stay modest (0.3% to 1.6%), much smaller than typical simulation headlines. The largest, most reliable gain comes from pooling three structurally different estimators: an equal 1/3 Log-Linear Pool of BYM2, SPAR-Forest, and XGB-BYM2 ranks first on all 10 primary England Spatial CV metrics (`deviance = 2.892`, paired Wilcoxon $p = 0.0089$ vs. BYM2 and $p = 3.5 \times 10^{-11}$ vs. SPAR-Forest) and wins Greater Glasgow outright (`3.269`).
+
+---
+
+## Summary of principal findings {#sec-findings}
+
+Random CV distorts rankings. Moving from random 5-fold CV to regional hold-outs adds `+0.454` mean Poisson deviance on England (up to `+0.691`) and pulls Kendall's rank correlation down to $\tau = 0.371$ ($p = 0.054$; @tbl-rank-tests). Models chosen on random splits often favor local interpolation over genuine geographic generalization.
+
+Variance misspecification breaks surveillance intervals. England COVID-19 counts show `3.11x` Pearson overdispersion under a Poisson GLM, expecting only `40.8` zeros against `195` observed. Models without latent random effects or overdispersion parameters fail nominal 95% coverage in exact binomial tests: 2D P-Spline GAM (`80.1%`, $p < 0.001$) and Poisson GCN (`80.3%`, $p < 0.001$). Switching the neural loss to a learnable Negative Binomial head (`NB-GATv2`) raises raw coverage to `93.8%` on England and `95.9%` ($p = 0.577$) on Glasgow.
+
+Zero-parameter pooling beats stacking with few regions. Free simplex stacking weights beat equal pooling on i.i.d. Random CV (`2.424` vs. `2.450`), yet overfit regional shifts across only eight held-in English regions (`2.966` vs. `2.892`). Equal 1/3 pooling beats BYM2 in six of nine regions (@fig-en-ensemble-gain), with dense contiguous London standing as the only clear region where pure BYM2 still wins.
+
+Tree-CAR fusion cleans up residuals. On England Random CV, XGB-BYM2 is the only model whose Pearson residuals show no significant spatial autocorrelation (`Moran's I = 0.0066, p = 0.19`). It also produces the narrowest single-model split-conformal 95% intervals in both CV regimes (`15.28` random, `15.89` spatial).
+
+Partitioned Bayes clears the MCMC wall. On London MSOAs ($N = 983$), `R-INLA` finishes in `17.2s` versus `98.2s` for single-chain `CARBayes` MCMC (`5.7x` faster, RR Pearson $r = 0.998$, max $\hat{R} = 1.003$). Across all `6,791` English MSOAs, partitioned `bigDM` ($k = 1$ overlap) finishes in `90.9s` (`515 MB` RAM), with posterior spatial SD nearly doubling from London (`0.356`) to the South West (`0.666`).
+
+---
+
+## Winning model performance summary {#sec-performance}
+
+```{r}
+#| label: tbl-performance
+#| tbl-cap: "Headline spatial extrapolation results comparing the 3-Model Log-Linear Pool against the strongest single models."
+source("../R/report_helpers.R")
+
+tibble::tibble(
+  Metric = c(
+    "England Spatial CV Poisson deviance",
+    "England Spatial CV count RMSE",
+    "England Spatial CV count MAE",
+    "England Spatial CV RR RMSE (E-weighted)",
+    "England Spatial CV raw WIS95",
+    "England Spatial CV conformal 95% width",
+    "England Spatial CV exceedance AUC (RR > 1.25)",
+    "England Spatial CV exceedance Brier Skill Score",
+    "England Random CV residual Moran's I",
+    "Glasgow Spatial CV Poisson deviance"
+  ),
+  Result = c(
+    "2.892 (vs. 2.961 SPAR-Forest, p < 0.001)",
+    "4.842",
+    "3.430",
+    "0.681",
+    "1.526",
+    "15.74 (vs. 15.89 XGB-BYM2, 16.04 BYM2)",
+    "0.773 (vs. 0.764 BYM2, z = 4.62, p < 0.001)",
+    "+0.177 (vs. +0.165 BYM2)",
+    "0.0066, p = 0.19 (XGB-BYM2 only clean model)",
+    "3.269 (vs. 3.320 SAR, 3.389 BYM2)"
+  )
+) |>
+  gt::gt() |>
+  style_gt_pub(title = "Summary of Headline Statistical Results")
+```
+
+---
+
+## Practical model guide {#sec-guide}
+
+| Use case | Recommended model | Rationale |
+| :--- | :--- | :--- |
+| Best spatial extrapolation and exceedance skill | 3-Model Log-Linear Pool (`BYM2 + SPAR-Forest + XGB-BYM2`) | First on all 10 England Spatial CV metrics and first on Glasgow, with zero fitted meta-weights. |
+| Single-model surveillance | BYM2 (`R-INLA`, compact PC priors) | Proper count likelihood, `94.9%` coverage ($p = 0.597$), direct exceedance probabilities, and best inside London. |
+| Single-model nonlinear ML with clean residuals | SPAR-Forest or XGB-BYM2 | SPAR-Forest leads single models on England Spatial CV (`2.961`); XGB-BYM2 removes random-CV clustering. |
+| National scale ($N \ge 5{,}000$) with regional variance shifts | Regional BYM2 (`bigDM`, $k = 1$ overlap) | Runs England in `90.9s` (`515 MB` RAM) while letting spatial SD and $\phi$ vary by region. |
+| Fast neural baseline with calibrated intervals | NB-GATv2 (PyTorch T4) | Fixes Poisson-GNN under-coverage in `25-26s`, though standalone deviance trails BYM2. |
+| Exact MCMC verification ($N \le 1{,}000$) | Leroux CAR (`CARBayes`) | Confirms `R-INLA` Laplace accuracy on Glasgow and London with $\hat{R} < 1.01$. |
+
+---
+
+## Limitations {#sec-limitations}
+
+All estimates apply to aggregate administrative zones (Glasgow Intermediate Zones and English MSOAs), not individuals. Area-level associations cannot be interpreted as individual causal effects, and redrawing polygon borders can change Moran's $I$ and local hotspot membership (MAUP).
+
+Both datasets capture single cross-sectional windows (Glasgow 2010; England COVID-19 Wave 1). Results measure static geographic extrapolation across administrative lattices instead of temporal forecasting across evolving epidemic waves.
+
+Stage-2 `R-INLA` `generic1` stays CPU-bound even when Stage-1 GATv2 finishes in `12-16s` on a Tesla T4 GPU. Adding roughly `43,000` non-planar covariate $k$-NN edges breaks Queen contiguity planarity and increases sparse Cholesky fill-in roughly 10x relative to plain BYM2.
+
+Core sparse R baselines and Glasgow runs executed locally on a 4-thread Intel Core i5-3427U (`7.1 GiB` RAM, capped at 3 threads). Heavy England XGB-BYM2, NB-GATv2, GATv2-BYM2, and `bigDM` runs used a Kaggle GPU session (4 vCPUs, 31 GiB RAM, Tesla T4 GPU).
+
+---
+
+## Recommended extensions {#sec-extensions}
+
+Extending the same evaluation protocol to Knorr-Held space-time interactions (`Type I-IV`), `CARBayesST`, and spatiotemporal `bigDM` would test whether cross-family pooling holds when forecasting future epidemic waves as well as unseen regions.
+
+Pairing XGB-BYM2 with overlapping `bigDM` regional partitions ($k = 1$) could capture the London-to-South-West spatial SD heterogeneity seen in @fig-en-bigdm while keeping CPU runtimes within minutes.
+
+Replicating the analysis on rare-cancer incidence and non-UK administrative geographies would test whether the narrow `0.3%` to `1.6%` single-model gap holds beyond UK respiratory mortality.
+
+---
+
+## Reproducibility {#sec-repro}
+
+The global seed is locked to `20261229L` across R (`set.seed`), `spatialsample`, `ranger`, `xgboost`, `INLA`, `CARBayes`, `numpy`, and `torch`. Formal hypothesis tests and chapter-level visuals come from `R/11_monograph_stats_and_charts.R`, and `quarto render` rebuilds this book into `docs/`. Heavy binary `.rds` artifacts stay out of Git via `.gitignore`, while compact scorecards (`outputs/metrics/`) and publication figures (`outputs/figures/`) remain versioned for inspection.
+
+---
+
+## Closing statement {#sec-closing}
+
+When topology is audited, leakage is closed, assumptions are tested formally, and extrapolation is measured honestly across whole regions, no single model family wins everything. A zero-parameter equal pool combining BYM2, SPAR-Forest, and XGB-BYM2 delivers the strongest accuracy, calibration, and exceedance skill on both datasets.
+
+## Citation
+
+> Olande, C. (2026). *Small-Area Disease Risk Dynamics: Classical, Bayesian, Machine Learning, and Graph Models for Public Health*. GitHub. https://github.com/Chrisolande/small-area-disease-risk-dynamics

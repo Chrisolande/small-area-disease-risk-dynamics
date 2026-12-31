@@ -1,0 +1,94 @@
+project:
+  type: book
+  output-dir: docs
+
+book:
+  title: "Small-Area Disease Risk Dynamics"
+  subtitle: "Classical, Bayesian, Machine Learning, and Graph Models for Public Health"
+  author: "Chris Olande"
+  date: today
+  description: >
+    A comparative statistical analysis of small-area disease counts across
+    Greater Glasgow (N = 271) and England MSOA COVID-19 Wave 1 mortality (N = 6,791),
+    combining spatial econometrics, Bayesian hierarchical models, spatial ML,
+    graph neural networks, and zero-parameter pooling.
+
+  repo-url: https://github.com/Chrisolande/small-area-disease-risk-dynamics
+  repo-actions: [source, issue]
+
+  page-navigation: true
+  back-to-top-navigation: true
+  bread-crumbs: true
+
+  sidebar:
+    style: "docked"
+    background: light
+    search: true
+    collapse-level: 1
+
+  chapters:
+    - index.qmd
+    - chapters/01-intro.qmd
+    - part: "Data & Diagnostics"
+      chapters:
+        - chapters/02-data-and-weights.qmd
+        - chapters/03-sensitivity.qmd
+        - chapters/04-eda.qmd
+    - part: "Representation & Modelling"
+      chapters:
+        - chapters/05-spatial-features.qmd
+        - chapters/06-modeling.qmd
+    - part: "Evaluation & Synthesis"
+      chapters:
+        - chapters/07-evaluation.qmd
+        - chapters/08-model-selection.qmd
+    - chapters/09-conclusion.qmd
+
+execute:
+  warning: false
+  message: false
+  echo: true
+  freeze: auto
+  daemon: false
+
+knitr:
+  opts_chunk:
+    comment: "#>"
+    fig.align: "center"
+    out.width: "100%"
+
+format:
+  html:
+    theme:
+      light: [cosmo, custom.scss]
+      dark: [darkly, custom-dark.scss]
+    highlight-style: github
+
+    toc: true
+    toc-depth: 3
+    toc-location: right
+    toc-title: "On this page"
+    smooth-scroll: true
+
+    code-fold: true
+    code-tools: true
+    code-copy: true
+    code-line-numbers: true
+    code-overflow: wrap
+    code-summary: "Show the code"
+    code-block-bg: true
+    code-block-border-left: "#0d6efd"
+
+    fig-align: center
+    fig-cap-location: bottom
+    fig-dpi: 300
+    fig-width: 9
+    fig-height: 5.5
+
+    number-sections: true
+    number-depth: 3
+
+    link-external-icon: true
+    link-external-newwindow: true
+
+    page-layout: article

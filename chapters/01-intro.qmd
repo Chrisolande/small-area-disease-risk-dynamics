@@ -1,0 +1,93 @@
+# Introduction {#sec-intro}
+
+Small-area disease mapping runs into two stubborn problems: counts are small and borders are arbitrary. A rural neighborhood can jump from a low rate to an extreme one after one extra death, and neighboring areas share poverty, housing, pollution, and healthcare access that ignore administrative lines. Treating polygons as independent rows produces biased risk estimates, overly narrow standard errors, and bad targeting.
+
+This report compares five modeling families on real UK disease counts under the same cross-validation splits, train-only preprocessing, and evaluation rules. Each chapter responds to findings from the previous one, moving from polygon topology and sensitivity checks through spatial representation, progressive modeling, formal hypothesis tests, and practical selection.
+
+---
+
+## Why standard models fail {#sec-pathology}
+
+For areas $i = 1, \dots, N$ with observed counts $Y_i$ and indirectly standardized expected counts $E_i > 0$, the raw Standardized Mortality or Morbidity Ratio is $\text{SMR}_i = Y_i / E_i$, with Poisson variance $\theta_i / E_i$. Four properties break naive regression here.
+
+Where $E_i$ is small, raw SMRs swing widely. In rural English MSOAs, $E_i$ drops to 0.73, so one extra death shifts the SMR by 1.37. A map of unsmoothed ratios mostly shows low population size instead of high disease risk.
+
+Unmeasured risk factors also spill across boundaries. Housing stock, epidemic seeding waves, primary care pressure, and occupational mix create positive spatial autocorrelation in residuals. Non-spatial models underestimate uncertainty and overstate covariate precision.
+
+Real count variance usually exceeds the mean too. On England MSOA COVID-19 mortality, a Poisson GLM has Pearson dispersion 3.11 and expects only 40.8 zero-count areas when 195 exist (AIC 43,837). Switching to a Negative Binomial GLM drops dispersion to 1.06, expects 198 zeros, and cuts AIC by 5,841 points to 37,996. Models that ignore this extra variance produce 95% intervals that cover well under 95% of observations.
+
+Finally, random $K$-fold splits leave test polygons sitting beside training polygons. Flexible tree and graph models interpolate from adjacent outcomes and look stronger than they are, inflating apparent accuracy and reordering which model wins when predicting a whole held-out region (Schratz et al., 2018).
+
+---
+
+## Why simulation gains shrink on real data {#sec-synthetic-gap}
+
+Recent spatial machine learning and graph neural network studies often report 21% to 83% gains over BYM2. Those margins usually come from synthetic setups built around the exact mechanism a method exploits, such as sharp nonlinear interactions or tight covariate-space clusters.
+
+Real mortality counts are smoother, noisier, and heavily confounded across space. On England MSOA COVID-19 mortality, single-model improvements over BYM2 compress to roughly 0.3% to 1.6%. Running every model family on the same real datasets separates out-of-region skill from synthetic home-field advantage.
+
+---
+
+## Report structure {#sec-structure}
+
+Each chapter answers a specific empirical question raised by the one before it (@tbl-structure).
+
+```{r}
+#| label: tbl-structure
+#| tbl-cap: "Chapter structure and analytical progression."
+source("../R/report_helpers.R")
+
+tibble::tibble(
+  Chapter = c(
+    "2: Datasets and Spatial Weights",
+    "3: Sensitivity and Zero-Leakage",
+    "4: Exploratory Spatial Analysis",
+    "5: Spatial Representation",
+    "6: Progressive Modeling",
+    "7: Diagnostics and Calibration",
+    "8: Model Selection and Comparison",
+    "9: Conclusion and Decision Guide"
+  ),
+  Focus = c(
+    "Dataset profile (Glasgow vs. England MSOA), expected-count sparsity, CRS, island bridges, and locked CV folds.",
+    "Overdispersion tests, zero-count calibration, collinearity (VIF) explosion with spatial lags, and graph sensitivity.",
+    "Global Moran's I, FDR-corrected LISA and Gi* cluster atlases, and Anselin robust LM tests (SAR vs. SEM).",
+    "Sparse spatial operators across model families, matrix-free MESF eigenvalues, and continuous covariate graph C*.",
+    "Step-by-step models from Poisson GLM through BYM2, regional bigDM, tree-CAR hybrids, GNNs, and 3-model pooling.",
+    "Paired tests, residual Moran's I, RQR uniformity, binomial coverage tests, WIS, ROC AUC tests, and regional maps.",
+    "Full scorecards, Spearman/Kendall rank-reversal tests, Pareto frontier, compute scaling, and empirical consistency.",
+    "Headline findings, winning summary table, practical model guide, limitations, extensions, and reproducibility."
+  )
+) |>
+  gt::gt() |>
+  style_gt_pub(title = "Organization of the Report")
+```
+
+In @tbl-structure, data diagnostics come before feature design, feature design comes before modeling, and formal hypothesis tests back the comparisons instead of relying on visual impressions alone.
+
+---
+
+## Research questions {#sec-objectives}
+
+Do real disease counts violate pure Poisson variance, and what breaks when they do? @sec-sensitivity evaluates overdispersion and zero-count calibration across Poisson GLM, Negative Binomial GLM, and BYM2. @sec-evaluation then runs exact binomial coverage tests against nominal 95% to measure how variance misspecification affects interval reliability.
+
+How strongly does random CV flatter flexible models and reorder rankings? @sec-data locks matched random 5-fold and contiguous spatial CV splits across both datasets. @sec-selection uses Spearman's $\rho$ and Kendall's $\tau$ rank tests to quantify the optimism gap and rank reversals between interpolation and extrapolation.
+
+Which spatial mechanism dominates each dataset? @sec-eda pairs global and FDR-corrected local clustering tests with Anselin's robust Lagrange Multiplier tests to tell spillover lag (`SAR`) apart from omitted-confounder error (`SEM`) before fitting downstream models.
+
+How can five distinct modeling families share one graph without dense-matrix bottlenecks? A dense $6{,}791 \times 6{,}791$ matrix uses 369 MB of RAM and breaks CPU-only MCMC. @sec-features builds sparse operators and matrix-free spatial eigenvectors, and @sec-modeling compares runtime scaling for `R-INLA`, `CARBayes`, `bigDM`, and PyTorch from $N = 271$ to $N = 6{,}791$.
+
+When does combining structurally diverse models beat every single estimator? @sec-modeling progresses from simple baselines to a zero-parameter 3-Model Log-Linear Pool, and @sec-evaluation tests paired deviance and exceedance AUC differences with Wilcoxon signed-rank, bootstrap, and ROC tests.
+
+---
+
+## Shared evaluation criteria {#sec-protocol}
+
+Every model saves the same standardized out-of-fold prediction table (`id`, `fold`, `y_obs`, `E_obs`, `mu_hat`, `rr_hat`, `lo95`, `hi95`, `exceed_125`, `runtime_sec`, `peak_ram_mb`). Scoring covers six criteria:
+
+1. Proper count accuracy: mean Poisson deviance and Poisson log-score.
+2. Point error: count RMSE, count MAE, and $E$-weighted relative risk RMSE.
+3. Public-health targeting: top-10% hotspot `Precision@10%` and `Jaccard` overlap, plus $P(\text{RR} > 1.25)$ exceedance AUC, Brier Score, and Brier Skill Score.
+4. Residual independence: out-of-fold Pearson residual Global Moran's $I$ (999 permutations) on `W_queen` and `W_knn6`.
+5. Uncertainty calibration: empirical 95% coverage (tested against nominal 0.95 via exact binomial test), mean interval width (`MIW95`), Weighted Interval Score (`WIS95`), and leave-one-fold-out split-conformal intervals.
+6. Computational cost: wall-clock seconds and peak RSS (MB), keeping CPU-only runs separate from Tesla T4 GPU runs.

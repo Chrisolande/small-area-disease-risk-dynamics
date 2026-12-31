@@ -1,0 +1,26 @@
+# Private / internal project docs (never push to public GitHub)
+AGENTS.md
+literature/
+anchor_repros/
+report/
+
+# Raw & processed datasets / large binaries
+data/raw/
+data/processed/*.rds
+outputs/predictions/
+
+# Isolated Python venv & caches
+.venv-dl/
+__pycache__/
+*.pyc
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.html
+!docs/**/*.html
+_freeze/
+.quarto/
+.DS_Store
+/.quarto/
+**/*.quarto_ipynb

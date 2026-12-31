@@ -1,0 +1,2974 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A comparative statistical analysis of small-area disease counts across Greater Glasgow (N = 271) and England MSOA COVID-19 Wave 1 mortality (N = 6,791), combining spatial econometrics, Bayesian hierarchical models, spatial ML, graph neural networks, and zero-parameter pooling.">
+
+<title>4&nbsp; Exploratory Spatial Data Analysis – Small-Area Disease Risk Dynamics</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/05-spatial-features.html" rel="next">
+<link href="../chapters/03-sensitivity.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e85b76cd68536e867d670f1a07fe0560.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-862f1822ce85f23b203b30d5ae5a246b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e85b76cd68536e867d670f1a07fe0560.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-dba370782ab8241ac431a244e6391d6b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-766ee52e0034e73752c9128fd291b4fa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-dba370782ab8241ac431a244e6391d6b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/02-data-and-weights.html">Data &amp; Diagnostics</a></li><li class="breadcrumb-item"><a href="../chapters/04-eda.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Spatial Data Analysis</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Small-Area Disease Risk Dynamics</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/Chrisolande/spatial-disease-benchmark" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Modeling Spatial Disease Risk Across Scales</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Data &amp; Diagnostics</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-data-and-weights.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Datasets and Spatial Weights</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-sensitivity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Design Sensitivity and Zero-Leakage Protocol</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-eda.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Spatial Data Analysis</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Representation &amp; Modelling</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-spatial-features.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Spatial Representation Across Model Families</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-modeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Progressive Model Construction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Evaluation &amp; Synthesis</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Diagnostics, Calibration, and Failure Modes</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-model-selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Model Selection, Scaling, and Empirical Consistency</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Conclusion and Practical Decision Guide</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#sec-eda-shrinkage" id="toc-sec-eda-shrinkage" class="nav-link active" data-scroll-target="#sec-eda-shrinkage"><span class="header-section-number">4.1</span> Small-number instability and Empirical Bayes shrinkage</a></li>
+  <li><a href="#sec-eda-cor" id="toc-sec-eda-cor" class="nav-link" data-scroll-target="#sec-eda-cor"><span class="header-section-number">4.2</span> Covariate correlations</a></li>
+  <li><a href="#sec-eda-gradients" id="toc-sec-eda-gradients" class="nav-link" data-scroll-target="#sec-eda-gradients"><span class="header-section-number">4.3</span> Regional and urban-rural risk gradients</a></li>
+  <li><a href="#sec-eda-global" id="toc-sec-eda-global" class="nav-link" data-scroll-target="#sec-eda-global"><span class="header-section-number">4.4</span> Global autocorrelation and Moran scatterplots</a></li>
+  <li><a href="#sec-eda-maps" id="toc-sec-eda-maps" class="nav-link" data-scroll-target="#sec-eda-maps"><span class="header-section-number">4.5</span> Local cluster atlases</a></li>
+  <li><a href="#sec-eda-lm" id="toc-sec-eda-lm" class="nav-link" data-scroll-target="#sec-eda-lm"><span class="header-section-number">4.6</span> Anselin robust Lagrange Multiplier tests</a></li>
+  <li><a href="#sec-eda-summary" id="toc-sec-eda-summary" class="nav-link" data-scroll-target="#sec-eda-summary"><span class="header-section-number">4.7</span> Summary and modeling implications</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/blob/main/chapters/04-eda.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/02-data-and-weights.html">Data &amp; Diagnostics</a></li><li class="breadcrumb-item"><a href="../chapters/04-eda.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Spatial Data Analysis</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span id="sec-eda" class="quarto-section-identifier"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Spatial Data Analysis</span></span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<blockquote class="blockquote">
+<p><strong>Chapter Context.</strong> <a href="03-sensitivity.html" class="quarto-xref"><span>Chapter 3</span></a> found severe overdispersion under non-spatial Poisson regression and extreme collinearity once spatial covariate lags enter linear models. This chapter explores the target distribution, Empirical Bayes shrinkage, covariate correlations, regional and urban-rural gradients, global Moran’s <span class="math inline">\(I\)</span> scatterplots, FDR-corrected cluster maps, and Anselin’s robust Lagrange Multiplier tests before moving to feature design and modeling.</p>
+</blockquote>
+<section id="sec-eda-shrinkage" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="sec-eda-shrinkage"><span class="header-section-number">4.1</span> Small-number instability and Empirical Bayes shrinkage</h2>
+<p>Raw SMRs (<span class="math inline">\(Y_i / E_i\)</span>) fluctuate violently where expected counts are small. Before testing spatial clustering, <a href="#fig-ch4-funnel" class="quarto-xref">Figure&nbsp;<span>4.1</span></a> compares raw SMRs against Empirical Bayes (EB) smoothed SMRs across expected count <span class="math inline">\(E_i\)</span> on a log10 scale.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"ch4_target_smr_vs_eb.png"</span>)) {</span>
+<span id="cb1-2"><a href="#cb1-2"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"ch4_target_smr_vs_eb.png"</span>))</span>
+<span id="cb1-3"><a href="#cb1-3"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-ch4-funnel" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch4-funnel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../outputs/figures/ch4_target_smr_vs_eb.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch4-funnel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.1: Poisson 95% and 99.8% control-limit funnels around RR = 1.0 with Empirical Bayes shrinkage arrows pulling extreme raw SMRs inward. Sparse English MSOAs dominate the high-variance left tail.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In Greater Glasgow (<a href="#fig-ch4-funnel" class="quarto-xref">Figure&nbsp;<span>4.1</span></a>), every zone has <span class="math inline">\(E_i \ge 47.6\)</span>, so raw and EB-smoothed ratios stay close together. On England, the top-right panel forms a classic variance funnel: ratios swing above 3.0 and down to 0.0 almost exclusively on the left side where <span class="math inline">\(E_i\)</span> is low. Mapping raw SMRs would send public-health attention toward small rural denominators instead of high-risk areas. EB shrinkage trims that noise while leaving high-<span class="math inline">\(E\)</span> urban centers nearly untouched.</p>
+<hr>
+</section>
+<section id="sec-eda-cor" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="sec-eda-cor"><span class="header-section-number">4.2</span> Covariate correlations</h2>
+<p>Because disease counts and risk ratios are skewed, <a href="#fig-ch4-cor" class="quarto-xref">Figure&nbsp;<span>4.2</span></a> uses Spearman rank correlation across raw counts, EB-SMR, and continuous covariates for both datasets.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"ch4_covariate_correlations.png"</span>)) {</span>
+<span id="cb2-2"><a href="#cb2-2"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"ch4_covariate_correlations.png"</span>))</span>
+<span id="cb2-3"><a href="#cb2-3"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-ch4-cor" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch4-cor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../outputs/figures/ch4_covariate_correlations.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch4-cor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.2: Split-triangle Spearman correlation matrices: sized bubbles in the lower triangle and exact rho values with significance stars in the upper triangle.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In Glasgow (<a href="#fig-ch4-cor" class="quarto-xref">Figure&nbsp;<span>4.2</span></a>), deprivation (<code>jsa</code>) correlates strongly with EB-SMR and negatively with house price (<code>price</code>). In England, isolation (<code>isol</code>), household density (<code>hdd</code>), and air quality (<code>airq</code>) move together closely enough that unpenalized regressions will fight collinearity once spatial lags are added (matching the <code>VIF &gt; 120</code> jump on <code>airq</code> seen in <a href="03-sensitivity.html#sec-vif" class="quarto-xref"><span>Section 3.3</span></a>). The weaker pairwise correlations on England also warn against expecting covariates alone to explain national mortality patterns.</p>
+<hr>
+</section>
+<section id="sec-eda-gradients" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="sec-eda-gradients"><span class="header-section-number">4.3</span> Regional and urban-rural risk gradients</h2>
+<p><a href="#fig-ch4-strat" class="quarto-xref">Figure&nbsp;<span>4.3</span></a> breaks England EB-SMR down across all nine official ONS regions and all eight <code>urban_rural</code> classes.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"ch4_england_urban_rural_regions.png"</span>)) {</span>
+<span id="cb3-2"><a href="#cb3-2"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"ch4_england_urban_rural_regions.png"</span>))</span>
+<span id="cb3-3"><a href="#cb3-3"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-ch4-strat" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch4-strat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../outputs/figures/ch4_england_urban_rural_regions.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch4-strat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.3: Gradient ridgeline densities of England EB-SMR with median dots and 50%/90% quantile bars across official ONS regions (left) and urban-rural classes (right). Dashed line marks RR = 1.0.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Two patterns jump out from <a href="#fig-ch4-strat" class="quarto-xref">Figure&nbsp;<span>4.3</span></a>. First, mortality risk shifts systematically across regions: median risk sits well above the national baseline in dense metropolitan regions such as London and the North West and drops well below it in the South West. Second, risk rises monotonically from sparse rural villages into major urban conurbations. Because <code>Region</code> labels stay excluded from every model matrix, Leave-Region-Out CV tests whether covariates and urban-rural class alone can predict those regional shifts without peeking at neighboring outcomes.</p>
+<hr>
+</section>
+<section id="sec-eda-global" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="sec-eda-global"><span class="header-section-number">4.4</span> Global autocorrelation and Moran scatterplots</h2>
+<p>To test whether spatial clustering survives both EB shrinkage and covariate adjustment, <a href="#tbl-eda-summary" class="quarto-xref">Table&nbsp;<span>4.1</span></a> reports Global Moran’s <span class="math inline">\(I\)</span> (999 conditional permutations) alongside FDR-corrected cluster counts (<code>FDR &lt; 0.05</code>).</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1"></a>eda_rows <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb4-2"><a href="#cb4-2"></a><span class="cf">for</span> (pair <span class="cf">in</span> <span class="fu">list</span>(<span class="fu">list</span>(<span class="st">"Greater Glasgow (N=271)"</span>, glasgow_eda), <span class="fu">list</span>(<span class="st">"England MSOA (N=6,791)"</span>, england_eda))) {</span>
+<span id="cb4-3"><a href="#cb4-3"></a>  nm <span class="ot">&lt;-</span> pair[[<span class="dv">1</span>]]</span>
+<span id="cb4-4"><a href="#cb4-4"></a>  eda_obj <span class="ot">&lt;-</span> pair[[<span class="dv">2</span>]]</span>
+<span id="cb4-5"><a href="#cb4-5"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(eda_obj)) {</span>
+<span id="cb4-6"><a href="#cb4-6"></a>    eda_rows[[<span class="fu">length</span>(eda_rows) <span class="sc">+</span> <span class="dv">1</span>]] <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb4-7"><a href="#cb4-7"></a>      <span class="at">Dataset =</span> nm,</span>
+<span id="cb4-8"><a href="#cb4-8"></a>      <span class="st">`</span><span class="at">Moran I (SMR)</span><span class="st">`</span> <span class="ot">=</span> eda_obj<span class="sc">$</span>moran_smr<span class="sc">$</span>statistic,</span>
+<span id="cb4-9"><a href="#cb4-9"></a>      <span class="st">`</span><span class="at">Moran I (EB-SMR)</span><span class="st">`</span> <span class="ot">=</span> eda_obj<span class="sc">$</span>moran_eb<span class="sc">$</span>statistic,</span>
+<span id="cb4-10"><a href="#cb4-10"></a>      <span class="st">`</span><span class="at">Moran I (OLS resid)</span><span class="st">`</span> <span class="ot">=</span> eda_obj<span class="sc">$</span>ols_resid_moran<span class="sc">$</span>statistic,</span>
+<span id="cb4-11"><a href="#cb4-11"></a>      <span class="st">`</span><span class="at">LISA FDR&lt;0.05</span><span class="st">`</span> <span class="ot">=</span> eda_obj<span class="sc">$</span>lisa_sig_n,</span>
+<span id="cb4-12"><a href="#cb4-12"></a>      <span class="st">`</span><span class="at">Gi* Hot</span><span class="st">`</span> <span class="ot">=</span> eda_obj<span class="sc">$</span>gi_hot_n,</span>
+<span id="cb4-13"><a href="#cb4-13"></a>      <span class="st">`</span><span class="at">Gi* Cold</span><span class="st">`</span> <span class="ot">=</span> eda_obj<span class="sc">$</span>gi_cold_n,</span>
+<span id="cb4-14"><a href="#cb4-14"></a>      <span class="st">`</span><span class="at">SAR rho</span><span class="st">`</span> <span class="ot">=</span> eda_obj<span class="sc">$</span>sar_rho</span>
+<span id="cb4-15"><a href="#cb4-15"></a>    )</span>
+<span id="cb4-16"><a href="#cb4-16"></a>  }</span>
+<span id="cb4-17"><a href="#cb4-17"></a>}</span>
+<span id="cb4-18"><a href="#cb4-18"></a>dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(eda_rows) <span class="sc">|&gt;</span></span>
+<span id="cb4-19"><a href="#cb4-19"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb4-20"><a href="#cb4-20"></a>  gt<span class="sc">::</span><span class="fu">fmt_number</span>(<span class="at">columns =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">Moran I (SMR)</span><span class="st">`</span>, <span class="st">`</span><span class="at">Moran I (EB-SMR)</span><span class="st">`</span>, <span class="st">`</span><span class="at">Moran I (OLS resid)</span><span class="st">`</span>, <span class="st">`</span><span class="at">SAR rho</span><span class="st">`</span>), <span class="at">decimals =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-21"><a href="#cb4-21"></a>  gt<span class="sc">::</span><span class="fu">fmt_number</span>(<span class="at">columns =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">LISA FDR&lt;0.05</span><span class="st">`</span>, <span class="st">`</span><span class="at">Gi* Hot</span><span class="st">`</span>, <span class="st">`</span><span class="at">Gi* Cold</span><span class="st">`</span>), <span class="at">decimals =</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-22"><a href="#cb4-22"></a>  <span class="fu">style_gt_pub</span>(</span>
+<span id="cb4-23"><a href="#cb4-23"></a>    <span class="at">title =</span> <span class="st">"Global and Local Spatial Dependence Summary (999 Permutations)"</span>,</span>
+<span id="cb4-24"><a href="#cb4-24"></a>    <span class="at">subtitle =</span> <span class="st">"Multiple testing controlled with Benjamini-Hochberg FDR &lt; 0.05"</span></span>
+<span id="cb4-25"><a href="#cb4-25"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-eda-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-eda-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4.1: Global Moran’s I, FDR-corrected local cluster counts, and fitted SAR parameter across both datasets.
+</figcaption>
+<div aria-describedby="tbl-eda-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="ygrfwlrxdy" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#ygrfwlrxdy table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#ygrfwlrxdy thead, #ygrfwlrxdy tbody, #ygrfwlrxdy tfoot, #ygrfwlrxdy tr, #ygrfwlrxdy td, #ygrfwlrxdy th {
+  border-style: none;
+}
+
+#ygrfwlrxdy p {
+  margin: 0;
+  padding: 0;
+}
+
+#ygrfwlrxdy .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 13px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: 100%;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#ygrfwlrxdy .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#ygrfwlrxdy .gt_title {
+  color: #333333;
+  font-size: 15px;
+  font-weight: bold;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#ygrfwlrxdy .gt_subtitle {
+  color: #333333;
+  font-size: 12px;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#ygrfwlrxdy .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#ygrfwlrxdy .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ygrfwlrxdy .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #1B365D;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#ygrfwlrxdy .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#ygrfwlrxdy .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#ygrfwlrxdy .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#ygrfwlrxdy .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#ygrfwlrxdy .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #1B365D;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#ygrfwlrxdy .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#ygrfwlrxdy .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#ygrfwlrxdy .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#ygrfwlrxdy .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#ygrfwlrxdy .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#ygrfwlrxdy .gt_row {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#ygrfwlrxdy .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ygrfwlrxdy .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#ygrfwlrxdy .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#ygrfwlrxdy .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#ygrfwlrxdy .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ygrfwlrxdy .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#ygrfwlrxdy .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#ygrfwlrxdy .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ygrfwlrxdy .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ygrfwlrxdy .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#ygrfwlrxdy .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ygrfwlrxdy .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#ygrfwlrxdy .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#ygrfwlrxdy .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#ygrfwlrxdy .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ygrfwlrxdy .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#ygrfwlrxdy .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#ygrfwlrxdy .gt_left {
+  text-align: left;
+}
+
+#ygrfwlrxdy .gt_center {
+  text-align: center;
+}
+
+#ygrfwlrxdy .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#ygrfwlrxdy .gt_font_normal {
+  font-weight: normal;
+}
+
+#ygrfwlrxdy .gt_font_bold {
+  font-weight: bold;
+}
+
+#ygrfwlrxdy .gt_font_italic {
+  font-style: italic;
+}
+
+#ygrfwlrxdy .gt_super {
+  font-size: 65%;
+}
+
+#ygrfwlrxdy .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#ygrfwlrxdy .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#ygrfwlrxdy .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#ygrfwlrxdy .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#ygrfwlrxdy .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#ygrfwlrxdy .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#ygrfwlrxdy .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#ygrfwlrxdy .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#ygrfwlrxdy div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_heading header">
+<td colspan="8" class="gt_heading gt_title gt_font_normal">Global and Local Spatial Dependence Summary (999 Permutations)</td>
+</tr>
+<tr class="gt_heading even">
+<td colspan="8" class="gt_heading gt_subtitle gt_font_normal gt_bottom_border">Multiple testing controlled with Benjamini-Hochberg FDR &lt; 0.05</td>
+</tr>
+<tr class="gt_col_headings header">
+<th id="Dataset" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Dataset</th>
+<th id="Moran-I-(SMR)" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Moran I (SMR)</th>
+<th id="Moran-I-(EB-SMR)" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Moran I (EB-SMR)</th>
+<th id="Moran-I-(OLS-resid)" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Moran I (OLS resid)</th>
+<th id="LISA-FDR<0.05" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">LISA FDR&lt;0.05</th>
+<th id="Gi*-Hot" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Gi* Hot</th>
+<th id="Gi*-Cold" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Gi* Cold</th>
+<th id="SAR-rho" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">SAR rho</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="Dataset">Greater Glasgow (N=271)</td>
+<td class="gt_row gt_right" headers="Moran-I-(SMR)">0.464</td>
+<td class="gt_row gt_right" headers="Moran-I-(EB-SMR)">0.465</td>
+<td class="gt_row gt_right" headers="Moran-I-(OLS-resid)">0.115</td>
+<td class="gt_row gt_right" headers="LISA-FDR<0.05">12</td>
+<td class="gt_row gt_right" headers="Gi*-Hot">4</td>
+<td class="gt_row gt_right" headers="Gi*-Cold">10</td>
+<td class="gt_row gt_right" headers="SAR-rho">0.281</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Dataset">England MSOA (N=6,791)</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(SMR)">0.321</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(EB-SMR)">0.321</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(OLS-resid)">0.252</td>
+<td class="gt_row gt_right gt_striped" headers="LISA-FDR<0.05">349</td>
+<td class="gt_row gt_right gt_striped" headers="Gi*-Hot">51</td>
+<td class="gt_row gt_right gt_striped" headers="Gi*-Cold">302</td>
+<td class="gt_row gt_right gt_striped" headers="SAR-rho">0.404</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"ch4_moran_scatterplots.png"</span>)) {</span>
+<span id="cb5-2"><a href="#cb5-2"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"ch4_moran_scatterplots.png"</span>))</span>
+<span id="cb5-3"><a href="#cb5-3"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-ch4-moran" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch4-moran-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../outputs/figures/ch4_moran_scatterplots.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch4-moran-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.4: Density-contoured Moran scatterplots plotting standardized EB-SMR against its Queen spatial lag (W·z), with marginal rugs, 95% CI slope ribbon, and FDR-corrected LISA quadrant badges.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In both datasets (<a href="#tbl-eda-summary" class="quarto-xref">Table&nbsp;<span>4.1</span></a>, <a href="#fig-ch4-moran" class="quarto-xref">Figure&nbsp;<span>4.4</span></a>), the regression slope is steeply positive and Moran’s <span class="math inline">\(I\)</span> stays positive even after fitting OLS covariates. Most significant points fall in the upper-right (High-High) and lower-left (Low-Low) quadrants, with very few spatial outliers (High-Low or Low-High). Non-spatial regression therefore leaves correlated error blocks across neighboring areas and understates uncertainty on covariate slopes.</p>
+<hr>
+</section>
+<section id="sec-eda-maps" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="sec-eda-maps"><span class="header-section-number">4.5</span> Local cluster atlases</h2>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="" aria-current="page">Greater Glasgow</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">England MSOA</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"glasgow_fig6_eda_clusters.png"</span>)) {</span>
+<span id="cb6-2"><a href="#cb6-2"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"glasgow_fig6_eda_clusters.png"</span>))</span>
+<span id="cb6-3"><a href="#cb6-3"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-gl-eda" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-gl-eda-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../outputs/figures/glasgow_fig6_eda_clusters.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gl-eda-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.5: Greater Glasgow (2010, N = 271): Empirical Bayes SMR, FDR-corrected Local Moran’s I clusters, and Getis-Ord Gi* hot/coldspots.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"england_fig6_eda_clusters.png"</span>)) {</span>
+<span id="cb7-2"><a href="#cb7-2"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"england_fig6_eda_clusters.png"</span>))</span>
+<span id="cb7-3"><a href="#cb7-3"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-en-eda" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-en-eda-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../outputs/figures/england_fig6_eda_clusters.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-en-eda-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.6: England MSOA COVID-19 Wave 1 (2020, N = 6,791): Empirical Bayes SMR, FDR-corrected LISA (all four quadrants populated), and Getis-Ord Gi* intensity.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>On Glasgow (<a href="#fig-gl-eda" class="quarto-xref">Figure&nbsp;<span>4.5</span></a>), contiguous respiratory risk pockets persist after EB smoothing and FDR control. On England (<a href="#fig-en-eda" class="quarto-xref">Figure&nbsp;<span>4.6</span></a>), all four LISA quadrants appear, led by broad metropolitan hotspots and extensive rural coldspots. Those large multi-county clusters explain why random 5-fold CV flatters flexible models: holding out isolated polygons inside a cluster lets them borrow nearby outcomes rather than predicting an unseen region.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1"></a>quad_rows <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb8-2"><a href="#cb8-2"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(glasgow_eda)) {</span>
+<span id="cb8-3"><a href="#cb8-3"></a>  quad_rows[[<span class="dv">1</span>]] <span class="ot">&lt;-</span> glasgow_eda<span class="sc">$</span>eda_tbl <span class="sc">|&gt;</span></span>
+<span id="cb8-4"><a href="#cb8-4"></a>    dplyr<span class="sc">::</span><span class="fu">filter</span>(lisa_sig) <span class="sc">|&gt;</span></span>
+<span id="cb8-5"><a href="#cb8-5"></a>    dplyr<span class="sc">::</span><span class="fu">count</span>(lisa_quad, <span class="at">name =</span> <span class="st">"n"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb8-6"><a href="#cb8-6"></a>    dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">Dataset =</span> <span class="st">"Glasgow (N=271)"</span>)</span>
+<span id="cb8-7"><a href="#cb8-7"></a>}</span>
+<span id="cb8-8"><a href="#cb8-8"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(england_eda) <span class="sc">&amp;&amp;</span> <span class="sc">!</span><span class="fu">is.null</span>(england_eda<span class="sc">$</span>lisa_sig_quads)) {</span>
+<span id="cb8-9"><a href="#cb8-9"></a>  quad_rows[[<span class="dv">2</span>]] <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">mutate</span>(england_eda<span class="sc">$</span>lisa_sig_quads, <span class="at">Dataset =</span> <span class="st">"England (N=6,791)"</span>)</span>
+<span id="cb8-10"><a href="#cb8-10"></a>}</span>
+<span id="cb8-11"><a href="#cb8-11"></a><span class="cf">if</span> (<span class="fu">length</span>(quad_rows) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb8-12"><a href="#cb8-12"></a>  dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(quad_rows) <span class="sc">|&gt;</span></span>
+<span id="cb8-13"><a href="#cb8-13"></a>    tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(<span class="at">names_from =</span> lisa_quad, <span class="at">values_from =</span> n, <span class="at">values_fill =</span> <span class="dv">0</span>L) <span class="sc">|&gt;</span></span>
+<span id="cb8-14"><a href="#cb8-14"></a>    gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb8-15"><a href="#cb8-15"></a>    <span class="fu">style_gt_pub</span>(<span class="at">title =</span> <span class="st">"FDR-Corrected LISA Quadrant Counts"</span>)</span>
+<span id="cb8-16"><a href="#cb8-16"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-lisa-quads" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lisa-quads-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4.2: FDR-corrected LISA quadrant breakdown across Greater Glasgow and England MSOAs (p_FDR &lt; 0.05).
+</figcaption>
+<div aria-describedby="tbl-lisa-quads-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="doctvnzkfd" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#doctvnzkfd table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#doctvnzkfd thead, #doctvnzkfd tbody, #doctvnzkfd tfoot, #doctvnzkfd tr, #doctvnzkfd td, #doctvnzkfd th {
+  border-style: none;
+}
+
+#doctvnzkfd p {
+  margin: 0;
+  padding: 0;
+}
+
+#doctvnzkfd .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 13px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: 100%;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#doctvnzkfd .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#doctvnzkfd .gt_title {
+  color: #333333;
+  font-size: 15px;
+  font-weight: bold;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#doctvnzkfd .gt_subtitle {
+  color: #333333;
+  font-size: 12px;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#doctvnzkfd .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#doctvnzkfd .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#doctvnzkfd .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #1B365D;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#doctvnzkfd .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#doctvnzkfd .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#doctvnzkfd .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#doctvnzkfd .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#doctvnzkfd .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #1B365D;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#doctvnzkfd .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#doctvnzkfd .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#doctvnzkfd .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#doctvnzkfd .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#doctvnzkfd .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#doctvnzkfd .gt_row {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#doctvnzkfd .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#doctvnzkfd .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#doctvnzkfd .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#doctvnzkfd .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#doctvnzkfd .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#doctvnzkfd .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#doctvnzkfd .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#doctvnzkfd .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#doctvnzkfd .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#doctvnzkfd .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#doctvnzkfd .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#doctvnzkfd .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#doctvnzkfd .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#doctvnzkfd .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#doctvnzkfd .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#doctvnzkfd .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#doctvnzkfd .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#doctvnzkfd .gt_left {
+  text-align: left;
+}
+
+#doctvnzkfd .gt_center {
+  text-align: center;
+}
+
+#doctvnzkfd .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#doctvnzkfd .gt_font_normal {
+  font-weight: normal;
+}
+
+#doctvnzkfd .gt_font_bold {
+  font-weight: bold;
+}
+
+#doctvnzkfd .gt_font_italic {
+  font-style: italic;
+}
+
+#doctvnzkfd .gt_super {
+  font-size: 65%;
+}
+
+#doctvnzkfd .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#doctvnzkfd .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#doctvnzkfd .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#doctvnzkfd .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#doctvnzkfd .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#doctvnzkfd .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#doctvnzkfd .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#doctvnzkfd .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#doctvnzkfd div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_heading header">
+<td colspan="5" class="gt_heading gt_title gt_font_normal gt_bottom_border">FDR-Corrected LISA Quadrant Counts</td>
+</tr>
+<tr class="gt_col_headings even">
+<th id="Dataset" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Dataset</th>
+<th id="High-High" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">High-High</th>
+<th id="Low-Low" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Low-Low</th>
+<th id="High-Low" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">High-Low</th>
+<th id="Low-High" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Low-High</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="Dataset">Glasgow (N=271)</td>
+<td class="gt_row gt_right" headers="High-High">3</td>
+<td class="gt_row gt_right" headers="Low-Low">9</td>
+<td class="gt_row gt_right" headers="High-Low">0</td>
+<td class="gt_row gt_right" headers="Low-High">0</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Dataset">England (N=6,791)</td>
+<td class="gt_row gt_right gt_striped" headers="High-High">46</td>
+<td class="gt_row gt_right gt_striped" headers="Low-Low">282</td>
+<td class="gt_row gt_right gt_striped" headers="High-Low">9</td>
+<td class="gt_row gt_right gt_striped" headers="Low-High">12</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p><a href="#tbl-lisa-quads" class="quarto-xref">Table&nbsp;<span>4.2</span></a> puts exact counts on the cluster maps: positive local autocorrelation dominates both cities and nations, which favors smoothing priors (<code>BYM2</code>, <code>Leroux CAR</code>) while leaving scattered spatial outliers for nonlinear hybrid models to capture.</p>
+<hr>
+</section>
+<section id="sec-eda-lm" class="level2" data-number="4.6">
+<h2 data-number="4.6" class="anchored" data-anchor-id="sec-eda-lm"><span class="header-section-number">4.6</span> Anselin robust Lagrange Multiplier tests</h2>
+<p>Standard LM tests (<code>RSerr</code>, <code>RSlag</code>) reject spatial randomness on both datasets. The robust tests (<code>adjRSerr</code>, <code>adjRSlag</code>), which adjust for the competing alternative, point in opposite directions (<a href="#tbl-lm-results" class="quarto-xref">Table&nbsp;<span>4.3</span></a>, <a href="#fig-ch4-lm" class="quarto-xref">Figure&nbsp;<span>4.7</span></a>).</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1"></a>extract_lm_tbl <span class="ot">&lt;-</span> <span class="cf">function</span>(eda_obj, label) {</span>
+<span id="cb9-2"><a href="#cb9-2"></a>  res <span class="ot">&lt;-</span> eda_obj<span class="sc">$</span>lm_tests<span class="sc">$</span>results</span>
+<span id="cb9-3"><a href="#cb9-3"></a>  tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb9-4"><a href="#cb9-4"></a>    <span class="at">Dataset =</span> label,</span>
+<span id="cb9-5"><a href="#cb9-5"></a>    <span class="at">Test =</span> <span class="fu">rownames</span>(res),</span>
+<span id="cb9-6"><a href="#cb9-6"></a>    <span class="at">Statistic =</span> <span class="fu">as.numeric</span>(res[, <span class="st">"statistic"</span>]),</span>
+<span id="cb9-7"><a href="#cb9-7"></a>    <span class="st">`</span><span class="at">p-value</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">ifelse</span>(res[, <span class="st">"p.value"</span>] <span class="sc">&lt;</span> <span class="fl">0.001</span>, <span class="st">"&lt; 0.001"</span>, <span class="fu">sprintf</span>(<span class="st">"%.4f"</span>, res[, <span class="st">"p.value"</span>]))</span>
+<span id="cb9-8"><a href="#cb9-8"></a>  )</span>
+<span id="cb9-9"><a href="#cb9-9"></a>}</span>
+<span id="cb9-10"><a href="#cb9-10"></a>dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(</span>
+<span id="cb9-11"><a href="#cb9-11"></a>  <span class="fu">extract_lm_tbl</span>(glasgow_eda, <span class="st">"Greater Glasgow (N=271)"</span>),</span>
+<span id="cb9-12"><a href="#cb9-12"></a>  <span class="fu">extract_lm_tbl</span>(england_eda, <span class="st">"England MSOA (N=6,791)"</span>)</span>
+<span id="cb9-13"><a href="#cb9-13"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb9-14"><a href="#cb9-14"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb9-15"><a href="#cb9-15"></a>  gt<span class="sc">::</span><span class="fu">fmt_number</span>(<span class="at">columns =</span> Statistic, <span class="at">decimals =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-16"><a href="#cb9-16"></a>  <span class="fu">style_gt_pub</span>(</span>
+<span id="cb9-17"><a href="#cb9-17"></a>    <span class="at">title =</span> <span class="st">"Anselin Lagrange Multiplier Tests (SAR vs. SEM)"</span>,</span>
+<span id="cb9-18"><a href="#cb9-18"></a>    <span class="at">subtitle =</span> <span class="st">"Robust tests isolate spatial lag from spatial error dependence"</span></span>
+<span id="cb9-19"><a href="#cb9-19"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-lm-results" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-lm-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;4.3: Standard and robust Anselin Lagrange Multiplier diagnostics on OLS residuals (df = 1).
+</figcaption>
+<div aria-describedby="tbl-lm-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="okhneawevj" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#okhneawevj table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#okhneawevj thead, #okhneawevj tbody, #okhneawevj tfoot, #okhneawevj tr, #okhneawevj td, #okhneawevj th {
+  border-style: none;
+}
+
+#okhneawevj p {
+  margin: 0;
+  padding: 0;
+}
+
+#okhneawevj .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 13px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: 100%;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#okhneawevj .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#okhneawevj .gt_title {
+  color: #333333;
+  font-size: 15px;
+  font-weight: bold;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#okhneawevj .gt_subtitle {
+  color: #333333;
+  font-size: 12px;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#okhneawevj .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#okhneawevj .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#okhneawevj .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #1B365D;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#okhneawevj .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#okhneawevj .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#okhneawevj .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#okhneawevj .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#okhneawevj .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #1B365D;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#okhneawevj .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#okhneawevj .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#okhneawevj .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#okhneawevj .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#okhneawevj .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#okhneawevj .gt_row {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#okhneawevj .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#okhneawevj .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#okhneawevj .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#okhneawevj .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#okhneawevj .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#okhneawevj .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#okhneawevj .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#okhneawevj .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#okhneawevj .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#okhneawevj .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#okhneawevj .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#okhneawevj .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#okhneawevj .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#okhneawevj .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#okhneawevj .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#okhneawevj .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#okhneawevj .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#okhneawevj .gt_left {
+  text-align: left;
+}
+
+#okhneawevj .gt_center {
+  text-align: center;
+}
+
+#okhneawevj .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#okhneawevj .gt_font_normal {
+  font-weight: normal;
+}
+
+#okhneawevj .gt_font_bold {
+  font-weight: bold;
+}
+
+#okhneawevj .gt_font_italic {
+  font-style: italic;
+}
+
+#okhneawevj .gt_super {
+  font-size: 65%;
+}
+
+#okhneawevj .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#okhneawevj .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#okhneawevj .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#okhneawevj .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#okhneawevj .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#okhneawevj .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#okhneawevj .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#okhneawevj .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#okhneawevj div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_heading header">
+<td colspan="4" class="gt_heading gt_title gt_font_normal">Anselin Lagrange Multiplier Tests (SAR vs. SEM)</td>
+</tr>
+<tr class="gt_heading even">
+<td colspan="4" class="gt_heading gt_subtitle gt_font_normal gt_bottom_border">Robust tests isolate spatial lag from spatial error dependence</td>
+</tr>
+<tr class="gt_col_headings header">
+<th id="Dataset" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Dataset</th>
+<th id="Test" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Test</th>
+<th id="Statistic" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Statistic</th>
+<th id="p-value" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">p-value</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="Dataset">Greater Glasgow (N=271)</td>
+<td class="gt_row gt_left" headers="Test">RSerr</td>
+<td class="gt_row gt_right" headers="Statistic">8.56</td>
+<td class="gt_row gt_left" headers="p-value">0.0034</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Dataset">Greater Glasgow (N=271)</td>
+<td class="gt_row gt_left gt_striped" headers="Test">RSlag</td>
+<td class="gt_row gt_right gt_striped" headers="Statistic">22.67</td>
+<td class="gt_row gt_left gt_striped" headers="p-value">&lt; 0.001</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Dataset">Greater Glasgow (N=271)</td>
+<td class="gt_row gt_left" headers="Test">adjRSerr</td>
+<td class="gt_row gt_right" headers="Statistic">0.11</td>
+<td class="gt_row gt_left" headers="p-value">0.7391</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Dataset">Greater Glasgow (N=271)</td>
+<td class="gt_row gt_left gt_striped" headers="Test">adjRSlag</td>
+<td class="gt_row gt_right gt_striped" headers="Statistic">14.22</td>
+<td class="gt_row gt_left gt_striped" headers="p-value">&lt; 0.001</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Dataset">England MSOA (N=6,791)</td>
+<td class="gt_row gt_left" headers="Test">RSerr</td>
+<td class="gt_row gt_right" headers="Statistic">1,063.80</td>
+<td class="gt_row gt_left" headers="p-value">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Dataset">England MSOA (N=6,791)</td>
+<td class="gt_row gt_left gt_striped" headers="Test">RSlag</td>
+<td class="gt_row gt_right gt_striped" headers="Statistic">1,019.73</td>
+<td class="gt_row gt_left gt_striped" headers="p-value">&lt; 0.001</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Dataset">England MSOA (N=6,791)</td>
+<td class="gt_row gt_left" headers="Test">adjRSerr</td>
+<td class="gt_row gt_right" headers="Statistic">45.09</td>
+<td class="gt_row gt_left" headers="p-value">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Dataset">England MSOA (N=6,791)</td>
+<td class="gt_row gt_left gt_striped" headers="Test">adjRSlag</td>
+<td class="gt_row gt_right gt_striped" headers="Statistic">1.02</td>
+<td class="gt_row gt_left gt_striped" headers="p-value">0.3126</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"ch4_anselin_lm_comparison.png"</span>)) {</span>
+<span id="cb10-2"><a href="#cb10-2"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"ch4_anselin_lm_comparison.png"</span>))</span>
+<span id="cb10-3"><a href="#cb10-3"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-ch4-lm" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ch4-lm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../outputs/figures/ch4_anselin_lm_comparison.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ch4-lm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4.7: Log10-scale Anselin Lagrange Multiplier lollipop chart (df = 1) comparing standard and robust tests. Dashed line marks the 5% critical value (3.84); robust tests flip from SAR on Glasgow to SEM on England.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>On Greater Glasgow (<a href="#tbl-lm-results" class="quarto-xref">Table&nbsp;<span>4.3</span></a>, <a href="#fig-ch4-lm" class="quarto-xref">Figure&nbsp;<span>4.7</span></a>), <code>adjRSlag</code> is <code>14.22</code> (<span class="math inline">\(p = 0.0002\)</span>) while <code>adjRSerr</code> collapses to <code>0.11</code> (<span class="math inline">\(p = 0.739\)</span>), favoring a Spatial Lag (<code>SAR</code>) process consistent with neighborhood spillover. On England MSOAs, the result flips cleanly: <code>adjRSerr</code> reaches <code>45.09</code> (<span class="math inline">\(p &lt; 0.001\)</span>) while <code>adjRSlag</code> falls to <code>1.02</code> (<span class="math inline">\(p = 0.313\)</span>), favoring a Spatial Error (<code>SEM</code>) process consistent with spatially structured omitted confounders such as epidemic seeding waves and healthcare capacity. Because the two datasets favor opposite classical mechanisms, <a href="06-modeling.html" class="quarto-xref"><span>Chapter 6</span></a> fits both <code>SAR</code> and <code>SEM</code> alongside hierarchical and tree-based models.</p>
+<hr>
+</section>
+<section id="sec-eda-summary" class="level2" data-number="4.7">
+<h2 data-number="4.7" class="anchored" data-anchor-id="sec-eda-summary"><span class="header-section-number">4.7</span> Summary and modeling implications</h2>
+<p>Five empirical findings carry into <a href="05-spatial-features.html" class="quarto-xref"><span>Chapter 5</span></a> and <a href="06-modeling.html" class="quarto-xref"><span>Chapter 6</span></a>. Low-<span class="math inline">\(E\)</span> rural MSOAs distort raw SMRs (<a href="#fig-ch4-funnel" class="quarto-xref">Figure&nbsp;<span>4.1</span></a>), requiring proper count likelihoods and shrinkage. Strong covariate correlations on England (<a href="#fig-ch4-cor" class="quarto-xref">Figure&nbsp;<span>4.2</span></a>) explain the collinearity explosion under spatial lags. Regional and urban-rural shifts (<a href="#fig-ch4-strat" class="quarto-xref">Figure&nbsp;<span>4.3</span></a>) make Leave-Region-Out CV the right test of geographic extrapolation. Positive Moran scatterplots and High-High / Low-Low clusters (<a href="#fig-ch4-moran" class="quarto-xref">Figure&nbsp;<span>4.4</span></a>, <a href="#tbl-lisa-quads" class="quarto-xref">Table&nbsp;<span>4.2</span></a>) rule out non-spatial models. Opposite robust LM tests (<a href="#fig-ch4-lm" class="quarto-xref">Figure&nbsp;<span>4.7</span></a>) require fitting both <code>SAR</code> and <code>SEM</code>.</p>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            // default icon
+            link.classList.add("external");
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/03-sensitivity.html" class="pagination-link" aria-label="Design Sensitivity and Zero-Leakage Protocol">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Design Sensitivity and Zero-Leakage Protocol</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/05-spatial-features.html" class="pagination-link" aria-label="Spatial Representation Across Model Families">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Spatial Representation Across Model Families</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb11-1"><a href="#cb11-1"></a><span class="fu"># Exploratory Spatial Data Analysis {#sec-eda}</span></span>
+<span id="cb11-2"><a href="#cb11-2"></a></span>
+<span id="cb11-3"><a href="#cb11-3"></a><span class="at">&gt; **Chapter Context.** @sec-sensitivity found severe overdispersion under non-spatial Poisson regression and extreme collinearity once spatial covariate lags enter linear models. This chapter explores the target distribution, Empirical Bayes shrinkage, covariate correlations, regional and urban-rural gradients, global Moran's $I$ scatterplots, FDR-corrected cluster maps, and Anselin's robust Lagrange Multiplier tests before moving to feature design and modeling.</span></span>
+<span id="cb11-4"><a href="#cb11-4"></a></span>
+<span id="cb11-7"><a href="#cb11-7"></a><span class="in">```{r}</span></span>
+<span id="cb11-8"><a href="#cb11-8"></a><span class="co">#| label: setup-ch4</span></span>
+<span id="cb11-9"><a href="#cb11-9"></a><span class="co">#| include: false</span></span>
+<span id="cb11-10"><a href="#cb11-10"></a><span class="fu">source</span>(<span class="st">"../R/report_helpers.R"</span>)</span>
+<span id="cb11-11"><a href="#cb11-11"></a>glasgow_eda <span class="ot">&lt;-</span> <span class="fu">safe_read_rds</span>(<span class="st">"outputs/metrics/glasgow_eda_diagnostics.rds"</span>)</span>
+<span id="cb11-12"><a href="#cb11-12"></a>england_eda <span class="ot">&lt;-</span> <span class="fu">safe_read_rds</span>(<span class="st">"outputs/metrics/england_eda_diagnostics.rds"</span>)</span>
+<span id="cb11-13"><a href="#cb11-13"></a><span class="in">```</span></span>
+<span id="cb11-14"><a href="#cb11-14"></a></span>
+<span id="cb11-15"><a href="#cb11-15"></a><span class="fu">## Small-number instability and Empirical Bayes shrinkage {#sec-eda-shrinkage}</span></span>
+<span id="cb11-16"><a href="#cb11-16"></a></span>
+<span id="cb11-17"><a href="#cb11-17"></a>Raw SMRs ($Y_i / E_i$) fluctuate violently where expected counts are small. Before testing spatial clustering, @fig-ch4-funnel compares raw SMRs against Empirical Bayes (EB) smoothed SMRs across expected count $E_i$ on a log10 scale.</span>
+<span id="cb11-18"><a href="#cb11-18"></a></span>
+<span id="cb11-21"><a href="#cb11-21"></a><span class="in">```{r}</span></span>
+<span id="cb11-22"><a href="#cb11-22"></a><span class="co">#| label: fig-ch4-funnel</span></span>
+<span id="cb11-23"><a href="#cb11-23"></a><span class="co">#| fig-cap: "Poisson 95% and 99.8% control-limit funnels around RR = 1.0 with Empirical Bayes shrinkage arrows pulling extreme raw SMRs inward. Sparse English MSOAs dominate the high-variance left tail."</span></span>
+<span id="cb11-24"><a href="#cb11-24"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"ch4_target_smr_vs_eb.png"</span>)) {</span>
+<span id="cb11-25"><a href="#cb11-25"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"ch4_target_smr_vs_eb.png"</span>))</span>
+<span id="cb11-26"><a href="#cb11-26"></a>}</span>
+<span id="cb11-27"><a href="#cb11-27"></a><span class="in">```</span></span>
+<span id="cb11-28"><a href="#cb11-28"></a></span>
+<span id="cb11-29"><a href="#cb11-29"></a>In Greater Glasgow (@fig-ch4-funnel), every zone has $E_i \ge 47.6$, so raw and EB-smoothed ratios stay close together. On England, the top-right panel forms a classic variance funnel: ratios swing above 3.0 and down to 0.0 almost exclusively on the left side where $E_i$ is low. Mapping raw SMRs would send public-health attention toward small rural denominators instead of high-risk areas. EB shrinkage trims that noise while leaving high-$E$ urban centers nearly untouched.</span>
+<span id="cb11-30"><a href="#cb11-30"></a></span>
+<span id="cb11-31"><a href="#cb11-31"></a>---</span>
+<span id="cb11-32"><a href="#cb11-32"></a></span>
+<span id="cb11-33"><a href="#cb11-33"></a><span class="fu">## Covariate correlations {#sec-eda-cor}</span></span>
+<span id="cb11-34"><a href="#cb11-34"></a></span>
+<span id="cb11-35"><a href="#cb11-35"></a>Because disease counts and risk ratios are skewed, @fig-ch4-cor uses Spearman rank correlation across raw counts, EB-SMR, and continuous covariates for both datasets.</span>
+<span id="cb11-36"><a href="#cb11-36"></a></span>
+<span id="cb11-39"><a href="#cb11-39"></a><span class="in">```{r}</span></span>
+<span id="cb11-40"><a href="#cb11-40"></a><span class="co">#| label: fig-ch4-cor</span></span>
+<span id="cb11-41"><a href="#cb11-41"></a><span class="co">#| fig-cap: "Split-triangle Spearman correlation matrices: sized bubbles in the lower triangle and exact rho values with significance stars in the upper triangle."</span></span>
+<span id="cb11-42"><a href="#cb11-42"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"ch4_covariate_correlations.png"</span>)) {</span>
+<span id="cb11-43"><a href="#cb11-43"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"ch4_covariate_correlations.png"</span>))</span>
+<span id="cb11-44"><a href="#cb11-44"></a>}</span>
+<span id="cb11-45"><a href="#cb11-45"></a><span class="in">```</span></span>
+<span id="cb11-46"><a href="#cb11-46"></a></span>
+<span id="cb11-47"><a href="#cb11-47"></a>In Glasgow (@fig-ch4-cor), deprivation (<span class="in">`jsa`</span>) correlates strongly with EB-SMR and negatively with house price (<span class="in">`price`</span>). In England, isolation (<span class="in">`isol`</span>), household density (<span class="in">`hdd`</span>), and air quality (<span class="in">`airq`</span>) move together closely enough that unpenalized regressions will fight collinearity once spatial lags are added (matching the <span class="in">`VIF &gt; 120`</span> jump on <span class="in">`airq`</span> seen in @sec-vif). The weaker pairwise correlations on England also warn against expecting covariates alone to explain national mortality patterns.</span>
+<span id="cb11-48"><a href="#cb11-48"></a></span>
+<span id="cb11-49"><a href="#cb11-49"></a>---</span>
+<span id="cb11-50"><a href="#cb11-50"></a></span>
+<span id="cb11-51"><a href="#cb11-51"></a><span class="fu">## Regional and urban-rural risk gradients {#sec-eda-gradients}</span></span>
+<span id="cb11-52"><a href="#cb11-52"></a></span>
+<span id="cb11-53"><a href="#cb11-53"></a>@fig-ch4-strat breaks England EB-SMR down across all nine official ONS regions and all eight <span class="in">`urban_rural`</span> classes.</span>
+<span id="cb11-54"><a href="#cb11-54"></a></span>
+<span id="cb11-57"><a href="#cb11-57"></a><span class="in">```{r}</span></span>
+<span id="cb11-58"><a href="#cb11-58"></a><span class="co">#| label: fig-ch4-strat</span></span>
+<span id="cb11-59"><a href="#cb11-59"></a><span class="co">#| fig-cap: "Gradient ridgeline densities of England EB-SMR with median dots and 50%/90% quantile bars across official ONS regions (left) and urban-rural classes (right). Dashed line marks RR = 1.0."</span></span>
+<span id="cb11-60"><a href="#cb11-60"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"ch4_england_urban_rural_regions.png"</span>)) {</span>
+<span id="cb11-61"><a href="#cb11-61"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"ch4_england_urban_rural_regions.png"</span>))</span>
+<span id="cb11-62"><a href="#cb11-62"></a>}</span>
+<span id="cb11-63"><a href="#cb11-63"></a><span class="in">```</span></span>
+<span id="cb11-64"><a href="#cb11-64"></a></span>
+<span id="cb11-65"><a href="#cb11-65"></a>Two patterns jump out from @fig-ch4-strat. First, mortality risk shifts systematically across regions: median risk sits well above the national baseline in dense metropolitan regions such as London and the North West and drops well below it in the South West. Second, risk rises monotonically from sparse rural villages into major urban conurbations. Because <span class="in">`Region`</span> labels stay excluded from every model matrix, Leave-Region-Out CV tests whether covariates and urban-rural class alone can predict those regional shifts without peeking at neighboring outcomes.</span>
+<span id="cb11-66"><a href="#cb11-66"></a></span>
+<span id="cb11-67"><a href="#cb11-67"></a>---</span>
+<span id="cb11-68"><a href="#cb11-68"></a></span>
+<span id="cb11-69"><a href="#cb11-69"></a><span class="fu">## Global autocorrelation and Moran scatterplots {#sec-eda-global}</span></span>
+<span id="cb11-70"><a href="#cb11-70"></a></span>
+<span id="cb11-71"><a href="#cb11-71"></a>To test whether spatial clustering survives both EB shrinkage and covariate adjustment, @tbl-eda-summary reports Global Moran's $I$ (999 conditional permutations) alongside FDR-corrected cluster counts (<span class="in">`FDR &lt; 0.05`</span>).</span>
+<span id="cb11-72"><a href="#cb11-72"></a></span>
+<span id="cb11-75"><a href="#cb11-75"></a><span class="in">```{r}</span></span>
+<span id="cb11-76"><a href="#cb11-76"></a><span class="co">#| label: tbl-eda-summary</span></span>
+<span id="cb11-77"><a href="#cb11-77"></a><span class="co">#| tbl-cap: "Global Moran's I, FDR-corrected local cluster counts, and fitted SAR parameter across both datasets."</span></span>
+<span id="cb11-78"><a href="#cb11-78"></a>eda_rows <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb11-79"><a href="#cb11-79"></a><span class="cf">for</span> (pair <span class="cf">in</span> <span class="fu">list</span>(<span class="fu">list</span>(<span class="st">"Greater Glasgow (N=271)"</span>, glasgow_eda), <span class="fu">list</span>(<span class="st">"England MSOA (N=6,791)"</span>, england_eda))) {</span>
+<span id="cb11-80"><a href="#cb11-80"></a>  nm <span class="ot">&lt;-</span> pair[[<span class="dv">1</span>]]</span>
+<span id="cb11-81"><a href="#cb11-81"></a>  eda_obj <span class="ot">&lt;-</span> pair[[<span class="dv">2</span>]]</span>
+<span id="cb11-82"><a href="#cb11-82"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(eda_obj)) {</span>
+<span id="cb11-83"><a href="#cb11-83"></a>    eda_rows[[<span class="fu">length</span>(eda_rows) <span class="sc">+</span> <span class="dv">1</span>]] <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb11-84"><a href="#cb11-84"></a>      <span class="at">Dataset =</span> nm,</span>
+<span id="cb11-85"><a href="#cb11-85"></a>      <span class="st">`</span><span class="at">Moran I (SMR)</span><span class="st">`</span> <span class="ot">=</span> eda_obj<span class="sc">$</span>moran_smr<span class="sc">$</span>statistic,</span>
+<span id="cb11-86"><a href="#cb11-86"></a>      <span class="st">`</span><span class="at">Moran I (EB-SMR)</span><span class="st">`</span> <span class="ot">=</span> eda_obj<span class="sc">$</span>moran_eb<span class="sc">$</span>statistic,</span>
+<span id="cb11-87"><a href="#cb11-87"></a>      <span class="st">`</span><span class="at">Moran I (OLS resid)</span><span class="st">`</span> <span class="ot">=</span> eda_obj<span class="sc">$</span>ols_resid_moran<span class="sc">$</span>statistic,</span>
+<span id="cb11-88"><a href="#cb11-88"></a>      <span class="st">`</span><span class="at">LISA FDR&lt;0.05</span><span class="st">`</span> <span class="ot">=</span> eda_obj<span class="sc">$</span>lisa_sig_n,</span>
+<span id="cb11-89"><a href="#cb11-89"></a>      <span class="st">`</span><span class="at">Gi* Hot</span><span class="st">`</span> <span class="ot">=</span> eda_obj<span class="sc">$</span>gi_hot_n,</span>
+<span id="cb11-90"><a href="#cb11-90"></a>      <span class="st">`</span><span class="at">Gi* Cold</span><span class="st">`</span> <span class="ot">=</span> eda_obj<span class="sc">$</span>gi_cold_n,</span>
+<span id="cb11-91"><a href="#cb11-91"></a>      <span class="st">`</span><span class="at">SAR rho</span><span class="st">`</span> <span class="ot">=</span> eda_obj<span class="sc">$</span>sar_rho</span>
+<span id="cb11-92"><a href="#cb11-92"></a>    )</span>
+<span id="cb11-93"><a href="#cb11-93"></a>  }</span>
+<span id="cb11-94"><a href="#cb11-94"></a>}</span>
+<span id="cb11-95"><a href="#cb11-95"></a>dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(eda_rows) <span class="sc">|&gt;</span></span>
+<span id="cb11-96"><a href="#cb11-96"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb11-97"><a href="#cb11-97"></a>  gt<span class="sc">::</span><span class="fu">fmt_number</span>(<span class="at">columns =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">Moran I (SMR)</span><span class="st">`</span>, <span class="st">`</span><span class="at">Moran I (EB-SMR)</span><span class="st">`</span>, <span class="st">`</span><span class="at">Moran I (OLS resid)</span><span class="st">`</span>, <span class="st">`</span><span class="at">SAR rho</span><span class="st">`</span>), <span class="at">decimals =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb11-98"><a href="#cb11-98"></a>  gt<span class="sc">::</span><span class="fu">fmt_number</span>(<span class="at">columns =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">LISA FDR&lt;0.05</span><span class="st">`</span>, <span class="st">`</span><span class="at">Gi* Hot</span><span class="st">`</span>, <span class="st">`</span><span class="at">Gi* Cold</span><span class="st">`</span>), <span class="at">decimals =</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<span id="cb11-99"><a href="#cb11-99"></a>  <span class="fu">style_gt_pub</span>(</span>
+<span id="cb11-100"><a href="#cb11-100"></a>    <span class="at">title =</span> <span class="st">"Global and Local Spatial Dependence Summary (999 Permutations)"</span>,</span>
+<span id="cb11-101"><a href="#cb11-101"></a>    <span class="at">subtitle =</span> <span class="st">"Multiple testing controlled with Benjamini-Hochberg FDR &lt; 0.05"</span></span>
+<span id="cb11-102"><a href="#cb11-102"></a>  )</span>
+<span id="cb11-103"><a href="#cb11-103"></a><span class="in">```</span></span>
+<span id="cb11-104"><a href="#cb11-104"></a></span>
+<span id="cb11-107"><a href="#cb11-107"></a><span class="in">```{r}</span></span>
+<span id="cb11-108"><a href="#cb11-108"></a><span class="co">#| label: fig-ch4-moran</span></span>
+<span id="cb11-109"><a href="#cb11-109"></a><span class="co">#| fig-cap: "Density-contoured Moran scatterplots plotting standardized EB-SMR against its Queen spatial lag (W·z), with marginal rugs, 95% CI slope ribbon, and FDR-corrected LISA quadrant badges."</span></span>
+<span id="cb11-110"><a href="#cb11-110"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"ch4_moran_scatterplots.png"</span>)) {</span>
+<span id="cb11-111"><a href="#cb11-111"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"ch4_moran_scatterplots.png"</span>))</span>
+<span id="cb11-112"><a href="#cb11-112"></a>}</span>
+<span id="cb11-113"><a href="#cb11-113"></a><span class="in">```</span></span>
+<span id="cb11-114"><a href="#cb11-114"></a></span>
+<span id="cb11-115"><a href="#cb11-115"></a>In both datasets (@tbl-eda-summary, @fig-ch4-moran), the regression slope is steeply positive and Moran's $I$ stays positive even after fitting OLS covariates. Most significant points fall in the upper-right (High-High) and lower-left (Low-Low) quadrants, with very few spatial outliers (High-Low or Low-High). Non-spatial regression therefore leaves correlated error blocks across neighboring areas and understates uncertainty on covariate slopes.</span>
+<span id="cb11-116"><a href="#cb11-116"></a></span>
+<span id="cb11-117"><a href="#cb11-117"></a>---</span>
+<span id="cb11-118"><a href="#cb11-118"></a></span>
+<span id="cb11-119"><a href="#cb11-119"></a><span class="fu">## Local cluster atlases {#sec-eda-maps}</span></span>
+<span id="cb11-120"><a href="#cb11-120"></a></span>
+<span id="cb11-121"><a href="#cb11-121"></a>::: {.panel-tabset}</span>
+<span id="cb11-122"><a href="#cb11-122"></a><span class="fu">### Greater Glasgow</span></span>
+<span id="cb11-125"><a href="#cb11-125"></a><span class="in">```{r}</span></span>
+<span id="cb11-126"><a href="#cb11-126"></a><span class="co">#| label: fig-gl-eda</span></span>
+<span id="cb11-127"><a href="#cb11-127"></a><span class="co">#| fig-cap: "Greater Glasgow (2010, N = 271): Empirical Bayes SMR, FDR-corrected Local Moran's I clusters, and Getis-Ord Gi* hot/coldspots."</span></span>
+<span id="cb11-128"><a href="#cb11-128"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"glasgow_fig6_eda_clusters.png"</span>)) {</span>
+<span id="cb11-129"><a href="#cb11-129"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"glasgow_fig6_eda_clusters.png"</span>))</span>
+<span id="cb11-130"><a href="#cb11-130"></a>}</span>
+<span id="cb11-131"><a href="#cb11-131"></a><span class="in">```</span></span>
+<span id="cb11-132"><a href="#cb11-132"></a></span>
+<span id="cb11-133"><a href="#cb11-133"></a><span class="fu">### England MSOA</span></span>
+<span id="cb11-136"><a href="#cb11-136"></a><span class="in">```{r}</span></span>
+<span id="cb11-137"><a href="#cb11-137"></a><span class="co">#| label: fig-en-eda</span></span>
+<span id="cb11-138"><a href="#cb11-138"></a><span class="co">#| fig-cap: "England MSOA COVID-19 Wave 1 (2020, N = 6,791): Empirical Bayes SMR, FDR-corrected LISA (all four quadrants populated), and Getis-Ord Gi* intensity."</span></span>
+<span id="cb11-139"><a href="#cb11-139"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"england_fig6_eda_clusters.png"</span>)) {</span>
+<span id="cb11-140"><a href="#cb11-140"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"england_fig6_eda_clusters.png"</span>))</span>
+<span id="cb11-141"><a href="#cb11-141"></a>}</span>
+<span id="cb11-142"><a href="#cb11-142"></a><span class="in">```</span></span>
+<span id="cb11-143"><a href="#cb11-143"></a>:::</span>
+<span id="cb11-144"><a href="#cb11-144"></a></span>
+<span id="cb11-145"><a href="#cb11-145"></a>On Glasgow (@fig-gl-eda), contiguous respiratory risk pockets persist after EB smoothing and FDR control. On England (@fig-en-eda), all four LISA quadrants appear, led by broad metropolitan hotspots and extensive rural coldspots. Those large multi-county clusters explain why random 5-fold CV flatters flexible models: holding out isolated polygons inside a cluster lets them borrow nearby outcomes rather than predicting an unseen region.</span>
+<span id="cb11-146"><a href="#cb11-146"></a></span>
+<span id="cb11-149"><a href="#cb11-149"></a><span class="in">```{r}</span></span>
+<span id="cb11-150"><a href="#cb11-150"></a><span class="co">#| label: tbl-lisa-quads</span></span>
+<span id="cb11-151"><a href="#cb11-151"></a><span class="co">#| tbl-cap: "FDR-corrected LISA quadrant breakdown across Greater Glasgow and England MSOAs (p_FDR &lt; 0.05)."</span></span>
+<span id="cb11-152"><a href="#cb11-152"></a>quad_rows <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb11-153"><a href="#cb11-153"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(glasgow_eda)) {</span>
+<span id="cb11-154"><a href="#cb11-154"></a>  quad_rows[[<span class="dv">1</span>]] <span class="ot">&lt;-</span> glasgow_eda<span class="sc">$</span>eda_tbl <span class="sc">|&gt;</span></span>
+<span id="cb11-155"><a href="#cb11-155"></a>    dplyr<span class="sc">::</span><span class="fu">filter</span>(lisa_sig) <span class="sc">|&gt;</span></span>
+<span id="cb11-156"><a href="#cb11-156"></a>    dplyr<span class="sc">::</span><span class="fu">count</span>(lisa_quad, <span class="at">name =</span> <span class="st">"n"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb11-157"><a href="#cb11-157"></a>    dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">Dataset =</span> <span class="st">"Glasgow (N=271)"</span>)</span>
+<span id="cb11-158"><a href="#cb11-158"></a>}</span>
+<span id="cb11-159"><a href="#cb11-159"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(england_eda) <span class="sc">&amp;&amp;</span> <span class="sc">!</span><span class="fu">is.null</span>(england_eda<span class="sc">$</span>lisa_sig_quads)) {</span>
+<span id="cb11-160"><a href="#cb11-160"></a>  quad_rows[[<span class="dv">2</span>]] <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">mutate</span>(england_eda<span class="sc">$</span>lisa_sig_quads, <span class="at">Dataset =</span> <span class="st">"England (N=6,791)"</span>)</span>
+<span id="cb11-161"><a href="#cb11-161"></a>}</span>
+<span id="cb11-162"><a href="#cb11-162"></a><span class="cf">if</span> (<span class="fu">length</span>(quad_rows) <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb11-163"><a href="#cb11-163"></a>  dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(quad_rows) <span class="sc">|&gt;</span></span>
+<span id="cb11-164"><a href="#cb11-164"></a>    tidyr<span class="sc">::</span><span class="fu">pivot_wider</span>(<span class="at">names_from =</span> lisa_quad, <span class="at">values_from =</span> n, <span class="at">values_fill =</span> <span class="dv">0</span>L) <span class="sc">|&gt;</span></span>
+<span id="cb11-165"><a href="#cb11-165"></a>    gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb11-166"><a href="#cb11-166"></a>    <span class="fu">style_gt_pub</span>(<span class="at">title =</span> <span class="st">"FDR-Corrected LISA Quadrant Counts"</span>)</span>
+<span id="cb11-167"><a href="#cb11-167"></a>}</span>
+<span id="cb11-168"><a href="#cb11-168"></a><span class="in">```</span></span>
+<span id="cb11-169"><a href="#cb11-169"></a></span>
+<span id="cb11-170"><a href="#cb11-170"></a>@tbl-lisa-quads puts exact counts on the cluster maps: positive local autocorrelation dominates both cities and nations, which favors smoothing priors (<span class="in">`BYM2`</span>, <span class="in">`Leroux CAR`</span>) while leaving scattered spatial outliers for nonlinear hybrid models to capture.</span>
+<span id="cb11-171"><a href="#cb11-171"></a></span>
+<span id="cb11-172"><a href="#cb11-172"></a>---</span>
+<span id="cb11-173"><a href="#cb11-173"></a></span>
+<span id="cb11-174"><a href="#cb11-174"></a><span class="fu">## Anselin robust Lagrange Multiplier tests {#sec-eda-lm}</span></span>
+<span id="cb11-175"><a href="#cb11-175"></a></span>
+<span id="cb11-176"><a href="#cb11-176"></a>Standard LM tests (<span class="in">`RSerr`</span>, <span class="in">`RSlag`</span>) reject spatial randomness on both datasets. The robust tests (<span class="in">`adjRSerr`</span>, <span class="in">`adjRSlag`</span>), which adjust for the competing alternative, point in opposite directions (@tbl-lm-results, @fig-ch4-lm).</span>
+<span id="cb11-177"><a href="#cb11-177"></a></span>
+<span id="cb11-180"><a href="#cb11-180"></a><span class="in">```{r}</span></span>
+<span id="cb11-181"><a href="#cb11-181"></a><span class="co">#| label: tbl-lm-results</span></span>
+<span id="cb11-182"><a href="#cb11-182"></a><span class="co">#| tbl-cap: "Standard and robust Anselin Lagrange Multiplier diagnostics on OLS residuals (df = 1)."</span></span>
+<span id="cb11-183"><a href="#cb11-183"></a>extract_lm_tbl <span class="ot">&lt;-</span> <span class="cf">function</span>(eda_obj, label) {</span>
+<span id="cb11-184"><a href="#cb11-184"></a>  res <span class="ot">&lt;-</span> eda_obj<span class="sc">$</span>lm_tests<span class="sc">$</span>results</span>
+<span id="cb11-185"><a href="#cb11-185"></a>  tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb11-186"><a href="#cb11-186"></a>    <span class="at">Dataset =</span> label,</span>
+<span id="cb11-187"><a href="#cb11-187"></a>    <span class="at">Test =</span> <span class="fu">rownames</span>(res),</span>
+<span id="cb11-188"><a href="#cb11-188"></a>    <span class="at">Statistic =</span> <span class="fu">as.numeric</span>(res[, <span class="st">"statistic"</span>]),</span>
+<span id="cb11-189"><a href="#cb11-189"></a>    <span class="st">`</span><span class="at">p-value</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">ifelse</span>(res[, <span class="st">"p.value"</span>] <span class="sc">&lt;</span> <span class="fl">0.001</span>, <span class="st">"&lt; 0.001"</span>, <span class="fu">sprintf</span>(<span class="st">"%.4f"</span>, res[, <span class="st">"p.value"</span>]))</span>
+<span id="cb11-190"><a href="#cb11-190"></a>  )</span>
+<span id="cb11-191"><a href="#cb11-191"></a>}</span>
+<span id="cb11-192"><a href="#cb11-192"></a>dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(</span>
+<span id="cb11-193"><a href="#cb11-193"></a>  <span class="fu">extract_lm_tbl</span>(glasgow_eda, <span class="st">"Greater Glasgow (N=271)"</span>),</span>
+<span id="cb11-194"><a href="#cb11-194"></a>  <span class="fu">extract_lm_tbl</span>(england_eda, <span class="st">"England MSOA (N=6,791)"</span>)</span>
+<span id="cb11-195"><a href="#cb11-195"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb11-196"><a href="#cb11-196"></a>  gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb11-197"><a href="#cb11-197"></a>  gt<span class="sc">::</span><span class="fu">fmt_number</span>(<span class="at">columns =</span> Statistic, <span class="at">decimals =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb11-198"><a href="#cb11-198"></a>  <span class="fu">style_gt_pub</span>(</span>
+<span id="cb11-199"><a href="#cb11-199"></a>    <span class="at">title =</span> <span class="st">"Anselin Lagrange Multiplier Tests (SAR vs. SEM)"</span>,</span>
+<span id="cb11-200"><a href="#cb11-200"></a>    <span class="at">subtitle =</span> <span class="st">"Robust tests isolate spatial lag from spatial error dependence"</span></span>
+<span id="cb11-201"><a href="#cb11-201"></a>  )</span>
+<span id="cb11-202"><a href="#cb11-202"></a><span class="in">```</span></span>
+<span id="cb11-203"><a href="#cb11-203"></a></span>
+<span id="cb11-206"><a href="#cb11-206"></a><span class="in">```{r}</span></span>
+<span id="cb11-207"><a href="#cb11-207"></a><span class="co">#| label: fig-ch4-lm</span></span>
+<span id="cb11-208"><a href="#cb11-208"></a><span class="co">#| fig-cap: "Log10-scale Anselin Lagrange Multiplier lollipop chart (df = 1) comparing standard and robust tests. Dashed line marks the 5% critical value (3.84); robust tests flip from SAR on Glasgow to SEM on England."</span></span>
+<span id="cb11-209"><a href="#cb11-209"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"ch4_anselin_lm_comparison.png"</span>)) {</span>
+<span id="cb11-210"><a href="#cb11-210"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"ch4_anselin_lm_comparison.png"</span>))</span>
+<span id="cb11-211"><a href="#cb11-211"></a>}</span>
+<span id="cb11-212"><a href="#cb11-212"></a><span class="in">```</span></span>
+<span id="cb11-213"><a href="#cb11-213"></a></span>
+<span id="cb11-214"><a href="#cb11-214"></a>On Greater Glasgow (@tbl-lm-results, @fig-ch4-lm), <span class="in">`adjRSlag`</span> is <span class="in">`14.22`</span> ($p = 0.0002$) while <span class="in">`adjRSerr`</span> collapses to <span class="in">`0.11`</span> ($p = 0.739$), favoring a Spatial Lag (<span class="in">`SAR`</span>) process consistent with neighborhood spillover. On England MSOAs, the result flips cleanly: <span class="in">`adjRSerr`</span> reaches <span class="in">`45.09`</span> ($p &lt; 0.001$) while <span class="in">`adjRSlag`</span> falls to <span class="in">`1.02`</span> ($p = 0.313$), favoring a Spatial Error (<span class="in">`SEM`</span>) process consistent with spatially structured omitted confounders such as epidemic seeding waves and healthcare capacity. Because the two datasets favor opposite classical mechanisms, @sec-modeling fits both <span class="in">`SAR`</span> and <span class="in">`SEM`</span> alongside hierarchical and tree-based models.</span>
+<span id="cb11-215"><a href="#cb11-215"></a></span>
+<span id="cb11-216"><a href="#cb11-216"></a>---</span>
+<span id="cb11-217"><a href="#cb11-217"></a></span>
+<span id="cb11-218"><a href="#cb11-218"></a><span class="fu">## Summary and modeling implications {#sec-eda-summary}</span></span>
+<span id="cb11-219"><a href="#cb11-219"></a></span>
+<span id="cb11-220"><a href="#cb11-220"></a>Five empirical findings carry into @sec-features and @sec-modeling. Low-$E$ rural MSOAs distort raw SMRs (@fig-ch4-funnel), requiring proper count likelihoods and shrinkage. Strong covariate correlations on England (@fig-ch4-cor) explain the collinearity explosion under spatial lags. Regional and urban-rural shifts (@fig-ch4-strat) make Leave-Region-Out CV the right test of geographic extrapolation. Positive Moran scatterplots and High-High / Low-Low clusters (@fig-ch4-moran, @tbl-lisa-quads) rule out non-spatial models. Opposite robust LM tests (@fig-ch4-lm) require fitting both <span class="in">`SAR`</span> and <span class="in">`SEM`</span>.</span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/blob/main/chapters/04-eda.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer><script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

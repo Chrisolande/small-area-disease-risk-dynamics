@@ -1,0 +1,89 @@
+---
+pagetitle: "Small-Area Disease Risk Dynamics"
+date: today
+about:
+  template: solana
+  links:
+    - icon: github
+      text: Source Code
+      href: https://github.com/Chrisolande/small-area-disease-risk-dynamics
+    - icon: linkedin
+      text: LinkedIn
+      href: https://www.linkedin.com/in/chris-olande-6557a3238/
+---
+
+```{r}
+#| label: setup-index
+#| include: false
+source("R/report_helpers.R")
+```
+
+# Modeling Spatial Disease Risk Across Scales {.unnumbered}
+
+---
+
+## Overview {.unnumbered}
+
+Small-area disease counts violate standard regression assumptions in three ways at once. Expected counts $E_i$ drop low enough that single deaths swing raw rates wildly, neighboring areas share unmeasured risk across administrative borders, and real count variance exceeds the Poisson mean. Because econometricians, spatial Bayesians, and machine learning researchers evaluate models with different tools and scoring rules, it is often unclear which gains hold up on real public-health data.
+
+This report compares five modeling families on identical cross-validation splits, train-only preprocessing, and one evaluation framework. It covers two UK datasets separated by a 25x jump in resolution: Greater Glasgow respiratory hospitalizations from 2010 ($N = 271$) and England MSOA COVID-19 Wave 1 mortality from 2020 ($N = 6{,}791$), plus a London MSOA subset ($N = 983$) for exact MCMC scaling checks. [Chapter 1](chapters/01-intro.html) sets out the statistical problem and how the report is organized.
+
+---
+
+## Mathematical framework {.unnumbered}
+
+For areas $i = 1, \dots, N$ with observed counts $Y_i$ and indirectly standardized expected counts $E_i > 0$, count models take a log-linear form:
+
+$$
+Y_i \mid \mu_i \sim \text{Poisson}(\mu_i), \qquad \log(\mu_i) = \log(E_i) + \mathbf{x}_i^\top \boldsymbol{\beta} + \eta_i^{\text{spatial}}
+$$
+
+Every model family builds $\eta_i^{\text{spatial}}$ on the same connected Queen contiguity graph $\mathcal{G} = (V, E)$. In the Bayesian BYM2 model (`R-INLA`, Riebler et al., 2016), structured and unstructured random effects sit on a standardized scale:
+
+$$
+\eta_i^{\text{BYM2}} = \frac{1}{\sqrt{\tau}} \left( \sqrt{1 - \phi}\, v_i + \sqrt{\phi}\, u_i^* \right)
+$$
+
+Here $u^*$ is the scaled intrinsic conditional autoregressive (ICAR) term, $v_i \sim \mathcal{N}(0, 1)$, $\tau$ is the marginal precision with prior $\text{PC-prec}(1, 0.01)$, and $\phi \in [0, 1]$ is the share of residual variance explained by the spatial field.
+
+The strongest spatial extrapolation estimator on both datasets is a zero-parameter equal log-linear pool combining BYM2, SPAR-Forest, and XGB-BYM2:
+
+$$
+\hat{\mu}_{\text{pool}, i} = \left( \hat{\mu}_{\text{BYM2}, i} \cdot \hat{\mu}_{\text{SPAR}, i} \cdot \hat{\mu}_{\text{XGB-BYM2}, i} \right)^{1/3}
+$$
+
+---
+
+## Technical highlights {.unnumbered}
+
+::: {.panel-tabset}
+
+### Data and weights
+
+Greater Glasgow ($N = 271$) has large expected counts (minimum $E = 47.61$, no zero-count zones) and three continuous covariates (`pm10`, `jsa`, `price`). England MSOA ($N = 6{,}791$) is 25x larger and much sparser (minimum $E = 0.73$, 195 zero-count MSOAs), with an 8-level `urban_rural` factor whose smallest classes contain 13 and 20 MSOAs. Both datasets stay in British National Grid coordinates (`EPSG:27700`).
+
+Disconnected islands break intrinsic ICAR precision matrices, so every synthetic bridge edge added to connect the graph is logged in `data/processed/weights_audit.json`. On England, those bridges connect the Isles of Scilly to Cornwall, the Isle of Wight to Gosport, Canvey Island to Castle Point, and Hayling Island to Havant, giving one component with 18,177 undirected Queen edges and mean degree 5.35.
+
+Covariate means, standard deviations, and rare-factor fallbacks are computed inside each training fold. Target spatial lags ($W_r Y$) and official English `Region` labels stay out of every feature matrix. `R-INLA` and PyTorch graph models keep test nodes in the graph with `Y_test = NA` or masked out of the loss, and `XGBoost` tunes inside nested spatial folds.
+
+### Statistical setup
+
+Five modeling families share the same graph and splits: classical spatial econometrics (Poisson GLM, Spatial Lag, Spatial Error), Bayesian hierarchical and smooth models (BYM2, Leroux CAR MCMC, regional partitioned BYM2, 2D P-Spline GAM), spatial ML and tree-CAR hybrids (XGBoost, Spatial XGBoost, Spatial Random Forest, SPAR-Forest, XGB-BYM2), dual-graph and graph neural models (Dual-Graph BYM2, GATv2-BYM2, Poisson GCN, NB-GATv2), and a 3-Model Log-Linear Pool.
+
+A dense $6{,}791 \times 6{,}791$ double matrix takes 369 MB of RAM, so the R code stays sparse (`Matrix::CsparseMatrix`, matrix-free `RSpectra::eigs_sym`, `inla.mode = "compact"`). PyTorch graph attention runs in sparse PyTorch on a Tesla T4 GPU and completes all 5 random folds in 11.9s and all 9 spatial folds in 16.2s.
+
+Every main claim is backed by a formal test: paired Wilcoxon signed-rank and bootstrap tests on Poisson deviance differences, exact binomial tests for 95% interval coverage, paired bootstrap AUC tests on exceedance probabilities, Kendall's $\tau$ and Spearman's $\rho$ rank-reversal tests, overdispersion audits, and 999-permutation Moran's $I$ tests on both `W_queen` and `W_knn6`.
+
+### Main results
+
+On England Leave-Region-Out CV, the 3-Model Log-Linear Pool ranks first on all 10 primary metrics. Mean Poisson deviance falls to 2.892 (0.069 below the best single model, SPAR-Forest at 2.961), count RMSE to 4.842, MAE to 3.430, RR RMSE to 0.681, raw `WIS95` to 1.526, and conformal 95% width to 15.74, while exceedance AUC reaches 0.773 and Brier Skill Score reaches +0.177. On Glasgow Spatial CV it also ranks first (3.269 vs. 3.320 for Spatial Lag and 3.389 for BYM2).
+
+Equal 1/3 weights beat learned stacking on Leave-Region-Out CV because fitting five free simplex weights across eight held-in regions overfits regional shifts (2.966 vs. 2.892). Learned stacking wins only on i.i.d. Random CV (2.424). Across England, the pool beats BYM2 in six of nine regions; BYM2 still leads inside dense contiguous London.
+
+Switching the standalone GNN from a Poisson loss to a Negative Binomial head with GATv2 attention (25-26s on Tesla T4) raises raw 95% coverage from 82.6% to 95.8% (random) and 80.3% to 93.8% (spatial). `WIS95` falls from 1.689 to 1.505 (random) and 1.833 to 1.650 (spatial).
+
+On Random CV, XGB-BYM2 is the only model with no significant residual spatial autocorrelation (Moran's $I = 0.0066, p = 0.19$), and it has the narrowest single-model conformal 95% intervals in both regimes (15.28 random, 15.89 spatial).
+
+On London MSOAs ($N = 983$), `R-INLA` finishes in 17.2s compared with 98.2s for single-chain `CARBayes` MCMC (5.7x faster, RR Pearson $r = 0.998$, max $\hat{R} = 1.003$). Partitioned `bigDM` ($k = 1$ overlap) fits all 6,791 English MSOAs in 90.9s (515 MB RAM), with regional spatial SDs from 0.356 (London) to 0.666 (South West).
+
+:::

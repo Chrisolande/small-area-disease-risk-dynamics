@@ -1,0 +1,265 @@
+# Diagnostics, Calibration, and Failure Modes {#sec-evaluation}
+
+> **Chapter Context.** A lower mean deviance score does not guarantee a safe public-health map. Models can still fail through correlated residuals, collapsed prediction intervals, weak hotspot detection, or regional blind spots. This chapter audits the models from @sec-modeling with formal permutation, binomial, and paired bootstrap AUC tests, focusing on the practical consequences of each diagnostic failure.
+
+```{r}
+#| label: setup-ch7
+#| include: false
+source("../R/report_helpers.R")
+glasgow_diag <- safe_read_rds("outputs/metrics/glasgow_deep_diagnostics.rds")
+england_diag <- safe_read_rds("outputs/metrics/england_deep_diagnostics.rds")
+stat_tests   <- safe_read_rds("outputs/metrics/statistical_tests.rds")
+```
+
+---
+
+## Residual spatial autocorrelation (`W_queen`, 999 permutations) {#sec-eval-moran}
+
+When residuals stay spatially correlated, a model leaves geographic signal unexplained. That produces overly narrow standard errors, false confidence in covariate slopes, and clustered under-prediction across neighboring towns.
+
+```{r}
+#| label: fig-gl-moran
+#| fig-cap: "Greater Glasgow: out-of-fold Pearson residual Moran's I across random and spatial CV (W_queen, 999 permutations)."
+if (has_fig("glasgow_fig2_residual_moran.png")) {
+  knitr::include_graphics(fig_rel("glasgow_fig2_residual_moran.png"))
+}
+```
+
+```{r}
+#| label: fig-en-moran
+#| fig-cap: "England MSOA: residual Moran's I showing XGB-BYM2 as the only model with clean random-CV residuals (I = 0.0066, p = 0.19). Regional hold-outs retain positive clustering across all models."
+if (has_fig("england_fig2_residual_moran.png")) {
+  knitr::include_graphics(fig_rel("england_fig2_residual_moran.png"))
+}
+```
+
+On England Random CV (@fig-en-moran), XGB-BYM2 is the only estimator whose out-of-fold residuals are statistically indistinguishable from spatial noise ($I = 0.0066, p = 0.19$ under Queen; $I = 0.0083, p = 0.09$ under kNN-6). Under Leave-Region-Out CV, holding out entire regions removes local neighbor anchoring, so positive residual clustering stays present across every model ($I = 0.157$ to $0.251$). Even so, SPAR-Forest (`0.157`), the 3-Model Pool (`0.157`), and BYM2 (`0.161`) absorb more geographic structure than standalone ML or P-Spline GAMs.
+
+---
+
+## Distributional uniformity (RQR Q-Q audit) {#sec-eval-qq}
+
+Randomized quantile residuals (Dunn-Smyth / DHARMa-style) map discrete count residuals onto $[0, 1]$, putting Poisson GLM, Negative Binomial GLM, and BYM2 on one uniform scale (@fig-gl-qq, @fig-en-qq).
+
+::: {.panel-tabset}
+### Greater Glasgow
+```{r}
+#| label: fig-gl-qq
+#| fig-cap: "Greater Glasgow: randomized quantile residual Q-Q and zero-count posterior predictive checks."
+if (has_fig("glasgow_fig7_qq_ppc.png")) {
+  knitr::include_graphics(fig_rel("glasgow_fig7_qq_ppc.png"))
+}
+```
+
+### England MSOA
+```{r}
+#| label: fig-en-qq
+#| fig-cap: "England MSOA: pure Poisson GLM bends sharply away from uniformity under 3.11x overdispersion, while Negative Binomial and BYM2 align closely with observed zero counts."
+if (has_fig("england_fig7_qq_ppc.png")) {
+  knitr::include_graphics(fig_rel("england_fig7_qq_ppc.png"))
+}
+```
+:::
+
+Those bends in @fig-en-qq have concrete costs. When the Poisson GLM departs from the diagonal in the tails, it underestimates extreme mortality events and expects only `40.8` zero-count MSOAs against `195` observed. In deployment, high-risk neighborhoods get missed in the upper tail while nominal 95% bands drop far below 95%. The Negative Binomial GLM restores tail uniformity and predicts `198` zeros, so capturing extra variance repairs marginal calibration. Only hierarchical spatial priors (`BYM2`) remove the cross-border dependence seen in @fig-en-moran.
+
+---
+
+## Exact binomial coverage tests and Weighted Interval Score {#sec-eval-calibration}
+
+Visualizing coverage bars alone can hide small or large departures from nominal 95%. @tbl-cov-binom tests each model's raw 95% interval coverage against `0.95` using exact binomial tests on England Spatial CV.
+
+```{r}
+#| label: tbl-cov-binom
+#| tbl-cap: "Exact binomial tests of raw 95% interval coverage against nominal 0.95 on England Leave-Region-Out CV (N = 6,791)."
+if (!is.null(stat_tests)) {
+  stat_tests$coverage_binom |>
+    dplyr::filter(dataset == "england") |>
+    dplyr::arrange(dplyr::desc(emp_cov)) |>
+    dplyr::transmute(
+      Model = pretty_model(model),
+      `Emp. Cov.` = emp_cov,
+      `95% CI` = sprintf("%.1f%% - %.1f%%", 100 * ci_lo, 100 * ci_hi),
+      `p vs. 95%` = ifelse(p_vs_95 < 0.001, "< 0.001", sprintf("%.3f", p_vs_95)),
+      Verdict = dplyr::case_when(
+        emp_cov < 0.85 ~ "Severe under-coverage",
+        p_vs_95 >= 0.05 ~ "Well calibrated",
+        emp_cov > 0.95 ~ "Conservative (wide)",
+        TRUE ~ "Mild under-coverage"
+      )
+    ) |>
+    gt::gt() |>
+    gt::fmt_percent(columns = `Emp. Cov.`, decimals = 1) |>
+    style_gt_pub(
+      title = "Formal Interval Calibration Test (Nominal = 95.0%)",
+      subtitle = "Pure-Poisson GAM and GCN miss roughly one in five observations; NB-GATv2 recovers to 93.8%"
+    )
+}
+```
+
+```{r}
+#| label: fig-en-conformal-wis
+#| fig-cap: "England MSOA Spatial CV: empirical 95% coverage (raw vs. split-conformal) and Bracher et al. (2021) Weighted Interval Score (WIS). Lower WIS indicates sharper, better-calibrated predictive intervals."
+if (has_fig("england_fig12_conformal_wis.png")) {
+  knitr::include_graphics(fig_rel("england_fig12_conformal_wis.png"))
+}
+```
+
+In @tbl-cov-binom and @fig-en-conformal-wis, 2D P-Spline GAM (`80.1%`, $p < 0.001$) and Poisson GCN (`80.3%`, $p < 0.001$) miss roughly one in five observations despite claiming 95% confidence. In a health department, frequent surprise spikes quickly erode trust in the model. Adding a learnable Negative Binomial dispersion head in NB-GATv2 raises England coverage by `13.5` percentage points to `93.8%` (and hits `95.9%`, $p = 0.577$, indistinguishable from nominal 95% on Glasgow). BYM2 (`94.9%`, $p = 0.597$) and Spatial XGBoost (`95.0%`, $p = 1.000$) pass cleanly, and the 3-Model Pool posts the lowest raw WIS (`1.526`) and narrowest split-conformal width (`15.74`).
+
+---
+
+## Exceedance classification ($P(\text{RR} > 1.25)$) and paired AUC tests {#sec-eval-roc}
+
+Surveillance teams trigger targeted interventions when posterior exceedance probability $P(\text{RR}_i > 1.25)$ crosses a policy threshold. @tbl-roc-summary and @tbl-auc-tests evaluate discrimination (`AUC`), probabilistic accuracy (`Brier Score`), and skill relative to base-rate prevalence (`BSS`).
+
+::: {.panel-tabset}
+### Greater Glasgow
+```{r}
+#| label: fig-gl-roc
+#| fig-cap: "Greater Glasgow: ROC curves for out-of-fold exceedance probability P(RR > 1.25) against EB-SMR > 1.25."
+if (has_fig("glasgow_fig8_roc_exceedance.png")) {
+  knitr::include_graphics(fig_rel("glasgow_fig8_roc_exceedance.png"))
+}
+```
+
+### England MSOA
+```{r}
+#| label: fig-en-roc
+#| fig-cap: "England MSOA: exceedance ROC curves showing the 3-Model Pool ahead of every single Bayesian, ML, and neural estimator."
+if (has_fig("england_fig8_roc_exceedance.png")) {
+  knitr::include_graphics(fig_rel("england_fig8_roc_exceedance.png"))
+}
+```
+:::
+
+```{r}
+#| label: tbl-roc-summary
+#| tbl-cap: "Out-of-fold exceedance probability classification against EB-SMR > 1.25 across both datasets."
+roc_list <- list()
+if (!is.null(glasgow_diag) && nrow(glasgow_diag$roc_summary) > 0) {
+  roc_list[[1]] <- dplyr::mutate(glasgow_diag$roc_summary, Dataset = "Glasgow", .before = 1)
+}
+if (!is.null(england_diag) && nrow(england_diag$roc_summary) > 0) {
+  roc_list[[2]] <- dplyr::mutate(england_diag$roc_summary, Dataset = "England", .before = 1)
+}
+if (length(roc_list) > 0) {
+  dplyr::bind_rows(roc_list) |>
+    dplyr::filter(reference == "EB-SMR > 1.25") |>
+    dplyr::arrange(Dataset, dplyr::desc(auc)) |>
+    dplyr::transmute(
+      Dataset, Model = pretty_model(model),
+      AUC = auc, `95% CI` = sprintf("%.3f-%.3f", auc_lo, auc_hi),
+      `Youden Thr.` = youden_thresh, Sens. = sensitivity, Spec. = specificity,
+      Brier = brier, BSS = bss
+    ) |>
+    gt::gt() |>
+    gt::fmt_number(columns = c(AUC, `Youden Thr.`, Sens., Spec., Brier, BSS), decimals = 3) |>
+    style_gt_pub(
+      title = "Exceedance Probability Classification (Truth: EB-SMR > 1.25)",
+      subtitle = "Negative BSS means probability forecasts perform worse than guessing the constant base rate"
+    )
+}
+```
+
+```{r}
+#| label: tbl-auc-tests
+#| tbl-cap: "Paired bootstrap ROC AUC difference tests on England Leave-Region-Out CV (1,000 resamples)."
+if (!is.null(stat_tests)) {
+  stat_tests$delong_roc |>
+    dplyr::transmute(
+      Comparison = comparison,
+      `AUC A` = auc_a,
+      `AUC B` = auc_b,
+      `Delta AUC` = delta_auc,
+      z = z_stat,
+      `p-value` = ifelse(p_value < 0.001, "< 0.001", sprintf("%.3f", p_value))
+    ) |>
+    gt::gt() |>
+    gt::fmt_number(columns = c(`AUC A`, `AUC B`, `Delta AUC`), decimals = 3) |>
+    gt::fmt_number(columns = z, decimals = 2) |>
+    style_gt_pub(title = "Paired Exceedance AUC Hypothesis Tests (England Spatial CV)")
+}
+```
+
+On England Spatial CV (@tbl-auc-tests), the 3-Model Pool (`AUC = 0.773`, `BSS = +0.177`) beats BYM2 (`0.764`, $z = 4.62, p < 0.001$) and SPAR-Forest (`0.759`, $z = 5.36, p < 0.001$). By contrast, 2D P-Spline GAM (`0.693`, `BSS = -0.284`), Poisson GCN (`BSS = -0.196`), and NB-GATv2 (`BSS = -0.089`) all post negative Brier Skill Scores. NB-GATv2 gives up `0.011` AUC ($p = 0.022$) relative to Poisson GCN, yet cuts Brier error and raises coverage from `80.3%` to `93.8%`.
+
+---
+
+## Where the pooled ensemble wins and where it loses {#sec-eval-gain-map}
+
+```{r}
+#| label: fig-en-ensemble-gain
+#| fig-cap: "England MSOA Spatial CV (with Greater London inset): log relative-risk ratio between the 3-Model Pool and BYM2 alongside regional mean deviance gains."
+if (has_fig("england_fig11_ensemble_gain_map.png")) {
+  knitr::include_graphics(fig_rel("england_fig11_ensemble_gain_map.png"))
+}
+```
+
+@fig-en-ensemble-gain shows why pooling helps across regions. The 3-Model Pool beats BYM2 in six of nine English regions (North West, Yorkshire-Humberside, West Midlands, South East, East Midlands, and South West), essentially ties in the East and North East, and loses clearly only inside dense, contiguous London. Where neighborhoods are tightly packed and covariates vary smoothly across short distances, pure GMRF shrinkage (`BYM2`) stays harder to beat.
+
+---
+
+## Regional profiles, risk atlases, and covariate slopes {#sec-eval-atlases}
+
+::: {.panel-tabset}
+### Glasgow Folds
+```{r}
+#| label: fig-gl-fold
+#| fig-cap: "Greater Glasgow: fold-by-fold spatial block CV Poisson deviance heatmap."
+if (has_fig("glasgow_fig9_fold_heatmap.png")) {
+  knitr::include_graphics(fig_rel("glasgow_fig9_fold_heatmap.png"))
+}
+```
+
+### England Folds
+```{r}
+#| label: fig-en-fold
+#| fig-cap: "England MSOA: fold-by-fold Leave-Region-Out CV deviance heatmap exposing regional strengths and failure modes."
+if (has_fig("england_fig9_fold_heatmap.png")) {
+  knitr::include_graphics(fig_rel("england_fig9_fold_heatmap.png"))
+}
+```
+
+### Glasgow RR Atlas
+```{r}
+#| label: fig-gl-rr
+#| fig-cap: "Greater Glasgow: comparative out-of-fold relative risk (RR) maps across model families."
+if (has_fig("glasgow_fig4_rr_atlas.png")) {
+  knitr::include_graphics(fig_rel("glasgow_fig4_rr_atlas.png"))
+}
+```
+
+### England RR Atlas
+```{r}
+#| label: fig-en-rr
+#| fig-cap: "England MSOA: comparative out-of-fold relative risk (RR) atlas."
+if (has_fig("england_fig4_rr_atlas.png")) {
+  knitr::include_graphics(fig_rel("england_fig4_rr_atlas.png"))
+}
+```
+
+### Glasgow Slopes
+```{r}
+#| label: fig-gl-forest
+#| fig-cap: "Greater Glasgow: covariate coefficient estimates and 95% intervals across non-spatial and spatial models."
+if (has_fig("glasgow_fig10_coef_forest.png")) {
+  knitr::include_graphics(fig_rel("glasgow_fig10_coef_forest.png"))
+}
+```
+
+### England Slopes
+```{r}
+#| label: fig-en-forest
+#| fig-cap: "England MSOA: covariate slope forest plot showing interval widening and attenuation once spatial confounding is modeled."
+if (has_fig("england_fig10_coef_forest.png")) {
+  knitr::include_graphics(fig_rel("england_fig10_coef_forest.png"))
+}
+```
+:::
+
+In both forest plots (@fig-gl-forest, @fig-en-forest), moving from non-spatial Poisson regression to spatial models widens 95% intervals and attenuates inflated slopes. Naive regression mistakes shared regional variation for precise covariate effects; spatial models return more honest uncertainty.
+
+## Summary of diagnostic findings {#sec-eval-summary}
+
+Pure-Poisson GAM and GCN models fail nominal 95% coverage severely ($p < 0.001$) and score negative Brier Skill. XGB-BYM2 uniquely removes random-CV residual clustering. NB-GATv2 shows that fixing the count likelihood rescues neural calibration. The 3-Model Pool achieves higher exceedance AUC ($p < 0.001$ vs. BYM2 and SPAR-Forest), sharpest WIS, and wins in six of nine English regions. @sec-selection sets those gains beside optimism bias and compute cost.

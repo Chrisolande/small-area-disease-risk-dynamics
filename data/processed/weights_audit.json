@@ -1,0 +1,144 @@
+{
+  "glasgow": {
+    "dataset": "glasgow",
+    "n": 271,
+    "crs": "OSGB36 / British National Grid",
+    "total_y": 21234,
+    "total_E": 26007.28,
+    "zero_count_n": 0,
+    "zero_count_pct": 0,
+    "min_E": 47.609,
+    "max_E": 180.541,
+    "queen_edges": 713,
+    "queen_mean_deg": 5.26,
+    "queen_components": 1,
+    "added_edges": [
+      {
+        "from": 99,
+        "to": 92,
+        "reason": "component_bridge"
+      }
+    ],
+    "knn6_edges": 980,
+    "mesf_retained": 15,
+    "random_fold_sizes": [
+      55,
+      54,
+      54,
+      54,
+      54
+    ],
+    "spatial_fold_sizes": [
+      86,
+      34,
+      32,
+      60,
+      59
+    ]
+  },
+  "england": {
+    "dataset": "england",
+    "n": 6791,
+    "crs": "OSGB 1936 / British National Grid",
+    "total_y": 49232,
+    "total_E": 49232,
+    "zero_count_n": 195,
+    "zero_count_pct": 2.87,
+    "min_E": 0.73,
+    "median_E": 6.88,
+    "max_E": 23.83,
+    "max_y": 67,
+    "queen_edges": 18177,
+    "queen_mean_deg": 5.35,
+    "queen_components": 1,
+    "added_edges_n": 6,
+    "added_edges": [
+      {
+        "from": 70,
+        "to": 68,
+        "from_id": "E02000071",
+        "from_name": "Bexley 007",
+        "to_id": "E02000069",
+        "to_name": "Bexley 005",
+        "reason": "island_k1"
+      },
+      {
+        "from": 4348,
+        "to": 4347,
+        "from_id": "E02004449",
+        "from_name": "Braintree 004",
+        "to_id": "E02004448",
+        "to_name": "Braintree 003",
+        "reason": "island_k1"
+      },
+      {
+        "from": 6640,
+        "to": 3856,
+        "from_id": "E02006781",
+        "from_name": "Isles of Scilly 001",
+        "to_id": "E02003950",
+        "to_name": "Cornwall 069",
+        "reason": "island_k1"
+      },
+      {
+        "from": 3494,
+        "to": 4645,
+        "from_id": "E02003584",
+        "from_name": "Isle of Wight 004",
+        "to_id": "E02004750",
+        "to_name": "Gosport 010",
+        "reason": "component_bridge"
+      },
+      {
+        "from": 4379,
+        "to": 4377,
+        "from_id": "E02004480",
+        "from_name": "Castle Point 008",
+        "to_id": "E02004478",
+        "to_name": "Castle Point 006",
+        "reason": "component_bridge"
+      },
+      {
+        "from": 4668,
+        "to": 4667,
+        "from_id": "E02004776",
+        "from_name": "Havant 015",
+        "to_id": "E02004775",
+        "to_name": "Havant 014",
+        "reason": "component_bridge"
+      }
+    ],
+    "knn6_edges": 25265,
+    "mesf_retained": 30,
+    "random_fold_sizes": [
+      1359,
+      1358,
+      1358,
+      1358,
+      1358
+    ],
+    "spatial_fold_sizes": {
+      "East Midlands": 573,
+      "East": 736,
+      "London": 983,
+      "North East": 340,
+      "North West": 924,
+      "South East": 1108,
+      "South West": 700,
+      "West Midlands": 735,
+      "Yorkshire-Humberside": 692
+    },
+    "region_levels": ["East Midlands", "East", "London", "North East", "North West", "South East", "South West", "West Midlands", "Yorkshire-Humberside"],
+    "urban_rural_levels": ["Urban: Major Conurbation", "Urban: Minor Conurbation", "Urban: City & Town", "Urban: City/Town in Sparse Setting", "Rural: Town & Fringe", "Rural: Town & Fringe in Sparse Setting", "Rural: Village & Dispersed", "Rural: Village & Dispersed in Sparse Setting"],
+    "urban_rural_counts": [
+      2399,
+      249,
+      2938,
+      13,
+      588,
+      20,
+      539,
+      45
+    ]
+  }
+}

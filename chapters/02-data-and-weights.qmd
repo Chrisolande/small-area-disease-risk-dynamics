@@ -1,0 +1,119 @@
+# Datasets and Spatial Weights {#sec-data}
+
+> **Chapter Context.** Spatial inference depends on clean geometry and topology. Disconnected islands break intrinsic CAR precision matrices, unprojected coordinates distort distances, and silent fold leakage invalidates every comparison downstream. This chapter profiles both datasets, plots expected-count sparsity and regional fold sizes, audits every bridge edge added to connect the graphs, and locks the cross-validation splits used in Chapters 3 through 9.
+
+```{r}
+#| label: setup-ch2
+#| include: false
+source("../R/report_helpers.R")
+audit <- load_audit()
+```
+
+## Dual-dataset design {#sec-dual-dataset}
+
+Using two real public-health datasets separated by 25x in spatial resolution, count sparsity, and covariate structure guards against drawing general rules from one small map (@tbl-dataset-profile).
+
+```{r}
+#| label: tbl-dataset-profile
+#| tbl-cap: "Structural profile of Greater Glasgow (2010) and England MSOA COVID-19 Wave 1 (2020)."
+dataset_profile <- purrr::map_dfr(audit, \(item) {
+  tibble::tibble(
+    Dataset = if (item$dataset == "glasgow") "Greater Glasgow (2010)" else "England MSOA COVID-19 (2020)",
+    Areas = item$n,
+    CRS = item$crs,
+    `Total Y` = item$total_y,
+    `Total E` = item$total_E,
+    `Zeros (n)` = item$zero_count_n,
+    `Zeros (%)` = item$zero_count_pct / 100,
+    `Min E` = item$min_E,
+    `Max E` = item$max_E,
+    `Queen Edges` = item$queen_edges,
+    `Mean Deg.` = item$queen_mean_deg,
+    `MESF k` = item$mesf_retained
+  )
+})
+
+dataset_profile |>
+  gt::gt() |>
+  gt::fmt_number(columns = c(Areas, `Total Y`, `Queen Edges`, `Zeros (n)`), decimals = 0) |>
+  gt::fmt_number(columns = c(`Total E`, `Min E`, `Max E`, `Mean Deg.`), decimals = 2) |>
+  gt::fmt_percent(columns = `Zeros (%)`, decimals = 2) |>
+  style_gt_pub(
+    title = "Structural Comparison of Both Datasets",
+    subtitle = "British National Grid coordinates (EPSG:27700, meters) preserved throughout"
+  )
+```
+
+Greater Glasgow (`CARBayesdata`, $N = 271$) consists of Intermediate Zones with large expected counts (minimum $E = 47.61$, maximum $E = 307.98$, no zero-count zones). Covariates are `pm10` (particulate air pollution), `jsa` (Jobseeker's Allowance deprivation proxy), and `price` (median house price). With dense counts and a small graph, exact MCMC (`CARBayes`) runs comfortably in minutes.
+
+England MSOA COVID-19 Wave 1 ($N = 6{,}791$) is internally standardized ($\sum Y_i = \sum E_i = 49{,}232$) across 25x more polygons, with 195 zero-count MSOAs (`2.87%`) and expected counts down to `0.73`. Continuous covariates are `isol` (isolation index), `nh` (care-home density proxy), `hdd` (household density metric), and `airq` (air quality index), alongside an 8-level ONS `urban_rural` factor whose smallest classes hold 13 and 20 MSOAs. Official English `Region` labels stay out of every feature matrix so Leave-Region-Out CV tests real geographic extrapolation.
+
+## Expected-count sparsity and fold geometry {#sec-sparsity-visual}
+
+```{r}
+#| label: fig-ch2-sparsity
+#| fig-cap: "Expected-count distributions on a log10 scale (left) and England Leave-Region-Out fold sizes (right). Nearly every Glasgow zone sits far above E = 5, whereas sparse English MSOAs amplify raw SMR variance."
+if (has_fig("ch2_dataset_sparsity_and_folds.png")) {
+  knitr::include_graphics(fig_rel("ch2_dataset_sparsity_and_folds.png"))
+}
+```
+
+@fig-ch2-sparsity makes the small-number problem visible. Every Greater Glasgow zone has enough expected hospitalizations that one extra event shifts raw SMR by at most 0.021. Across England, low-$E$ rural MSOAs sit far to the left, where one death swings raw SMR by more than 1.3. That spread explains why unsmoothed ratios are unreliable for national surveillance and why hierarchical shrinkage is required before comparing flexible models.
+
+In the right panel of @fig-ch2-sparsity, England's nine held-out regions vary widely in size, from North East (around 340 MSOAs) to South East (over 1,100 MSOAs). During Leave-Region-Out CV, an entire regional cluster disappears at once, so local interpolation cannot hide weak covariate generalization.
+
+## Connected Queen contiguity and bridge audit {#sec-bridge-audit}
+
+Intrinsic ICAR and BYM2 precision matrices need a single connected graph (`components = 1`) for proper variance scaling (`scale.model = TRUE`; Riebler et al., 2016). Instead of snapping polygons silently or dropping island populations, `build_connected_queen_nb()` applies a two-step rule: attach degree-0 islands to their nearest projected centroid (`island_k1`), then link any remaining disconnected sub-graphs to the mainland via minimum Euclidean centroid distance (`component_bridge`).
+
+```{r}
+#| label: tbl-bridge-audit
+#| tbl-cap: "Complete audit of synthetic edges added to enforce single-component Queen contiguity."
+bridge_rows <- list()
+for (nm in names(audit)) {
+  edges <- audit[[nm]]$added_edges
+  if (length(edges) > 0) {
+    for (edge in edges) {
+      bridge_rows[[length(bridge_rows) + 1]] <- tibble::tibble(
+        Dataset = tools::toTitleCase(nm),
+        From = if (!is.null(edge$from_name)) paste0(edge$from_id, " (", edge$from_name, ")") else paste0("Row ", edge$from),
+        To = if (!is.null(edge$to_name)) paste0(edge$to_id, " (", edge$to_name, ")") else paste0("Row ", edge$to),
+        Rule = edge$reason
+      )
+    }
+  }
+}
+dplyr::bind_rows(bridge_rows) |>
+  gt::gt() |>
+  style_gt_pub(
+    title = "Added Graph-Connectivity Edges",
+    subtitle = "Every bridge required for a single connected intrinsic CAR component"
+  )
+```
+
+In England (@tbl-bridge-audit), the rule links offshore islands (Isles of Scilly to Cornwall, Isle of Wight to Gosport, Canvey Island to Castle Point, and Hayling Island to Havant) plus two minor boundary slivers (Bexley and Braintree). The connected graph has `18,177` undirected Queen edges, mean degree `5.35`, and no isolated areas.
+
+## Locked cross-validation splits {#sec-cv-splits}
+
+All models share identical seed-locked splits (`seed = 20261229L`). Random 5-fold CV (interpolation baseline) uses fold sizes `[55, 54, 54, 54, 54]` on Glasgow and `[1359, 1358, 1358, 1358, 1358]` on England. Spatial CV (extrapolation test) uses 5 contiguous spatial blocks on Glasgow (`spatialsample::spatial_block_cv(v = 5)`, sizes `[86, 34, 32, 60, 59]`) and 9-fold Leave-Region-Out CV on England (@tbl-england-folds).
+
+```{r}
+#| label: tbl-england-folds
+#| tbl-cap: "England MSOA Leave-Region-Out CV fold sizes across all nine official ONS regions."
+if (!is.null(audit$england)) {
+  england_folds <- tibble::tibble(
+    Region = names(audit$england$spatial_fold_sizes),
+    `MSOA Count` = unlist(audit$england$spatial_fold_sizes)
+  ) |>
+    dplyr::arrange(dplyr::desc(`MSOA Count`))
+
+  england_folds |>
+    gt::gt() |>
+    gt::fmt_number(columns = `MSOA Count`, decimals = 0) |>
+    style_gt_pub(title = "England Leave-Region-Out CV Fold Sizes")
+}
+```
+
+## Downstream implications {#sec-data-summary}
+
+Glasgow's compact graph ($N = 271$) and dense counts allow exact MCMC checks against `R-INLA`. England's 25x larger lattice and sparse tails require sparse precision matrices, proper count likelihoods, and regional partitioning. Locking the connected graph (@tbl-bridge-audit) and fold definitions (@tbl-england-folds) keeps every test in Chapters 3 through 8 on identical data.

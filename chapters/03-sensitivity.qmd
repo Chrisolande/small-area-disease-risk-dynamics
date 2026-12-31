@@ -1,0 +1,143 @@
+# Design Sensitivity and Zero-Leakage Protocol {#sec-sensitivity}
+
+> **Chapter Context.** Before comparing models, two checks come first: whether our count assumptions match the real variance of the data, and whether collinearity, graph choice, or silent leakage could skew downstream rankings. This chapter audits overdispersion, zero-count calibration, Variance Inflation Factors (VIF), and spatial-weight sensitivity (`W_queen` vs. `W_knn6`), with emphasis on what breaks downstream when each violation is ignored.
+
+```{r}
+#| label: setup-ch3
+#| include: false
+source("../R/report_helpers.R")
+glasgow_diag   <- safe_read_rds("outputs/metrics/glasgow_deep_diagnostics.rds")
+england_diag   <- safe_read_rds("outputs/metrics/england_deep_diagnostics.rds")
+glasgow_scores <- safe_read_rds("outputs/metrics/glasgow_scorecard.rds")
+england_scores <- safe_read_rds("outputs/metrics/england_scorecard.rds")
+```
+
+## Five zero-leakage guardrails {#sec-guardrails}
+
+1. Train-fold scaling and factor anchoring: means, SDs, and rare categorical fallbacks (mapping unseen sparse `urban_rural` classes to the training mode) are fit strictly on `train_idx`.
+2. Zero target lags ($W_r Y$): spatial ML models receive covariate lags $W_r X$ and graph eigenvectors (`MESF`), never neighbor-averaged outcomes $W_r Y$.
+3. Hold-out masking in graph models: `R-INLA`, `CARBayes`, SPAR-Forest, Dual-Graph BYM2, and PyTorch GNNs keep test nodes in graph topology with `Y_test = NA` or zero-masked out of the loss.
+4. Region exclusion and continuous-only $W_{\text{cov}}$: official English `Region` labels never enter feature matrices, and the covariate k-NN graph uses continuous covariates only.
+5. Nested inner spatial tuning: `XGBoost` tunes hyperparameters inside inner spatial folds during spatial CV so outer hold-out scores stay unbiased (Schratz et al., 2018).
+
+## Overdispersion and zero-count calibration {#sec-dist-audit}
+
+A pure Poisson likelihood assumes $\text{Var}(Y_i) = \mu_i$. When real data violate that assumption, standard errors shrink artificially (making weak covariates look falsely significant), and predictive intervals drop below nominal 95% coverage (producing overconfident hotspot flags and miscalibrated exceedance probabilities).
+
+```{r}
+#| label: tbl-dist-audit
+#| tbl-cap: "Overdispersion, zero-count calibration, and residual clustering across Poisson GLM, Negative Binomial GLM, and BYM2."
+dist_rows <- list()
+if (!is.null(glasgow_diag)) {
+  dist_rows[[1]] <- dplyr::mutate(glasgow_diag$dist_audit, Dataset = "Glasgow (N=271)", .before = 1)
+}
+if (!is.null(england_diag)) {
+  dist_rows[[2]] <- dplyr::mutate(england_diag$dist_audit, Dataset = "England (N=6,791)", .before = 1)
+}
+if (length(dist_rows) > 0) {
+  dplyr::bind_rows(dist_rows) |>
+    dplyr::select(Dataset, model, aic, dic, waic, theta_nb, pearson_disp,
+                  obs_zeros, exp_zeros, zero_ratio, resid_moran_i, resid_moran_p) |>
+    gt::gt() |>
+    gt::fmt_number(columns = c(aic, dic, waic, exp_zeros), decimals = 1) |>
+    gt::fmt_number(columns = c(theta_nb, pearson_disp, zero_ratio), decimals = 2) |>
+    gt::fmt_number(columns = c(resid_moran_i, resid_moran_p), decimals = 3) |>
+    gt::fmt_number(columns = obs_zeros, decimals = 0) |>
+    gt::sub_missing(missing_text = "-") |>
+    style_gt_pub(
+      title = "Count Distribution and Overdispersion Audit",
+      subtitle = "Pearson dispersion above 1.0 signals systematic interval under-coverage under pure Poisson"
+    )
+}
+```
+
+```{r}
+#| label: fig-ch3-overdisp-vif
+#| fig-cap: "Left: Pearson dispersion ratio relative to nominal 1.0 for Poisson GLM, Negative Binomial GLM, and BYM2. Right: England covariate VIF on a log10 scale before and after adding row-standardized spatial lags W·X."
+if (has_fig("ch3_overdispersion_and_vif.png")) {
+  knitr::include_graphics(fig_rel("ch3_overdispersion_and_vif.png"))
+}
+```
+
+On England MSOAs (@tbl-dist-audit, @fig-ch3-overdisp-vif), Poisson Pearson dispersion reaches `3.11`: residual variance is more than triple the Poisson expectation. That mismatch leaves the Poisson GLM expecting only `40.8` zero-count areas against `195` observed (`zero_ratio = 0.21`), while keeping strong residual clustering ($I = 0.177, p = 0.001$). A team trusting pure Poisson intervals understates standard errors by roughly $\sqrt{3.11} \approx 1.76\times$ and flags random noise as significant clusters.
+
+Switching to a Negative Binomial GLM ($\theta = 3.68$) lowers dispersion to `1.06`, drops AIC by `5,841` points (`43,837` to `37,996`), and predicts `198.2` zeros against `195` observed (`zero_ratio = 1.02`). Yet residual Moran's $I$ barely moves (`0.180, p = 0.001`). Overdispersion fixes the marginals, not the map: errors remain correlated across neighboring districts.
+
+Adding scaled spatial and unstructured random effects in BYM2 drives residual Moran's $I$ down to `-0.053` ($p = 0.999$, mild over-smoothing from shrinkage). Its Pearson dispersion drops below 1.0 because area-specific random effects absorb the extra count variance that the Negative Binomial handles parametrically. Glasgow shows the same pattern on a smaller scale: Poisson dispersion sits above 1.0, Negative Binomial pulls it near 1.0, and only BYM2 removes residual clustering.
+
+## Multicollinearity audit: raw covariates vs. spatial lags {#sec-vif}
+
+Spatially lagged covariates ($W_r X$) help tree ensembles read neighborhood context, but they create severe collinearity inside linear models.
+
+```{r}
+#| label: tbl-vif
+#| tbl-cap: "Variance Inflation Factors (VIF) before and after adding row-standardized spatial covariate lags."
+vif_rows <- list()
+if (!is.null(glasgow_diag)) {
+  vif_rows[[1]] <- tibble::tibble(
+    Dataset = "Glasgow (N=271)",
+    `Max VIF (Raw X)` = max(glasgow_diag$vif_raw$vif),
+    `Max VIF (X + W·X)` = max(glasgow_diag$vif_with_lags$vif),
+    `Top Lagged Term` = glasgow_diag$vif_with_lags$term[which.max(glasgow_diag$vif_with_lags$vif)]
+  )
+}
+if (!is.null(england_diag)) {
+  vif_rows[[2]] <- tibble::tibble(
+    Dataset = "England (N=6,791)",
+    `Max VIF (Raw X)` = max(england_diag$vif_raw$vif),
+    `Max VIF (X + W·X)` = max(england_diag$vif_with_lags$vif),
+    `Top Lagged Term` = england_diag$vif_with_lags$term[which.max(england_diag$vif_with_lags$vif)]
+  )
+}
+if (length(vif_rows) > 0) {
+  dplyr::bind_rows(vif_rows) |>
+    gt::gt() |>
+    gt::fmt_number(columns = c(`Max VIF (Raw X)`, `Max VIF (X + W·X)`), decimals = 2) |>
+    style_gt_pub(
+      title = "Variance Inflation Factor Summary",
+      subtitle = "VIF > 10 indicates severe collinearity that destabilizes linear regression slopes"
+    )
+}
+```
+
+Raw England covariates are well conditioned (@tbl-vif, @fig-ch3-overdisp-vif): the highest raw VIF is `airq` at `2.33` (`isol` at `1.88`). Adding $W_r X$ drives `airq` VIF to `120.35` and `lag_airq` to `122.34` (over 50x variance inflation on slopes), while `isol` climbs to `8.77` (`lag_isol = 10.39`). On Glasgow, `pm10` jumps from `1.07` to `5.08` (`lag_pm10 = 5.51`).
+
+Because air quality varies smoothly across MSOA borders, `airq` and its Queen average carry nearly identical information. Putting both into an unpenalized linear regression produces unstable, sign-flipping slopes and wide standard errors. Classical models therefore use explicit autoregressive terms (`SAR`, `SEM`) instead of raw `GLM + W·X`, while lagged covariates stay restricted to tree-based ensembles (@sec-features), which split on correlated inputs without inverting a near-singular matrix.
+
+## Spatial weights sensitivity (`W_queen` vs. `W_knn6`) {#sec-weights-sens}
+
+To check whether residual clustering results depend on polygon Queen contiguity, every model's out-of-fold Pearson residuals are re-tested under a symmetric 6-nearest-neighbor (`W_knn6`) graph (@tbl-weights-sens).
+
+```{r}
+#| label: tbl-weights-sens
+#| tbl-cap: "Agreement of out-of-fold residual Moran's I across Queen contiguity and symmetric kNN-6 graphs (Spatial CV)."
+ws_rows <- list()
+if (!is.null(glasgow_scores)) {
+  ws_rows[[1]] <- glasgow_scores |> dplyr::filter(regime == "spatial") |> dplyr::mutate(Dataset = "Glasgow")
+}
+if (!is.null(england_scores)) {
+  ws_rows[[2]] <- england_scores |> dplyr::filter(regime == "spatial") |> dplyr::mutate(Dataset = "England")
+}
+if (length(ws_rows) > 0) {
+  dplyr::bind_rows(ws_rows) |>
+    dplyr::summarise(
+      `Pearson r (Queen, kNN-6)` = stats::cor(resid_moran_q, resid_moran_k6),
+      `Spearman rho (ranks)` = stats::cor(resid_moran_q, resid_moran_k6, method = "spearman"),
+      `Clean under Queen (p >= 0.05)` = sum(resid_moran_q_p >= 0.05),
+      `Clean under kNN-6 (p >= 0.05)` = sum(resid_moran_k6_p >= 0.05),
+      .by = Dataset
+    ) |>
+    gt::gt() |>
+    gt::fmt_number(columns = c(`Pearson r (Queen, kNN-6)`, `Spearman rho (ranks)`), decimals = 3) |>
+    style_gt_pub(
+      title = "Residual Moran's I Robustness: Queen vs. kNN-6 (Spatial CV)",
+      subtitle = "High Pearson and Spearman agreement confirms conclusions do not depend on one adjacency rule"
+    )
+}
+```
+
+Strong agreement between `W_queen` and `W_knn6` in @tbl-weights-sens shows that residual clustering rankings come from the fitted models themselves, not from one choice of adjacency matrix.
+
+## Summary and modeling implications {#sec-sensitivity-summary}
+
+Pure Poisson variance fails badly on England MSOAs (`dispersion = 3.11`), which predicts interval collapse for any model without random effects or parametric overdispersion (tested directly in @sec-evaluation). Adding $W_r X$ drives air-quality VIF past `120`, keeping lagged covariates inside tree-based models. Residual clustering conclusions hold across both Queen and kNN-6 graphs.

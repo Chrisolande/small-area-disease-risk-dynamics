@@ -1,0 +1,3349 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A comparative statistical analysis of small-area disease counts across Greater Glasgow (N = 271) and England MSOA COVID-19 Wave 1 mortality (N = 6,791), combining spatial econometrics, Bayesian hierarchical models, spatial ML, graph neural networks, and zero-parameter pooling.">
+
+<title>8&nbsp; Model Selection, Scaling, and Empirical Consistency – Small-Area Disease Risk Dynamics</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../chapters/09-conclusion.html" rel="next">
+<link href="../chapters/07-evaluation.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e85b76cd68536e867d670f1a07fe0560.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-862f1822ce85f23b203b30d5ae5a246b.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-e85b76cd68536e867d670f1a07fe0560.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-dba370782ab8241ac431a244e6391d6b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-766ee52e0034e73752c9128fd291b4fa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-dba370782ab8241ac431a244e6391d6b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/07-evaluation.html">Evaluation &amp; Synthesis</a></li><li class="breadcrumb-item"><a href="../chapters/08-model-selection.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Model Selection, Scaling, and Empirical Consistency</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../">Small-Area Disease Risk Dynamics</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/Chrisolande/spatial-disease-benchmark" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Modeling Spatial Disease Risk Across Scales</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/01-intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">Data &amp; Diagnostics</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/02-data-and-weights.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Datasets and Spatial Weights</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/03-sensitivity.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Design Sensitivity and Zero-Leakage Protocol</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/04-eda.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Exploratory Spatial Data Analysis</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Representation &amp; Modelling</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/05-spatial-features.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Spatial Representation Across Model Families</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/06-modeling.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Progressive Model Construction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Evaluation &amp; Synthesis</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/07-evaluation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Diagnostics, Calibration, and Failure Modes</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/08-model-selection.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Model Selection, Scaling, and Empirical Consistency</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../chapters/09-conclusion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Conclusion and Practical Decision Guide</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#sec-scorecards" id="toc-sec-scorecards" class="nav-link active" data-scroll-target="#sec-scorecards"><span class="header-section-number">8.1</span> Full spatial extrapolation scorecards</a></li>
+  <li><a href="#sec-optimism-gap" id="toc-sec-optimism-gap" class="nav-link" data-scroll-target="#sec-optimism-gap"><span class="header-section-number">8.2</span> The spatial optimism gap and rank-reversal tests</a></li>
+  <li><a href="#sec-pareto" id="toc-sec-pareto" class="nav-link" data-scroll-target="#sec-pareto"><span class="header-section-number">8.3</span> Accuracy vs.&nbsp;compute Pareto frontier</a></li>
+  <li><a href="#sec-scaling-wall" id="toc-sec-scaling-wall" class="nav-link" data-scroll-target="#sec-scaling-wall"><span class="header-section-number">8.4</span> Regional heterogeneity (<code>bigDM</code>) and scaling limits</a></li>
+  <li><a href="#sec-literature-parity" id="toc-sec-literature-parity" class="nav-link" data-scroll-target="#sec-literature-parity"><span class="header-section-number">8.5</span> Empirical consistency with prior methodological claims</a></li>
+  <li><a href="#sec-selection-summary" id="toc-sec-selection-summary" class="nav-link" data-scroll-target="#sec-selection-summary"><span class="header-section-number">8.6</span> Synthesis</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/blob/main/chapters/08-model-selection.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../chapters/07-evaluation.html">Evaluation &amp; Synthesis</a></li><li class="breadcrumb-item"><a href="../chapters/08-model-selection.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Model Selection, Scaling, and Empirical Consistency</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span id="sec-selection" class="quarto-section-identifier"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Model Selection, Scaling, and Empirical Consistency</span></span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<blockquote class="blockquote">
+<p><strong>Chapter Context.</strong> Diagnostics in <a href="07-evaluation.html" class="quarto-xref"><span>Chapter 7</span></a> established which models are calibrated and regionally reliable. This chapter compares both datasets through full scorecards, formal Spearman and Kendall rank-reversal tests between random and spatial CV, runtime Pareto frontiers, regional heterogeneity (<code>bigDM</code>), and compute scaling from <span class="math inline">\(N = 271\)</span> to <span class="math inline">\(N = 6{,}791\)</span>.</p>
+</blockquote>
+<hr>
+<section id="sec-scorecards" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="sec-scorecards"><span class="header-section-number">8.1</span> Full spatial extrapolation scorecards</h2>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="" aria-current="page">Greater Glasgow (<span class="math inline">\(N = 271\)</span>)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">England MSOA (<span class="math inline">\(N = 6{,}791\)</span>)</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(glasgow_scores)) {</span>
+<span id="cb1-2"><a href="#cb1-2"></a>  <span class="fu">render_scorecard_gt</span>(</span>
+<span id="cb1-3"><a href="#cb1-3"></a>    glasgow_scores,</span>
+<span id="cb1-4"><a href="#cb1-4"></a>    <span class="st">"spatial"</span>,</span>
+<span id="cb1-5"><a href="#cb1-5"></a>    <span class="at">title =</span> <span class="st">"Greater Glasgow: Spatial Block CV Scorecard"</span>,</span>
+<span id="cb1-6"><a href="#cb1-6"></a>    <span class="at">subtitle =</span> <span class="st">"Sorted by mean Poisson deviance (lower is better)"</span></span>
+<span id="cb1-7"><a href="#cb1-7"></a>  )</span>
+<span id="cb1-8"><a href="#cb1-8"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-sc-gl" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sc-gl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8.1: Greater Glasgow Spatial Block CV scorecard sorted by mean Poisson deviance.
+</figcaption>
+<div aria-describedby="tbl-sc-gl-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="pdusysiytz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#pdusysiytz table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#pdusysiytz thead, #pdusysiytz tbody, #pdusysiytz tfoot, #pdusysiytz tr, #pdusysiytz td, #pdusysiytz th {
+  border-style: none;
+}
+
+#pdusysiytz p {
+  margin: 0;
+  padding: 0;
+}
+
+#pdusysiytz .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 13px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: 100%;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#pdusysiytz .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#pdusysiytz .gt_title {
+  color: #333333;
+  font-size: 15px;
+  font-weight: bold;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#pdusysiytz .gt_subtitle {
+  color: #333333;
+  font-size: 12px;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#pdusysiytz .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#pdusysiytz .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#pdusysiytz .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #1B365D;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#pdusysiytz .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#pdusysiytz .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#pdusysiytz .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#pdusysiytz .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#pdusysiytz .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #1B365D;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#pdusysiytz .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#pdusysiytz .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#pdusysiytz .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#pdusysiytz .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#pdusysiytz .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#pdusysiytz .gt_row {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#pdusysiytz .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#pdusysiytz .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#pdusysiytz .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#pdusysiytz .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#pdusysiytz .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#pdusysiytz .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#pdusysiytz .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#pdusysiytz .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#pdusysiytz .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#pdusysiytz .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#pdusysiytz .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#pdusysiytz .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#pdusysiytz .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#pdusysiytz .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#pdusysiytz .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#pdusysiytz .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#pdusysiytz .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#pdusysiytz .gt_left {
+  text-align: left;
+}
+
+#pdusysiytz .gt_center {
+  text-align: center;
+}
+
+#pdusysiytz .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#pdusysiytz .gt_font_normal {
+  font-weight: normal;
+}
+
+#pdusysiytz .gt_font_bold {
+  font-weight: bold;
+}
+
+#pdusysiytz .gt_font_italic {
+  font-style: italic;
+}
+
+#pdusysiytz .gt_super {
+  font-size: 65%;
+}
+
+#pdusysiytz .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#pdusysiytz .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#pdusysiytz .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#pdusysiytz .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#pdusysiytz .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#pdusysiytz .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#pdusysiytz .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#pdusysiytz .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#pdusysiytz div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_heading header">
+<td colspan="11" class="gt_heading gt_title gt_font_normal">Greater Glasgow: Spatial Block CV Scorecard</td>
+</tr>
+<tr class="gt_heading even">
+<td colspan="11" class="gt_heading gt_subtitle gt_font_normal gt_bottom_border">Sorted by mean Poisson deviance (lower is better)</td>
+</tr>
+<tr class="gt_col_headings header">
+<th id="Model" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Model</th>
+<th id="Family" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Family</th>
+<th id="Deviance" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Deviance</th>
+<th id="RMSE" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">RMSE</th>
+<th id="RR-wRMSE" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">RR wRMSE</th>
+<th id="P@10%-(EB)" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">P@10% (EB)</th>
+<th id="Moran-I-(Q)" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Moran I (Q)</th>
+<th id="Cov95" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Cov95</th>
+<th id="WIS95" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">WIS95</th>
+<th id="MIW95-(Conf)" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">MIW95 (Conf)</th>
+<th id="Time-(s)" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Time (s)</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">3-Model Log-Linear Pool</td>
+<td class="gt_row gt_left" headers="Family">Tier 5: Ensemble</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #008080; color: #FFFFFF">3.269</td>
+<td class="gt_row gt_right" headers="RMSE">16.61</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.17</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">53.6%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.131</td>
+<td class="gt_row gt_right" headers="Cov95">97.8%</td>
+<td class="gt_row gt_right" headers="WIS95">5.541</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">62.15</td>
+<td class="gt_row gt_right" headers="Time-(s)">994.4</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">Spatial Lag (SAR)</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 1: Classical</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #579C9C; color: #FFFFFF">3.320</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">16.89</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.17</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">57.1%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.144</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">94.8%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">5.637</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">64.90</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">13.1</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">BYM2 (R-INLA)</td>
+<td class="gt_row gt_left" headers="Family">Tier 2: Bayesian / GAM</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #9EC4C4; color: #000000">3.389</td>
+<td class="gt_row gt_right" headers="RMSE">16.93</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.17</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">57.1%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.100</td>
+<td class="gt_row gt_right" headers="Cov95">93.4%</td>
+<td class="gt_row gt_right" headers="WIS95">5.601</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">67.69</td>
+<td class="gt_row gt_right" headers="Time-(s)">75.5</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">Leroux CAR (MCMC)</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 2: Bayesian / GAM</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #9FC5C5; color: #000000">3.390</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">16.93</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.17</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">53.6%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.088</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">94.5%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">5.627</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">66.39</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">305.0</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">Poisson GLM</td>
+<td class="gt_row gt_left" headers="Family">Tier 1: Classical</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #D2E3E4; color: #000000">3.442</td>
+<td class="gt_row gt_right" headers="RMSE">17.12</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.18</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">57.1%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.143</td>
+<td class="gt_row gt_right" headers="Cov95">95.2%</td>
+<td class="gt_row gt_right" headers="WIS95">5.781</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">67.41</td>
+<td class="gt_row gt_right" headers="Time-(s)">0.4</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">Poisson GCN</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 4: Deep / Dual-Graph</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #DCE9EB; color: #000000">3.452</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">17.01</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.18</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">53.6%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.114</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">73.1%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">6.574</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">67.01</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">5.1</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">Spatial Error (SEM)</td>
+<td class="gt_row gt_left" headers="Family">Tier 1: Classical</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #DEEAEC; color: #000000">3.454</td>
+<td class="gt_row gt_right" headers="RMSE">17.16</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.18</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">53.6%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.142</td>
+<td class="gt_row gt_right" headers="Cov95">95.2%</td>
+<td class="gt_row gt_right" headers="WIS95">5.769</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">66.13</td>
+<td class="gt_row gt_right" headers="Time-(s)">10.7</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">GATv2-BYM2</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 4: Deep / Dual-Graph</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #E0EBED; color: #000000">3.456</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">17.22</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.18</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">53.6%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.135</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">98.2%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">5.727</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">65.53</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">157.5</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">Spatial Random Forest</td>
+<td class="gt_row gt_left" headers="Family">Tier 3: Spatial ML / Hybrid</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #EBF2F4; color: #000000">3.467</td>
+<td class="gt_row gt_right" headers="RMSE">17.07</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.18</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">53.6%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.106</td>
+<td class="gt_row gt_right" headers="Cov95">94.8%</td>
+<td class="gt_row gt_right" headers="WIS95">5.761</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">58.18</td>
+<td class="gt_row gt_right" headers="Time-(s)">0.7</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">Dual-Graph BYM2</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 4: Deep / Dual-Graph</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #F8FAFC; color: #000000">3.480</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">17.33</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.18</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">53.6%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.132</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">97.4%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">5.786</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">63.82</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">85.5</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">Geo-kNN BYM2 Control</td>
+<td class="gt_row gt_left" headers="Family">Tier 4: Deep / Dual-Graph</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #F8F9FA; color: #000000">3.482</td>
+<td class="gt_row gt_right" headers="RMSE">17.30</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.18</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">53.6%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.117</td>
+<td class="gt_row gt_right" headers="Cov95">97.4%</td>
+<td class="gt_row gt_right" headers="WIS95">5.781</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">64.77</td>
+<td class="gt_row gt_right" headers="Time-(s)">96.6</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">2D P-Spline GAM</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 2: Bayesian / GAM</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #F9F4F3; color: #000000">3.488</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">16.90</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.18</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">60.7%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.073</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">77.1%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">6.302</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">70.09</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">0.9</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">Spatial XGBoost</td>
+<td class="gt_row gt_left" headers="Family">Tier 3: Spatial ML / Hybrid</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #FBE2D6; color: #000000">3.513</td>
+<td class="gt_row gt_right" headers="RMSE">17.10</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.18</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">42.9%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.060</td>
+<td class="gt_row gt_right" headers="Cov95">95.6%</td>
+<td class="gt_row gt_right" headers="WIS95">5.762</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">62.15</td>
+<td class="gt_row gt_right" headers="Time-(s)">111.5</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">SPAR-Forest</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 3: Spatial ML / Hybrid</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #FACFB9; color: #000000">3.538</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">17.40</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.18</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">46.4%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.130</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">97.4%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">5.813</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">63.98</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">504.6</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">XGB-BYM2</td>
+<td class="gt_row gt_left" headers="Family">Tier 3: Spatial ML / Hybrid</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #F7B794; color: #000000">3.572</td>
+<td class="gt_row gt_right" headers="RMSE">17.34</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.18</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">53.6%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.160</td>
+<td class="gt_row gt_right" headers="Cov95">97.4%</td>
+<td class="gt_row gt_right" headers="WIS95">5.832</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">66.61</td>
+<td class="gt_row gt_right" headers="Time-(s)">414.3</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">SPAR-Forest (1-pass)</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 3: Spatial ML / Hybrid</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #F2A172; color: #000000">3.602</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">17.61</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.18</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">46.4%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.138</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">97.8%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">5.871</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">65.13</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">90.1</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">XGBoost (covariates only)</td>
+<td class="gt_row gt_left" headers="Family">Tier 3: Spatial ML / Hybrid</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #F19B6A; color: #000000">3.609</td>
+<td class="gt_row gt_right" headers="RMSE">17.41</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.18</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">46.4%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.163</td>
+<td class="gt_row gt_right" headers="Cov95">94.8%</td>
+<td class="gt_row gt_right" headers="WIS95">5.784</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">66.28</td>
+<td class="gt_row gt_right" headers="Time-(s)">53.7</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">NB-GATv2</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 4: Deep / Dual-Graph</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #D95F02; color: #FFFFFF">3.691</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">18.04</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.18</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">42.9%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.115</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">95.9%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">5.876</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">69.74</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">70.9</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(england_scores)) {</span>
+<span id="cb2-2"><a href="#cb2-2"></a>  <span class="fu">render_scorecard_gt</span>(</span>
+<span id="cb2-3"><a href="#cb2-3"></a>    england_scores,</span>
+<span id="cb2-4"><a href="#cb2-4"></a>    <span class="st">"spatial"</span>,</span>
+<span id="cb2-5"><a href="#cb2-5"></a>    <span class="at">title =</span> <span class="st">"England MSOA: Leave-Region-Out CV Scorecard"</span>,</span>
+<span id="cb2-6"><a href="#cb2-6"></a>    <span class="at">subtitle =</span> <span class="st">"Sorted by mean Poisson deviance (lower is better)"</span></span>
+<span id="cb2-7"><a href="#cb2-7"></a>  )</span>
+<span id="cb2-8"><a href="#cb2-8"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-sc-en" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sc-en-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8.2: England MSOA Leave-Region-Out CV scorecard sorted by mean Poisson deviance.
+</figcaption>
+<div aria-describedby="tbl-sc-en-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="vlyzqzgnoc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#vlyzqzgnoc table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#vlyzqzgnoc thead, #vlyzqzgnoc tbody, #vlyzqzgnoc tfoot, #vlyzqzgnoc tr, #vlyzqzgnoc td, #vlyzqzgnoc th {
+  border-style: none;
+}
+
+#vlyzqzgnoc p {
+  margin: 0;
+  padding: 0;
+}
+
+#vlyzqzgnoc .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 13px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: 100%;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#vlyzqzgnoc .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#vlyzqzgnoc .gt_title {
+  color: #333333;
+  font-size: 15px;
+  font-weight: bold;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#vlyzqzgnoc .gt_subtitle {
+  color: #333333;
+  font-size: 12px;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#vlyzqzgnoc .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#vlyzqzgnoc .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#vlyzqzgnoc .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #1B365D;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#vlyzqzgnoc .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#vlyzqzgnoc .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#vlyzqzgnoc .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#vlyzqzgnoc .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#vlyzqzgnoc .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #1B365D;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#vlyzqzgnoc .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#vlyzqzgnoc .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#vlyzqzgnoc .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#vlyzqzgnoc .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#vlyzqzgnoc .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#vlyzqzgnoc .gt_row {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#vlyzqzgnoc .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#vlyzqzgnoc .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#vlyzqzgnoc .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#vlyzqzgnoc .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#vlyzqzgnoc .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#vlyzqzgnoc .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#vlyzqzgnoc .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#vlyzqzgnoc .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#vlyzqzgnoc .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#vlyzqzgnoc .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#vlyzqzgnoc .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#vlyzqzgnoc .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#vlyzqzgnoc .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#vlyzqzgnoc .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#vlyzqzgnoc .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#vlyzqzgnoc .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#vlyzqzgnoc .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#vlyzqzgnoc .gt_left {
+  text-align: left;
+}
+
+#vlyzqzgnoc .gt_center {
+  text-align: center;
+}
+
+#vlyzqzgnoc .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#vlyzqzgnoc .gt_font_normal {
+  font-weight: normal;
+}
+
+#vlyzqzgnoc .gt_font_bold {
+  font-weight: bold;
+}
+
+#vlyzqzgnoc .gt_font_italic {
+  font-style: italic;
+}
+
+#vlyzqzgnoc .gt_super {
+  font-size: 65%;
+}
+
+#vlyzqzgnoc .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#vlyzqzgnoc .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#vlyzqzgnoc .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#vlyzqzgnoc .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#vlyzqzgnoc .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#vlyzqzgnoc .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#vlyzqzgnoc .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#vlyzqzgnoc .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#vlyzqzgnoc div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_heading header">
+<td colspan="11" class="gt_heading gt_title gt_font_normal">England MSOA: Leave-Region-Out CV Scorecard</td>
+</tr>
+<tr class="gt_heading even">
+<td colspan="11" class="gt_heading gt_subtitle gt_font_normal gt_bottom_border">Sorted by mean Poisson deviance (lower is better)</td>
+</tr>
+<tr class="gt_col_headings header">
+<th id="Model" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Model</th>
+<th id="Family" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Family</th>
+<th id="Deviance" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Deviance</th>
+<th id="RMSE" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">RMSE</th>
+<th id="RR-wRMSE" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">RR wRMSE</th>
+<th id="P@10%-(EB)" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">P@10% (EB)</th>
+<th id="Moran-I-(Q)" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Moran I (Q)</th>
+<th id="Cov95" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Cov95</th>
+<th id="WIS95" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">WIS95</th>
+<th id="MIW95-(Conf)" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">MIW95 (Conf)</th>
+<th id="Time-(s)" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Time (s)</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">3-Model Log-Linear Pool</td>
+<td class="gt_row gt_left" headers="Family">Tier 5: Ensemble</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #008080; color: #FFFFFF">2.892</td>
+<td class="gt_row gt_right" headers="RMSE">4.84</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.68</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">35.1%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.157</td>
+<td class="gt_row gt_right" headers="Cov95">96.8%</td>
+<td class="gt_row gt_right" headers="WIS95">1.526</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">15.74</td>
+<td class="gt_row gt_right" headers="Time-(s)">4,026.4</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">SPAR-Forest</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 3: Spatial ML / Hybrid</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #7EB2B2; color: #000000">2.961</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">4.88</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.69</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">30.7%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.157</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">97.6%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">1.560</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">16.05</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">1,414.1</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">BYM2 (R-INLA)</td>
+<td class="gt_row gt_left" headers="Family">Tier 2: Bayesian / GAM</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #8AB9B9; color: #000000">2.971</td>
+<td class="gt_row gt_right" headers="RMSE">4.91</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.69</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">34.6%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.161</td>
+<td class="gt_row gt_right" headers="Cov95">94.9%</td>
+<td class="gt_row gt_right" headers="WIS95">1.549</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">16.04</td>
+<td class="gt_row gt_right" headers="Time-(s)">658.3</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">XGB-BYM2</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 3: Spatial ML / Hybrid</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #91BDBD; color: #000000">2.976</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">4.90</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.69</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">32.5%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.184</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">97.7%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">1.566</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">15.89</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">1,953.9</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">Spatial XGBoost</td>
+<td class="gt_row gt_left" headers="Family">Tier 3: Spatial ML / Hybrid</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #DFEBEC; color: #000000">3.038</td>
+<td class="gt_row gt_right" headers="RMSE">4.96</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.69</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">30.6%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.200</td>
+<td class="gt_row gt_right" headers="Cov95">95.0%</td>
+<td class="gt_row gt_right" headers="WIS95">1.621</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">16.30</td>
+<td class="gt_row gt_right" headers="Time-(s)">1,408.4</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">Dual-Graph BYM2</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 4: Deep / Dual-Graph</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #DFEBED; color: #000000">3.038</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">4.95</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.69</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">33.5%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.166</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">94.4%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">1.561</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">16.10</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">7,568.8</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">Poisson GLM</td>
+<td class="gt_row gt_left" headers="Family">Tier 1: Classical</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #F3F7F9; color: #000000">3.054</td>
+<td class="gt_row gt_right" headers="RMSE">4.96</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.69</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">33.8%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.201</td>
+<td class="gt_row gt_right" headers="Cov95">94.9%</td>
+<td class="gt_row gt_right" headers="WIS95">1.624</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">16.46</td>
+<td class="gt_row gt_right" headers="Time-(s)">0.5</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">Spatial Random Forest</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 3: Spatial ML / Hybrid</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #F9F3F1; color: #000000">3.066</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">4.96</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.70</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">33.2%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.184</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">94.8%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">1.614</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">16.42</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">169.0</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">GATv2-BYM2</td>
+<td class="gt_row gt_left" headers="Family">Tier 4: Deep / Dual-Graph</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #FAF0EC; color: #000000">3.069</td>
+<td class="gt_row gt_right" headers="RMSE">4.97</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.69</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">34.4%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.171</td>
+<td class="gt_row gt_right" headers="Cov95">94.3%</td>
+<td class="gt_row gt_right" headers="WIS95">1.568</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">16.09</td>
+<td class="gt_row gt_right" headers="Time-(s)">5,931.0</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">Poisson GCN</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 4: Deep / Dual-Graph</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #FAE8E0; color: #000000">3.077</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">5.02</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.70</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">34.1%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.214</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">80.3%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">1.833</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">16.61</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">87.6</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">XGBoost (covariates only)</td>
+<td class="gt_row gt_left" headers="Family">Tier 3: Spatial ML / Hybrid</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #FBD6C3; color: #000000">3.096</td>
+<td class="gt_row gt_right" headers="RMSE">4.98</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.70</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">32.8%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.205</td>
+<td class="gt_row gt_right" headers="Cov95">95.0%</td>
+<td class="gt_row gt_right" headers="WIS95">1.620</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">16.35</td>
+<td class="gt_row gt_right" headers="Time-(s)">452.8</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">Spatial Error (SEM)</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 1: Classical</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #FBD4C1; color: #000000">3.098</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">5.00</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.70</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">33.4%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.211</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">95.0%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">1.642</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">16.53</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">14.4</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">Spatial Lag (SAR)</td>
+<td class="gt_row gt_left" headers="Family">Tier 1: Classical</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #F8BA99; color: #000000">3.126</td>
+<td class="gt_row gt_right" headers="RMSE">5.03</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.70</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">33.4%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.209</td>
+<td class="gt_row gt_right" headers="Cov95">95.0%</td>
+<td class="gt_row gt_right" headers="WIS95">1.651</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">16.66</td>
+<td class="gt_row gt_right" headers="Time-(s)">8.6</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Model">NB-GATv2</td>
+<td class="gt_row gt_left gt_striped" headers="Family">Tier 4: Deep / Dual-Graph</td>
+<td class="gt_row gt_right gt_striped" headers="Deviance" style="background-color: #E57B39; color: #FFFFFF">3.195</td>
+<td class="gt_row gt_right gt_striped" headers="RMSE">5.09</td>
+<td class="gt_row gt_right gt_striped" headers="RR-wRMSE">0.71</td>
+<td class="gt_row gt_right gt_striped" headers="P@10%-(EB)">32.6%</td>
+<td class="gt_row gt_right gt_striped" headers="Moran-I-(Q)">0.216</td>
+<td class="gt_row gt_right gt_striped" headers="Cov95">93.8%</td>
+<td class="gt_row gt_right gt_striped" headers="WIS95">1.650</td>
+<td class="gt_row gt_right gt_striped" headers="MIW95-(Conf)">16.57</td>
+<td class="gt_row gt_right gt_striped" headers="Time-(s)">26.1</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="Model">2D P-Spline GAM</td>
+<td class="gt_row gt_left" headers="Family">Tier 2: Bayesian / GAM</td>
+<td class="gt_row gt_right" headers="Deviance" style="background-color: #D95F02; color: #FFFFFF">3.223</td>
+<td class="gt_row gt_right" headers="RMSE">5.09</td>
+<td class="gt_row gt_right" headers="RR-wRMSE">0.71</td>
+<td class="gt_row gt_right" headers="P@10%-(EB)">31.8%</td>
+<td class="gt_row gt_right" headers="Moran-I-(Q)">0.251</td>
+<td class="gt_row gt_right" headers="Cov95">80.1%</td>
+<td class="gt_row gt_right" headers="WIS95">1.870</td>
+<td class="gt_row gt_right" headers="MIW95-(Conf)">17.28</td>
+<td class="gt_row gt_right" headers="Time-(s)">41.9</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>On England Leave-Region-Out CV (<a href="#tbl-sc-en" class="quarto-xref">Table&nbsp;<span>8.2</span></a>), the 3-Model Log-Linear Pool ranks first on every primary metric: deviance (<code>2.892</code>), count RMSE (<code>4.842</code>), <span class="math inline">\(E\)</span>-weighted RR RMSE (<code>0.681</code>), raw <code>WIS95</code> (<code>1.526</code>), conformal 95% width (<code>15.74</code>), hotspot Precision@10% (<code>35.1%</code>), exceedance AUC (<code>0.773</code>), and Brier Skill Score (<code>+0.177</code>). On Greater Glasgow (<a href="#tbl-sc-gl" class="quarto-xref">Table&nbsp;<span>8.1</span></a>), the same zero-parameter pool also ranks first (<code>3.269</code>), ahead of Spatial Lag (<code>3.320</code>) and both Bayesian baselines (<code>3.389</code>).</p>
+<hr>
+</section>
+<section id="sec-optimism-gap" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="sec-optimism-gap"><span class="header-section-number">8.2</span> The spatial optimism gap and rank-reversal tests</h2>
+<p>To test whether random CV preserves model rankings under spatial extrapolation, <a href="#tbl-rank-tests" class="quarto-xref">Table&nbsp;<span>8.3</span></a> computes Spearman’s <span class="math inline">\(\rho\)</span> and Kendall’s <span class="math inline">\(\tau\)</span> between random and spatial CV deviance rankings along with the mean optimism gap.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(stat_tests)) {</span>
+<span id="cb3-2"><a href="#cb3-2"></a>  stat_tests<span class="sc">$</span>rank_summary <span class="sc">|&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3"></a>    dplyr<span class="sc">::</span><span class="fu">transmute</span>(</span>
+<span id="cb3-4"><a href="#cb3-4"></a>      <span class="at">Dataset =</span> tools<span class="sc">::</span><span class="fu">toTitleCase</span>(dataset),</span>
+<span id="cb3-5"><a href="#cb3-5"></a>      <span class="at">Models =</span> n_models,</span>
+<span id="cb3-6"><a href="#cb3-6"></a>      <span class="st">`</span><span class="at">Spearman rho</span><span class="st">`</span> <span class="ot">=</span> spearman_rho,</span>
+<span id="cb3-7"><a href="#cb3-7"></a>      <span class="st">`</span><span class="at">p (Spearman)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, spearman_p),</span>
+<span id="cb3-8"><a href="#cb3-8"></a>      <span class="st">`</span><span class="at">Kendall tau</span><span class="st">`</span> <span class="ot">=</span> kendall_tau,</span>
+<span id="cb3-9"><a href="#cb3-9"></a>      <span class="st">`</span><span class="at">p (Kendall)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, kendall_p),</span>
+<span id="cb3-10"><a href="#cb3-10"></a>      <span class="st">`</span><span class="at">Mean Gap</span><span class="st">`</span> <span class="ot">=</span> mean_gap,</span>
+<span id="cb3-11"><a href="#cb3-11"></a>      <span class="st">`</span><span class="at">Range</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"+%.3f to +%.3f"</span>, min_gap, max_gap)</span>
+<span id="cb3-12"><a href="#cb3-12"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb3-13"><a href="#cb3-13"></a>    gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb3-14"><a href="#cb3-14"></a>    gt<span class="sc">::</span><span class="fu">fmt_number</span>(<span class="at">columns =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">Spearman rho</span><span class="st">`</span>, <span class="st">`</span><span class="at">Kendall tau</span><span class="st">`</span>, <span class="st">`</span><span class="at">Mean Gap</span><span class="st">`</span>), <span class="at">decimals =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-15"><a href="#cb3-15"></a>    <span class="fu">style_gt_pub</span>(</span>
+<span id="cb3-16"><a href="#cb3-16"></a>      <span class="at">title =</span> <span class="st">"Random vs. Spatial CV Rank-Reversal Tests"</span>,</span>
+<span id="cb3-17"><a href="#cb3-17"></a>      <span class="at">subtitle =</span> <span class="st">"Low rank correlation confirms random CV cannot reliably pick the best extrapolation model"</span></span>
+<span id="cb3-18"><a href="#cb3-18"></a>    )</span>
+<span id="cb3-19"><a href="#cb3-19"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-rank-tests" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rank-tests-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;8.3: Formal rank-correlation tests comparing random CV vs.&nbsp;spatial CV deviance rankings.
+</figcaption>
+<div aria-describedby="tbl-rank-tests-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="tigwtohkhv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#tigwtohkhv table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#tigwtohkhv thead, #tigwtohkhv tbody, #tigwtohkhv tfoot, #tigwtohkhv tr, #tigwtohkhv td, #tigwtohkhv th {
+  border-style: none;
+}
+
+#tigwtohkhv p {
+  margin: 0;
+  padding: 0;
+}
+
+#tigwtohkhv .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 13px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: 100%;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#tigwtohkhv .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#tigwtohkhv .gt_title {
+  color: #333333;
+  font-size: 15px;
+  font-weight: bold;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#tigwtohkhv .gt_subtitle {
+  color: #333333;
+  font-size: 12px;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#tigwtohkhv .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#tigwtohkhv .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#tigwtohkhv .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #1B365D;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#tigwtohkhv .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#tigwtohkhv .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: bold;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#tigwtohkhv .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#tigwtohkhv .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#tigwtohkhv .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #1B365D;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#tigwtohkhv .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#tigwtohkhv .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#tigwtohkhv .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#tigwtohkhv .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#tigwtohkhv .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#tigwtohkhv .gt_row {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#tigwtohkhv .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#tigwtohkhv .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#tigwtohkhv .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#tigwtohkhv .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#tigwtohkhv .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#tigwtohkhv .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#tigwtohkhv .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#tigwtohkhv .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#tigwtohkhv .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#tigwtohkhv .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#tigwtohkhv .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#tigwtohkhv .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#tigwtohkhv .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#tigwtohkhv .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#tigwtohkhv .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#tigwtohkhv .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#tigwtohkhv .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#tigwtohkhv .gt_left {
+  text-align: left;
+}
+
+#tigwtohkhv .gt_center {
+  text-align: center;
+}
+
+#tigwtohkhv .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#tigwtohkhv .gt_font_normal {
+  font-weight: normal;
+}
+
+#tigwtohkhv .gt_font_bold {
+  font-weight: bold;
+}
+
+#tigwtohkhv .gt_font_italic {
+  font-style: italic;
+}
+
+#tigwtohkhv .gt_super {
+  font-size: 65%;
+}
+
+#tigwtohkhv .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#tigwtohkhv .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#tigwtohkhv .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#tigwtohkhv .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#tigwtohkhv .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#tigwtohkhv .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#tigwtohkhv .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#tigwtohkhv .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#tigwtohkhv div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_heading header">
+<td colspan="8" class="gt_heading gt_title gt_font_normal">Random vs. Spatial CV Rank-Reversal Tests</td>
+</tr>
+<tr class="gt_heading even">
+<td colspan="8" class="gt_heading gt_subtitle gt_font_normal gt_bottom_border">Low rank correlation confirms random CV cannot reliably pick the best extrapolation model</td>
+</tr>
+<tr class="gt_col_headings header">
+<th id="Dataset" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Dataset</th>
+<th id="Models" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Models</th>
+<th id="Spearman-rho" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Spearman rho</th>
+<th id="p-(Spearman)" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">p (Spearman)</th>
+<th id="Kendall-tau" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Kendall tau</th>
+<th id="p-(Kendall)" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">p (Kendall)</th>
+<th id="Mean-Gap" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Mean Gap</th>
+<th id="Range" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Range</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="Dataset">Glasgow</td>
+<td class="gt_row gt_right" headers="Models">18</td>
+<td class="gt_row gt_right" headers="Spearman-rho">0.624</td>
+<td class="gt_row gt_right" headers="p-(Spearman)">0.006</td>
+<td class="gt_row gt_right" headers="Kendall-tau">0.464</td>
+<td class="gt_row gt_right" headers="p-(Kendall)">0.007</td>
+<td class="gt_row gt_right" headers="Mean-Gap">0.169</td>
+<td class="gt_row gt_left" headers="Range">+0.055 to +0.337</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left gt_striped" headers="Dataset">England</td>
+<td class="gt_row gt_right gt_striped" headers="Models">15</td>
+<td class="gt_row gt_right gt_striped" headers="Spearman-rho">0.561</td>
+<td class="gt_row gt_right gt_striped" headers="p-(Spearman)">0.030</td>
+<td class="gt_row gt_right gt_striped" headers="Kendall-tau">0.371</td>
+<td class="gt_row gt_right gt_striped" headers="p-(Kendall)">0.054</td>
+<td class="gt_row gt_right gt_striped" headers="Mean-Gap">0.454</td>
+<td class="gt_row gt_left gt_striped" headers="Range">+0.105 to +0.691</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">Greater Glasgow</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">England MSOA</a></li></ul>
+<div class="tab-content">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"glasgow_fig1_deviance_dumbbell.png"</span>)) {</span>
+<span id="cb4-2"><a href="#cb4-2"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"glasgow_fig1_deviance_dumbbell.png"</span>))</span>
+<span id="cb4-3"><a href="#cb4-3"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-gl-dumb" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-gl-dumb-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../outputs/figures/glasgow_fig1_deviance_dumbbell.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gl-dumb-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.1: Greater Glasgow: random vs.&nbsp;spatial block CV mean Poisson deviance showing the optimism gap across all models.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"england_fig1_deviance_dumbbell.png"</span>)) {</span>
+<span id="cb5-2"><a href="#cb5-2"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"england_fig1_deviance_dumbbell.png"</span>))</span>
+<span id="cb5-3"><a href="#cb5-3"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-en-dumb" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-en-dumb-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../outputs/figures/england_fig1_deviance_dumbbell.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-en-dumb-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.2: England MSOA: random vs.&nbsp;Leave-Region-Out CV deviance gap (+0.105 to +0.691) and rank reversals between BYM2, SPAR-Forest, and the 3-Model Pool.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p><a href="#tbl-rank-tests" class="quarto-xref">Table&nbsp;<span>8.3</span></a> puts numbers on the dumbbell gaps (<a href="#fig-gl-dumb" class="quarto-xref">Figure&nbsp;<span>8.1</span></a>, <a href="#fig-en-dumb" class="quarto-xref">Figure&nbsp;<span>8.2</span></a>). On England, shifting from random to regional hold-out CV adds <code>+0.454</code> deviance on average (up to <code>+0.691</code>), and Kendall’s <span class="math inline">\(\tau\)</span> falls to <code>0.371</code> (<span class="math inline">\(p = 0.054\)</span>), missing conventional significance for rank preservation. On Glasgow, rank agreement is only moderate (<span class="math inline">\(\rho = 0.624\)</span>, <span class="math inline">\(\tau = 0.464\)</span>). Random CV alone regularly promotes models that memorize adjacent neighborhoods over models that generalize to unseen regions.</p>
+<hr>
+</section>
+<section id="sec-pareto" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="sec-pareto"><span class="header-section-number">8.3</span> Accuracy vs.&nbsp;compute Pareto frontier</h2>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">Greater Glasgow</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">England MSOA</a></li></ul>
+<div class="tab-content">
+<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"glasgow_fig3_pareto_frontier.png"</span>)) {</span>
+<span id="cb6-2"><a href="#cb6-2"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"glasgow_fig3_pareto_frontier.png"</span>))</span>
+<span id="cb6-3"><a href="#cb6-3"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-gl-pareto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-gl-pareto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../outputs/figures/glasgow_fig3_pareto_frontier.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gl-pareto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.3: Greater Glasgow: Spatial CV Poisson deviance versus wall-clock runtime.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"england_fig3_pareto_frontier.png"</span>)) {</span>
+<span id="cb7-2"><a href="#cb7-2"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"england_fig3_pareto_frontier.png"</span>))</span>
+<span id="cb7-3"><a href="#cb7-3"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-en-pareto" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-en-pareto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../outputs/figures/england_fig3_pareto_frontier.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-en-pareto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.4: England MSOA: Pareto frontier contrasting CPU-only R-INLA/hybrid runtimes against Tesla T4 GPU PyTorch GNNs.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>Plotting extrapolation deviance against runtime (<a href="#fig-gl-pareto" class="quarto-xref">Figure&nbsp;<span>8.3</span></a>, <a href="#fig-en-pareto" class="quarto-xref">Figure&nbsp;<span>8.4</span></a>) separates practical defaults from heavy experiments. Classical Poisson GLM runs in under a second but misses spatial structure (<code>3.054</code>). BYM2 (<code>R-INLA</code>) anchors the single-model accuracy-to-compute frontier on England. NB-GATv2 (<code>25-26s</code> on Tesla T4) delivers fast, calibrated neural predictions with a modest deviance penalty, while non-planar Dual-Graph models pay heavy CPU Cholesky fill-in (<code>3,731s</code> at <span class="math inline">\(N = 6{,}791\)</span>) without beating plain BYM2 under Leave-Region-Out CV.</p>
+<hr>
+</section>
+<section id="sec-scaling-wall" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="sec-scaling-wall"><span class="header-section-number">8.4</span> Regional heterogeneity (<code>bigDM</code>) and scaling limits</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"england_fig13_bigdm_regions.png"</span>)) {</span>
+<span id="cb8-2"><a href="#cb8-2"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"england_fig13_bigdm_regions.png"</span>))</span>
+<span id="cb8-3"><a href="#cb8-3"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-en-bigdm" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-en-bigdm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../outputs/figures/england_fig13_bigdm_regions.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-en-bigdm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.5: Partitioned BYM2 across all nine official English Regions (k=1 border overlap, 90.9s total, 515 MB peak RSS). Posterior spatial SD nearly doubles from London to the South West.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-en-bigdm" class="quarto-xref">Figure&nbsp;<span>8.5</span></a> refutes the assumption of one uniform spatial variance across England: posterior spatial SD ranges from <code>0.356</code> in London to <code>0.666</code> in the South West, and structured mixing <span class="math inline">\(\phi\)</span> spans <code>0.114</code> (North East) to <code>0.558</code> (South East). Fitting nine overlapping regional models takes <code>90.9s</code> (<code>515 MB</code> RAM), which makes partitioned BYM2 practical at national scale when regional variance shifts matter.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"cross_fig14_scaling_frontier.png"</span>)) {</span>
+<span id="cb9-2"><a href="#cb9-2"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"cross_fig14_scaling_frontier.png"</span>))</span>
+<span id="cb9-3"><a href="#cb9-3"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-cross-scaling" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cross-scaling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../outputs/figures/cross_fig14_scaling_frontier.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cross-scaling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.6: Cross-scale log-log wall-clock runtime across Greater Glasgow (N = 271), London MSOAs (N = 983), and England MSOAs (N = 6,791).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Tracking wall-clock runtime across a 25x increase in spatial units (<a href="#fig-cross-scaling" class="quarto-xref">Figure&nbsp;<span>8.6</span></a>) shows three scaling walls. Dense MCMC (<code>CARBayes</code>) stalls near <span class="math inline">\(N = 1{,}000\)</span>; non-planar <code>generic1</code> dual-graph models hit steep sparse Cholesky fill-in; partitioned <code>bigDM</code> (<code>91s</code>) and GPU-backed NB-GATv2 (<code>25s</code>) stay inside interactive runtimes.</p>
+<hr>
+</section>
+<section id="sec-literature-parity" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="sec-literature-parity"><span class="header-section-number">8.5</span> Empirical consistency with prior methodological claims</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Prior finding</th>
+<th style="text-align: left;">Source</th>
+<th style="text-align: left;">Result on real UK data</th>
+<th style="text-align: left;">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Random CV hides optimism bias and flips rankings</td>
+<td style="text-align: left;">Schratz et al.&nbsp;(2018)</td>
+<td style="text-align: left;">England random winner (BYM2, <code>2.451</code>) flips under Spatial CV (SPAR-Forest, <code>2.961</code>; Pool, <code>2.892</code>). Kendall <span class="math inline">\(\tau = 0.371, p = 0.054\)</span>.</td>
+<td style="text-align: left;">Confirmed</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Shared-reference <code>LGOCV</code> tracks spatial fit fairly</td>
+<td style="text-align: left;">Adin et al.&nbsp;(2024)</td>
+<td style="text-align: left;">Dual-Graph BYM2 beats BYM2 on DIC (<code>-123</code>), WAIC (<code>-156</code>), CPO (<code>3.72</code> vs.&nbsp;<code>3.92</code>), and LGOCV (<code>m=3,5,10</code>).</td>
+<td style="text-align: left;">Confirmed</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>R-INLA</code> matches <code>CARBayes</code> MCMC far faster</td>
+<td style="text-align: left;">Sun et al.&nbsp;(2023)</td>
+<td style="text-align: left;">London <span class="math inline">\(N=983\)</span>: <code>17.2s</code> vs.&nbsp;<code>98.2s</code> (<code>5.7x</code> faster, <span class="math inline">\(r = 0.998\)</span>, max <span class="math inline">\(\hat{R} = 1.003\)</span>).</td>
+<td style="text-align: left;">Confirmed</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Partitioned <code>bigDM</code> scales and exposes non-stationarity</td>
+<td style="text-align: left;">Urdangarin et al.&nbsp;(2024)</td>
+<td style="text-align: left;">9 regions fit in <code>90.9s</code> (<code>515 MB</code>); spatial SD spans <code>0.356</code> to <code>0.666</code>.</td>
+<td style="text-align: left;">Confirmed</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Compact <code>R-INLA</code> scales far past dense MCMC</td>
+<td style="text-align: left;">Fattah et al.&nbsp;(2026)</td>
+<td style="text-align: left;">Smooth full-England fit (<code>N=6,791</code>), while dense MCMC hits limits past <span class="math inline">\(N \approx 1{,}000\)</span>.</td>
+<td style="text-align: left;">Confirmed</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Iterative ML-CAR hybrids outperform standalone ML</td>
+<td style="text-align: left;">MacBride et al.&nbsp;(2023); Lee &amp; Davies (2026)</td>
+<td style="text-align: left;">SPAR-Forest leads single models on England Spatial CV (<code>2.961</code>); XGB-BYM2 uniquely removes random residual clustering.</td>
+<td style="text-align: left;">Confirmed (narrower real margin)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Fixed covariate <span class="math inline">\(k\)</span>-NN matches learned GATv2 attention</td>
+<td style="text-align: left;">Bamidele et al.&nbsp;(2026)</td>
+<td style="text-align: left;">England Random CV: GATv2-BYM2 (<code>2.455</code>) matches Dual-Graph (<code>2.453</code>). NB head rescues GNN coverage (<code>80.3%</code> to <code>93.8%</code>).</td>
+<td style="text-align: left;">Confirmed and extended</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sec-selection-summary" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="sec-selection-summary"><span class="header-section-number">8.6</span> Synthesis</h2>
+<p>Three lessons carry into <a href="09-conclusion.html" class="quarto-xref"><span>Chapter 9</span></a>. Random CV does not preserve extrapolation rankings reliably (<span class="math inline">\(\tau = 0.371\)</span> on England). Proper count variance and regional non-stationarity matter more than minor architectural tweaks. Zero-parameter cross-family pooling beats every single estimator on both datasets.</p>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+        for (let i=0; i<detailsSrc.length; i++) {
+          const details = detailsSrc[i].parentElement;
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            // default icon
+            link.classList.add("external");
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="../chapters/07-evaluation.html" class="pagination-link" aria-label="Diagnostics, Calibration, and Failure Modes">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Diagnostics, Calibration, and Failure Modes</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../chapters/09-conclusion.html" class="pagination-link" aria-label="Conclusion and Practical Decision Guide">
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Conclusion and Practical Decision Guide</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-shortcodes="false"><pre class="sourceCode numberSource markdown number-lines code-with-copy"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1"></a><span class="fu"># Model Selection, Scaling, and Empirical Consistency {#sec-selection}</span></span>
+<span id="cb10-2"><a href="#cb10-2"></a></span>
+<span id="cb10-3"><a href="#cb10-3"></a><span class="at">&gt; **Chapter Context.** Diagnostics in @sec-evaluation established which models are calibrated and regionally reliable. This chapter compares both datasets through full scorecards, formal Spearman and Kendall rank-reversal tests between random and spatial CV, runtime Pareto frontiers, regional heterogeneity (</span><span class="in">`bigDM`</span><span class="at">), and compute scaling from $N = 271$ to $N = 6{,}791$.</span></span>
+<span id="cb10-4"><a href="#cb10-4"></a></span>
+<span id="cb10-7"><a href="#cb10-7"></a><span class="in">```{r}</span></span>
+<span id="cb10-8"><a href="#cb10-8"></a><span class="co">#| label: setup-ch8</span></span>
+<span id="cb10-9"><a href="#cb10-9"></a><span class="co">#| include: false</span></span>
+<span id="cb10-10"><a href="#cb10-10"></a><span class="fu">source</span>(<span class="st">"../R/report_helpers.R"</span>)</span>
+<span id="cb10-11"><a href="#cb10-11"></a>glasgow_scores <span class="ot">&lt;-</span> <span class="fu">safe_read_rds</span>(<span class="st">"outputs/metrics/glasgow_scorecard.rds"</span>)</span>
+<span id="cb10-12"><a href="#cb10-12"></a>england_scores <span class="ot">&lt;-</span> <span class="fu">safe_read_rds</span>(<span class="st">"outputs/metrics/england_scorecard.rds"</span>)</span>
+<span id="cb10-13"><a href="#cb10-13"></a>stat_tests     <span class="ot">&lt;-</span> <span class="fu">safe_read_rds</span>(<span class="st">"outputs/metrics/statistical_tests.rds"</span>)</span>
+<span id="cb10-14"><a href="#cb10-14"></a><span class="in">```</span></span>
+<span id="cb10-15"><a href="#cb10-15"></a></span>
+<span id="cb10-16"><a href="#cb10-16"></a>---</span>
+<span id="cb10-17"><a href="#cb10-17"></a></span>
+<span id="cb10-18"><a href="#cb10-18"></a><span class="fu">## Full spatial extrapolation scorecards {#sec-scorecards}</span></span>
+<span id="cb10-19"><a href="#cb10-19"></a></span>
+<span id="cb10-20"><a href="#cb10-20"></a>::: {.panel-tabset}</span>
+<span id="cb10-21"><a href="#cb10-21"></a><span class="fu">### Greater Glasgow ($N = 271$)</span></span>
+<span id="cb10-24"><a href="#cb10-24"></a><span class="in">```{r}</span></span>
+<span id="cb10-25"><a href="#cb10-25"></a><span class="co">#| label: tbl-sc-gl</span></span>
+<span id="cb10-26"><a href="#cb10-26"></a><span class="co">#| tbl-cap: "Greater Glasgow Spatial Block CV scorecard sorted by mean Poisson deviance."</span></span>
+<span id="cb10-27"><a href="#cb10-27"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(glasgow_scores)) {</span>
+<span id="cb10-28"><a href="#cb10-28"></a>  <span class="fu">render_scorecard_gt</span>(</span>
+<span id="cb10-29"><a href="#cb10-29"></a>    glasgow_scores,</span>
+<span id="cb10-30"><a href="#cb10-30"></a>    <span class="st">"spatial"</span>,</span>
+<span id="cb10-31"><a href="#cb10-31"></a>    <span class="at">title =</span> <span class="st">"Greater Glasgow: Spatial Block CV Scorecard"</span>,</span>
+<span id="cb10-32"><a href="#cb10-32"></a>    <span class="at">subtitle =</span> <span class="st">"Sorted by mean Poisson deviance (lower is better)"</span></span>
+<span id="cb10-33"><a href="#cb10-33"></a>  )</span>
+<span id="cb10-34"><a href="#cb10-34"></a>}</span>
+<span id="cb10-35"><a href="#cb10-35"></a><span class="in">```</span></span>
+<span id="cb10-36"><a href="#cb10-36"></a></span>
+<span id="cb10-37"><a href="#cb10-37"></a><span class="fu">### England MSOA ($N = 6{,}791$)</span></span>
+<span id="cb10-40"><a href="#cb10-40"></a><span class="in">```{r}</span></span>
+<span id="cb10-41"><a href="#cb10-41"></a><span class="co">#| label: tbl-sc-en</span></span>
+<span id="cb10-42"><a href="#cb10-42"></a><span class="co">#| tbl-cap: "England MSOA Leave-Region-Out CV scorecard sorted by mean Poisson deviance."</span></span>
+<span id="cb10-43"><a href="#cb10-43"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(england_scores)) {</span>
+<span id="cb10-44"><a href="#cb10-44"></a>  <span class="fu">render_scorecard_gt</span>(</span>
+<span id="cb10-45"><a href="#cb10-45"></a>    england_scores,</span>
+<span id="cb10-46"><a href="#cb10-46"></a>    <span class="st">"spatial"</span>,</span>
+<span id="cb10-47"><a href="#cb10-47"></a>    <span class="at">title =</span> <span class="st">"England MSOA: Leave-Region-Out CV Scorecard"</span>,</span>
+<span id="cb10-48"><a href="#cb10-48"></a>    <span class="at">subtitle =</span> <span class="st">"Sorted by mean Poisson deviance (lower is better)"</span></span>
+<span id="cb10-49"><a href="#cb10-49"></a>  )</span>
+<span id="cb10-50"><a href="#cb10-50"></a>}</span>
+<span id="cb10-51"><a href="#cb10-51"></a><span class="in">```</span></span>
+<span id="cb10-52"><a href="#cb10-52"></a>:::</span>
+<span id="cb10-53"><a href="#cb10-53"></a></span>
+<span id="cb10-54"><a href="#cb10-54"></a>On England Leave-Region-Out CV (@tbl-sc-en), the 3-Model Log-Linear Pool ranks first on every primary metric: deviance (<span class="in">`2.892`</span>), count RMSE (<span class="in">`4.842`</span>), $E$-weighted RR RMSE (<span class="in">`0.681`</span>), raw <span class="in">`WIS95`</span> (<span class="in">`1.526`</span>), conformal 95% width (<span class="in">`15.74`</span>), hotspot Precision@10% (<span class="in">`35.1%`</span>), exceedance AUC (<span class="in">`0.773`</span>), and Brier Skill Score (<span class="in">`+0.177`</span>). On Greater Glasgow (@tbl-sc-gl), the same zero-parameter pool also ranks first (<span class="in">`3.269`</span>), ahead of Spatial Lag (<span class="in">`3.320`</span>) and both Bayesian baselines (<span class="in">`3.389`</span>).</span>
+<span id="cb10-55"><a href="#cb10-55"></a></span>
+<span id="cb10-56"><a href="#cb10-56"></a>---</span>
+<span id="cb10-57"><a href="#cb10-57"></a></span>
+<span id="cb10-58"><a href="#cb10-58"></a><span class="fu">## The spatial optimism gap and rank-reversal tests {#sec-optimism-gap}</span></span>
+<span id="cb10-59"><a href="#cb10-59"></a></span>
+<span id="cb10-60"><a href="#cb10-60"></a>To test whether random CV preserves model rankings under spatial extrapolation, @tbl-rank-tests computes Spearman's $\rho$ and Kendall's $\tau$ between random and spatial CV deviance rankings along with the mean optimism gap.</span>
+<span id="cb10-61"><a href="#cb10-61"></a></span>
+<span id="cb10-64"><a href="#cb10-64"></a><span class="in">```{r}</span></span>
+<span id="cb10-65"><a href="#cb10-65"></a><span class="co">#| label: tbl-rank-tests</span></span>
+<span id="cb10-66"><a href="#cb10-66"></a><span class="co">#| tbl-cap: "Formal rank-correlation tests comparing random CV vs. spatial CV deviance rankings."</span></span>
+<span id="cb10-67"><a href="#cb10-67"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(stat_tests)) {</span>
+<span id="cb10-68"><a href="#cb10-68"></a>  stat_tests<span class="sc">$</span>rank_summary <span class="sc">|&gt;</span></span>
+<span id="cb10-69"><a href="#cb10-69"></a>    dplyr<span class="sc">::</span><span class="fu">transmute</span>(</span>
+<span id="cb10-70"><a href="#cb10-70"></a>      <span class="at">Dataset =</span> tools<span class="sc">::</span><span class="fu">toTitleCase</span>(dataset),</span>
+<span id="cb10-71"><a href="#cb10-71"></a>      <span class="at">Models =</span> n_models,</span>
+<span id="cb10-72"><a href="#cb10-72"></a>      <span class="st">`</span><span class="at">Spearman rho</span><span class="st">`</span> <span class="ot">=</span> spearman_rho,</span>
+<span id="cb10-73"><a href="#cb10-73"></a>      <span class="st">`</span><span class="at">p (Spearman)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, spearman_p),</span>
+<span id="cb10-74"><a href="#cb10-74"></a>      <span class="st">`</span><span class="at">Kendall tau</span><span class="st">`</span> <span class="ot">=</span> kendall_tau,</span>
+<span id="cb10-75"><a href="#cb10-75"></a>      <span class="st">`</span><span class="at">p (Kendall)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, kendall_p),</span>
+<span id="cb10-76"><a href="#cb10-76"></a>      <span class="st">`</span><span class="at">Mean Gap</span><span class="st">`</span> <span class="ot">=</span> mean_gap,</span>
+<span id="cb10-77"><a href="#cb10-77"></a>      <span class="st">`</span><span class="at">Range</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"+%.3f to +%.3f"</span>, min_gap, max_gap)</span>
+<span id="cb10-78"><a href="#cb10-78"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb10-79"><a href="#cb10-79"></a>    gt<span class="sc">::</span><span class="fu">gt</span>() <span class="sc">|&gt;</span></span>
+<span id="cb10-80"><a href="#cb10-80"></a>    gt<span class="sc">::</span><span class="fu">fmt_number</span>(<span class="at">columns =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">Spearman rho</span><span class="st">`</span>, <span class="st">`</span><span class="at">Kendall tau</span><span class="st">`</span>, <span class="st">`</span><span class="at">Mean Gap</span><span class="st">`</span>), <span class="at">decimals =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-81"><a href="#cb10-81"></a>    <span class="fu">style_gt_pub</span>(</span>
+<span id="cb10-82"><a href="#cb10-82"></a>      <span class="at">title =</span> <span class="st">"Random vs. Spatial CV Rank-Reversal Tests"</span>,</span>
+<span id="cb10-83"><a href="#cb10-83"></a>      <span class="at">subtitle =</span> <span class="st">"Low rank correlation confirms random CV cannot reliably pick the best extrapolation model"</span></span>
+<span id="cb10-84"><a href="#cb10-84"></a>    )</span>
+<span id="cb10-85"><a href="#cb10-85"></a>}</span>
+<span id="cb10-86"><a href="#cb10-86"></a><span class="in">```</span></span>
+<span id="cb10-87"><a href="#cb10-87"></a></span>
+<span id="cb10-88"><a href="#cb10-88"></a>::: {.panel-tabset}</span>
+<span id="cb10-89"><a href="#cb10-89"></a><span class="fu">### Greater Glasgow</span></span>
+<span id="cb10-92"><a href="#cb10-92"></a><span class="in">```{r}</span></span>
+<span id="cb10-93"><a href="#cb10-93"></a><span class="co">#| label: fig-gl-dumb</span></span>
+<span id="cb10-94"><a href="#cb10-94"></a><span class="co">#| fig-cap: "Greater Glasgow: random vs. spatial block CV mean Poisson deviance showing the optimism gap across all models."</span></span>
+<span id="cb10-95"><a href="#cb10-95"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"glasgow_fig1_deviance_dumbbell.png"</span>)) {</span>
+<span id="cb10-96"><a href="#cb10-96"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"glasgow_fig1_deviance_dumbbell.png"</span>))</span>
+<span id="cb10-97"><a href="#cb10-97"></a>}</span>
+<span id="cb10-98"><a href="#cb10-98"></a><span class="in">```</span></span>
+<span id="cb10-99"><a href="#cb10-99"></a></span>
+<span id="cb10-100"><a href="#cb10-100"></a><span class="fu">### England MSOA</span></span>
+<span id="cb10-103"><a href="#cb10-103"></a><span class="in">```{r}</span></span>
+<span id="cb10-104"><a href="#cb10-104"></a><span class="co">#| label: fig-en-dumb</span></span>
+<span id="cb10-105"><a href="#cb10-105"></a><span class="co">#| fig-cap: "England MSOA: random vs. Leave-Region-Out CV deviance gap (+0.105 to +0.691) and rank reversals between BYM2, SPAR-Forest, and the 3-Model Pool."</span></span>
+<span id="cb10-106"><a href="#cb10-106"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"england_fig1_deviance_dumbbell.png"</span>)) {</span>
+<span id="cb10-107"><a href="#cb10-107"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"england_fig1_deviance_dumbbell.png"</span>))</span>
+<span id="cb10-108"><a href="#cb10-108"></a>}</span>
+<span id="cb10-109"><a href="#cb10-109"></a><span class="in">```</span></span>
+<span id="cb10-110"><a href="#cb10-110"></a>:::</span>
+<span id="cb10-111"><a href="#cb10-111"></a></span>
+<span id="cb10-112"><a href="#cb10-112"></a>@tbl-rank-tests puts numbers on the dumbbell gaps (@fig-gl-dumb, @fig-en-dumb). On England, shifting from random to regional hold-out CV adds <span class="in">`+0.454`</span> deviance on average (up to <span class="in">`+0.691`</span>), and Kendall's $\tau$ falls to <span class="in">`0.371`</span> ($p = 0.054$), missing conventional significance for rank preservation. On Glasgow, rank agreement is only moderate ($\rho = 0.624$, $\tau = 0.464$). Random CV alone regularly promotes models that memorize adjacent neighborhoods over models that generalize to unseen regions.</span>
+<span id="cb10-113"><a href="#cb10-113"></a></span>
+<span id="cb10-114"><a href="#cb10-114"></a>---</span>
+<span id="cb10-115"><a href="#cb10-115"></a></span>
+<span id="cb10-116"><a href="#cb10-116"></a><span class="fu">## Accuracy vs. compute Pareto frontier {#sec-pareto}</span></span>
+<span id="cb10-117"><a href="#cb10-117"></a></span>
+<span id="cb10-118"><a href="#cb10-118"></a>::: {.panel-tabset}</span>
+<span id="cb10-119"><a href="#cb10-119"></a><span class="fu">### Greater Glasgow</span></span>
+<span id="cb10-122"><a href="#cb10-122"></a><span class="in">```{r}</span></span>
+<span id="cb10-123"><a href="#cb10-123"></a><span class="co">#| label: fig-gl-pareto</span></span>
+<span id="cb10-124"><a href="#cb10-124"></a><span class="co">#| fig-cap: "Greater Glasgow: Spatial CV Poisson deviance versus wall-clock runtime."</span></span>
+<span id="cb10-125"><a href="#cb10-125"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"glasgow_fig3_pareto_frontier.png"</span>)) {</span>
+<span id="cb10-126"><a href="#cb10-126"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"glasgow_fig3_pareto_frontier.png"</span>))</span>
+<span id="cb10-127"><a href="#cb10-127"></a>}</span>
+<span id="cb10-128"><a href="#cb10-128"></a><span class="in">```</span></span>
+<span id="cb10-129"><a href="#cb10-129"></a></span>
+<span id="cb10-130"><a href="#cb10-130"></a><span class="fu">### England MSOA</span></span>
+<span id="cb10-133"><a href="#cb10-133"></a><span class="in">```{r}</span></span>
+<span id="cb10-134"><a href="#cb10-134"></a><span class="co">#| label: fig-en-pareto</span></span>
+<span id="cb10-135"><a href="#cb10-135"></a><span class="co">#| fig-cap: "England MSOA: Pareto frontier contrasting CPU-only R-INLA/hybrid runtimes against Tesla T4 GPU PyTorch GNNs."</span></span>
+<span id="cb10-136"><a href="#cb10-136"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"england_fig3_pareto_frontier.png"</span>)) {</span>
+<span id="cb10-137"><a href="#cb10-137"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"england_fig3_pareto_frontier.png"</span>))</span>
+<span id="cb10-138"><a href="#cb10-138"></a>}</span>
+<span id="cb10-139"><a href="#cb10-139"></a><span class="in">```</span></span>
+<span id="cb10-140"><a href="#cb10-140"></a>:::</span>
+<span id="cb10-141"><a href="#cb10-141"></a></span>
+<span id="cb10-142"><a href="#cb10-142"></a>Plotting extrapolation deviance against runtime (@fig-gl-pareto, @fig-en-pareto) separates practical defaults from heavy experiments. Classical Poisson GLM runs in under a second but misses spatial structure (<span class="in">`3.054`</span>). BYM2 (<span class="in">`R-INLA`</span>) anchors the single-model accuracy-to-compute frontier on England. NB-GATv2 (<span class="in">`25-26s`</span> on Tesla T4) delivers fast, calibrated neural predictions with a modest deviance penalty, while non-planar Dual-Graph models pay heavy CPU Cholesky fill-in (<span class="in">`3,731s`</span> at $N = 6{,}791$) without beating plain BYM2 under Leave-Region-Out CV.</span>
+<span id="cb10-143"><a href="#cb10-143"></a></span>
+<span id="cb10-144"><a href="#cb10-144"></a>---</span>
+<span id="cb10-145"><a href="#cb10-145"></a></span>
+<span id="cb10-146"><a href="#cb10-146"></a><span class="fu">## Regional heterogeneity (`bigDM`) and scaling limits {#sec-scaling-wall}</span></span>
+<span id="cb10-147"><a href="#cb10-147"></a></span>
+<span id="cb10-150"><a href="#cb10-150"></a><span class="in">```{r}</span></span>
+<span id="cb10-151"><a href="#cb10-151"></a><span class="co">#| label: fig-en-bigdm</span></span>
+<span id="cb10-152"><a href="#cb10-152"></a><span class="co">#| fig-cap: "Partitioned BYM2 across all nine official English Regions (k=1 border overlap, 90.9s total, 515 MB peak RSS). Posterior spatial SD nearly doubles from London to the South West."</span></span>
+<span id="cb10-153"><a href="#cb10-153"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"england_fig13_bigdm_regions.png"</span>)) {</span>
+<span id="cb10-154"><a href="#cb10-154"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"england_fig13_bigdm_regions.png"</span>))</span>
+<span id="cb10-155"><a href="#cb10-155"></a>}</span>
+<span id="cb10-156"><a href="#cb10-156"></a><span class="in">```</span></span>
+<span id="cb10-157"><a href="#cb10-157"></a></span>
+<span id="cb10-158"><a href="#cb10-158"></a>@fig-en-bigdm refutes the assumption of one uniform spatial variance across England: posterior spatial SD ranges from <span class="in">`0.356`</span> in London to <span class="in">`0.666`</span> in the South West, and structured mixing $\phi$ spans <span class="in">`0.114`</span> (North East) to <span class="in">`0.558`</span> (South East). Fitting nine overlapping regional models takes <span class="in">`90.9s`</span> (<span class="in">`515 MB`</span> RAM), which makes partitioned BYM2 practical at national scale when regional variance shifts matter.</span>
+<span id="cb10-159"><a href="#cb10-159"></a></span>
+<span id="cb10-162"><a href="#cb10-162"></a><span class="in">```{r}</span></span>
+<span id="cb10-163"><a href="#cb10-163"></a><span class="co">#| label: fig-cross-scaling</span></span>
+<span id="cb10-164"><a href="#cb10-164"></a><span class="co">#| fig-cap: "Cross-scale log-log wall-clock runtime across Greater Glasgow (N = 271), London MSOAs (N = 983), and England MSOAs (N = 6,791)."</span></span>
+<span id="cb10-165"><a href="#cb10-165"></a><span class="cf">if</span> (<span class="fu">has_fig</span>(<span class="st">"cross_fig14_scaling_frontier.png"</span>)) {</span>
+<span id="cb10-166"><a href="#cb10-166"></a>  knitr<span class="sc">::</span><span class="fu">include_graphics</span>(<span class="fu">fig_rel</span>(<span class="st">"cross_fig14_scaling_frontier.png"</span>))</span>
+<span id="cb10-167"><a href="#cb10-167"></a>}</span>
+<span id="cb10-168"><a href="#cb10-168"></a><span class="in">```</span></span>
+<span id="cb10-169"><a href="#cb10-169"></a></span>
+<span id="cb10-170"><a href="#cb10-170"></a>Tracking wall-clock runtime across a 25x increase in spatial units (@fig-cross-scaling) shows three scaling walls. Dense MCMC (<span class="in">`CARBayes`</span>) stalls near $N = 1{,}000$; non-planar <span class="in">`generic1`</span> dual-graph models hit steep sparse Cholesky fill-in; partitioned <span class="in">`bigDM`</span> (<span class="in">`91s`</span>) and GPU-backed NB-GATv2 (<span class="in">`25s`</span>) stay inside interactive runtimes.</span>
+<span id="cb10-171"><a href="#cb10-171"></a></span>
+<span id="cb10-172"><a href="#cb10-172"></a>---</span>
+<span id="cb10-173"><a href="#cb10-173"></a></span>
+<span id="cb10-174"><a href="#cb10-174"></a><span class="fu">## Empirical consistency with prior methodological claims {#sec-literature-parity}</span></span>
+<span id="cb10-175"><a href="#cb10-175"></a></span>
+<span id="cb10-176"><a href="#cb10-176"></a><span class="pp">|</span> Prior finding <span class="pp">|</span> Source <span class="pp">|</span> Result on real UK data <span class="pp">|</span> Status <span class="pp">|</span></span>
+<span id="cb10-177"><a href="#cb10-177"></a><span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">| :---</span> <span class="pp">|</span></span>
+<span id="cb10-178"><a href="#cb10-178"></a><span class="pp">|</span> Random CV hides optimism bias and flips rankings <span class="pp">|</span> Schratz et al. (2018) <span class="pp">|</span> England random winner (BYM2, <span class="in">`2.451`</span>) flips under Spatial CV (SPAR-Forest, <span class="in">`2.961`</span>; Pool, <span class="in">`2.892`</span>). Kendall $\tau = 0.371, p = 0.054$. <span class="pp">|</span> Confirmed <span class="pp">|</span></span>
+<span id="cb10-179"><a href="#cb10-179"></a><span class="pp">|</span> Shared-reference <span class="in">`LGOCV`</span> tracks spatial fit fairly <span class="pp">|</span> Adin et al. (2024) <span class="pp">|</span> Dual-Graph BYM2 beats BYM2 on DIC (<span class="in">`-123`</span>), WAIC (<span class="in">`-156`</span>), CPO (<span class="in">`3.72`</span> vs. <span class="in">`3.92`</span>), and LGOCV (<span class="in">`m=3,5,10`</span>). <span class="pp">|</span> Confirmed <span class="pp">|</span></span>
+<span id="cb10-180"><a href="#cb10-180"></a><span class="pp">|</span> <span class="in">`R-INLA`</span> matches <span class="in">`CARBayes`</span> MCMC far faster <span class="pp">|</span> Sun et al. (2023) <span class="pp">|</span> London $N=983$: <span class="in">`17.2s`</span> vs. <span class="in">`98.2s`</span> (<span class="in">`5.7x`</span> faster, $r = 0.998$, max $\hat{R} = 1.003$). <span class="pp">|</span> Confirmed <span class="pp">|</span></span>
+<span id="cb10-181"><a href="#cb10-181"></a><span class="pp">|</span> Partitioned <span class="in">`bigDM`</span> scales and exposes non-stationarity <span class="pp">|</span> Urdangarin et al. (2024) <span class="pp">|</span> 9 regions fit in <span class="in">`90.9s`</span> (<span class="in">`515 MB`</span>); spatial SD spans <span class="in">`0.356`</span> to <span class="in">`0.666`</span>. <span class="pp">|</span> Confirmed <span class="pp">|</span></span>
+<span id="cb10-182"><a href="#cb10-182"></a><span class="pp">|</span> Compact <span class="in">`R-INLA`</span> scales far past dense MCMC <span class="pp">|</span> Fattah et al. (2026) <span class="pp">|</span> Smooth full-England fit (<span class="in">`N=6,791`</span>), while dense MCMC hits limits past $N \approx 1{,}000$. <span class="pp">|</span> Confirmed <span class="pp">|</span></span>
+<span id="cb10-183"><a href="#cb10-183"></a><span class="pp">|</span> Iterative ML-CAR hybrids outperform standalone ML <span class="pp">|</span> MacBride et al. (2023); Lee &amp; Davies (2026) <span class="pp">|</span> SPAR-Forest leads single models on England Spatial CV (<span class="in">`2.961`</span>); XGB-BYM2 uniquely removes random residual clustering. <span class="pp">|</span> Confirmed (narrower real margin) <span class="pp">|</span></span>
+<span id="cb10-184"><a href="#cb10-184"></a><span class="pp">|</span> Fixed covariate $k$-NN matches learned GATv2 attention <span class="pp">|</span> Bamidele et al. (2026) <span class="pp">|</span> England Random CV: GATv2-BYM2 (<span class="in">`2.455`</span>) matches Dual-Graph (<span class="in">`2.453`</span>). NB head rescues GNN coverage (<span class="in">`80.3%`</span> to <span class="in">`93.8%`</span>). <span class="pp">|</span> Confirmed and extended <span class="pp">|</span></span>
+<span id="cb10-185"><a href="#cb10-185"></a></span>
+<span id="cb10-186"><a href="#cb10-186"></a><span class="fu">## Synthesis {#sec-selection-summary}</span></span>
+<span id="cb10-187"><a href="#cb10-187"></a></span>
+<span id="cb10-188"><a href="#cb10-188"></a>Three lessons carry into @sec-conclusion. Random CV does not preserve extrapolation rankings reliably ($\tau = 0.371$ on England). Proper count variance and regional non-stationarity matter more than minor architectural tweaks. Zero-parameter cross-family pooling beats every single estimator on both datasets.</span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/blob/main/chapters/08-model-selection.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/Chrisolande/spatial-disease-benchmark/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer><script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
