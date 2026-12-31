@@ -2,13 +2,14 @@
 
 Implements two modes on CPU or CUDA with zero PyTorch Geometric dependency:
   1. nb_gat: Overdispersed Negative-Binomial 2-layer multi-head GATv2 with
-     linear skip connection, strict spatial inner validation in spatial CV,
-     learned log-dispersion theta, and Gamma-Poisson MC-Dropout posterior
-     predictive sampling for genuine overdispersed 95% intervals.
+     linear skip connection, strict train-fold preprocessing (continuous z-score,
+     categorical mode fallback), strict spatial inner validation in spatial CV,
+     renormalized MC-Dropout attention, learned log-dispersion theta, and exact
+     Negative-Binomial proper count scoring (pred_loglik, pred_rps, pit_u, exceed_obs_125).
   2. export_attn: Trains 2-layer GATv2 on a pre-defined covariate k-NN graph
-     per fold (Bamidele et al. 2026 Algorithm 1) with NB/Poisson NLL, averages
-     Layer-2 attention weights across heads and MC-Dropout passes, and writes
-     per-fold attention-weighted edge CSVs for R-INLA generic1 + BYM2.
+     per fold (Bamidele et al. 2026 Algorithm 1) with NB NLL, averages Layer-2
+     attention weights across heads and MC-Dropout passes, and writes per-fold
+     attention-weighted edge CSVs for R-INLA generic1 + BYM2.
 
 Naming convention: no leading underscores on functions, methods, classes,
 constants, or variables.
@@ -42,6 +43,121 @@ def set_reproducible_seed(seed: int) -> None:
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
+
+
+def build_fold_feature_matrix(
+    nodes: pd.DataFrame,
+    meta: dict,
+    train_mask: np.ndarray,
+) -> np.ndarray:
+    """Zero-leakage fold feature matrix: z-score continuous cols on train_mask,
+    anchor categorical cols to train_mask levels (unseen -> train mode)."""
+    cont_cols = meta.get("cont_cols", None)
+    cat_cols = meta.get("cat_cols", None)
+
+    if cont_cols is not None:
+        parts: list[np.ndarray] = []
+        if len(cont_cols) > 0:
+            x_c = nodes[cont_cols].to_numpy(dtype=np.float32)
+            mu = x_c[train_mask].mean(axis=0)
+            sd = x_c[train_mask].std(axis=0)
+            sd = np.where((sd == 0.0) | (~np.isfinite(sd)), 1.0, sd)
+            parts.append(((x_c - mu) / sd).astype(np.float32))
+        for col in (cat_cols or []):
+            vals = nodes[col].astype(str).to_numpy()
+            tr_vals = vals[train_mask]
+            uniq_lvls, counts = np.unique(tr_vals, return_counts=True)
+            mode_lvl = uniq_lvls[int(np.argmax(counts))]
+            safe_vals = np.where(np.isin(vals, uniq_lvls), vals, mode_lvl)
+            onehot = np.zeros((len(vals), len(uniq_lvls)), dtype=np.float32)
+            for j, lvl in enumerate(uniq_lvls):
+                onehot[:, j] = (safe_vals == lvl).astype(np.float32)
+            parts.append(onehot)
+        return np.concatenate(parts, axis=1).astype(np.float32)
+
+    feat_cols = meta["feature_cols"]
+    x_raw = nodes[feat_cols].to_numpy(dtype=np.float32)
+    x_out = x_raw.copy()
+    for j in range(x_raw.shape[1]):
+        col_tr = x_raw[train_mask, j]
+        uniq = np.unique(col_tr[np.isfinite(col_tr)])
+        is_binary = uniq.size <= 2 and np.all(np.isin(uniq, [0.0, 1.0]))
+        if not is_binary:
+            mu = float(col_tr.mean())
+            sd = float(col_tr.std())
+            if sd == 0.0 or not math.isfinite(sd):
+                sd = 1.0
+            x_out[:, j] = (x_raw[:, j] - mu) / sd
+    return x_out
+
+
+def compute_negbin_proper_scores(
+    y_test: np.ndarray,
+    e_test: np.ndarray,
+    mu_draws: np.ndarray,
+    y_samp: np.ndarray,
+    theta_hat: float,
+    seed: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Exact NB proper count scoring rules from (S, n_test) mean draws + theta_hat."""
+    s_cnt, n_test = mu_draws.shape
+    y_int = np.rint(y_test).astype(np.int64)
+    thresh_int = np.floor(1.25 * e_test).astype(np.int64)
+    k_max = int(max(int(y_int.max()), int(thresh_int.max()), 1))
+    th = max(float(theta_hat), 1e-4)
+
+    k_grid = torch.arange(k_max + 1, dtype=torch.float64)
+    lgamma_k_th = torch.lgamma(k_grid + th).numpy()
+    lgamma_k1 = torch.lgamma(k_grid + 1.0).numpy()
+    lgamma_th = float(torch.lgamma(torch.tensor(th, dtype=torch.float64)).item())
+    const_k = lgamma_k_th - lgamma_th - lgamma_k1  # (K+1,)
+
+    mu_safe = np.maximum(mu_draws.astype(np.float64), 1e-8)
+    log_mu = np.log(mu_safe)
+    log_th = math.log(th)
+    log_th_mu = np.log(th + mu_safe)
+
+    # Exact predictive log-likelihood log(1/S * sum_s dnbinom(y_i | mu_{i,s}, theta)).
+    log_pmf_y = (
+        const_k[y_int][None, :]
+        + th * (log_th - log_th_mu)
+        + y_int[None, :] * (log_mu - log_th_mu)
+    )
+    max_lp = log_pmf_y.max(axis=0)
+    pred_loglik = max_lp + np.log(np.mean(np.exp(log_pmf_y - max_lp[None, :]), axis=0))
+
+    # Exact mixture NB CDF at y-1, y, and floor(1.25*E).
+    f_lo_sum = np.zeros(n_test, dtype=np.float64)
+    f_hi_sum = np.zeros(n_test, dtype=np.float64)
+    f_th_sum = np.zeros(n_test, dtype=np.float64)
+    k_vec = np.arange(k_max + 1, dtype=np.float64)[None, :]
+    y_idx = np.arange(n_test)
+
+    for s in range(s_cnt):
+        ltm = log_th_mu[s, :, None]
+        lm = log_mu[s, :, None]
+        log_p = const_k[None, :] + th * (log_th - ltm) + k_vec * (lm - ltm)
+        pmf = np.exp(np.clip(log_p, -700.0, 0.0))
+        cdf = np.cumsum(pmf, axis=1)
+        f_hi_sum += cdf[y_idx, y_int]
+        f_lo_sum += np.where(y_int > 0, cdf[y_idx, np.maximum(y_int - 1, 0)], 0.0)
+        f_th_sum += cdf[y_idx, thresh_int]
+
+    f_lo = np.clip(f_lo_sum / float(s_cnt), 0.0, 1.0)
+    f_hi = np.clip(f_hi_sum / float(s_cnt), f_lo, 1.0)
+    exceed_obs_125 = np.clip(1.0 - f_th_sum / float(s_cnt), 0.0, 1.0)
+
+    rng = np.random.default_rng(seed + 31)
+    pit_u = rng.uniform(f_lo, f_hi)
+
+    # Fair finite-sample discrete RPS / CRPS from Gamma-Poisson draws y_samp.
+    ys = np.sort(y_samp.astype(np.float64), axis=0)
+    w_j = (2.0 * np.arange(1, s_cnt + 1, dtype=np.float64) - float(s_cnt) - 1.0)[:, None]
+    term1 = np.mean(np.abs(ys - y_int[None, :]), axis=0)
+    term2 = np.sum(w_j * ys, axis=0) / float(s_cnt * (s_cnt - 1))
+    pred_rps = np.maximum(term1 - term2, 0.0)
+
+    return pred_loglik, pred_rps, pit_u, exceed_obs_125
 
 
 def edge_softmax(scores: torch.Tensor, dst: torch.Tensor, num_nodes: int) -> torch.Tensor:
@@ -94,7 +210,20 @@ class SparseGATv2Layer(nn.Module):
         pair = functional.leaky_relu(h_src[src] + h_dst[dst], negative_slope=0.2)
         scores = (pair * self.att.unsqueeze(0)).sum(dim=-1)
         alpha = edge_softmax(scores, dst, num_nodes)
-        alpha_drop = functional.dropout(alpha, p=self.dropout, training=self.training)
+        if self.training and self.dropout > 0.0:
+            keep = (torch.rand_like(alpha) >= self.dropout).to(alpha.dtype)
+            alpha_drop = alpha * keep
+            denom = torch.zeros(
+                (num_nodes, self.heads), dtype=alpha.dtype, device=alpha.device
+            )
+            denom.index_add_(0, dst, alpha_drop)
+            alpha_drop = torch.where(
+                denom[dst] > 1e-12,
+                alpha_drop / torch.clamp(denom[dst], min=1e-12),
+                alpha,
+            )
+        else:
+            alpha_drop = alpha
 
         messages = h_src[src] * alpha_drop.unsqueeze(-1)
         out = torch.zeros(
@@ -131,7 +260,6 @@ class ResidualNBGATv2(nn.Module):
         )
         self.out_head = nn.Linear(hidden_dim, 1)
         self.dropout = dropout
-        # Log-dispersion theta (initialized near 5.0; learned end-to-end).
         self.log_theta = nn.Parameter(torch.tensor(math.log(5.0), dtype=torch.float32))
 
     def forward(
@@ -291,7 +419,6 @@ def run_nb_gat(
     meta = json.loads((input_dir / "meta.json").read_text(encoding="utf-8"))
     nodes = pd.read_csv(input_dir / "nodes.csv")
     edges = pd.read_csv(input_dir / "edges.csv")
-    feat_cols = meta["feature_cols"]
     num_nodes = len(nodes)
     y_all = nodes["y"].to_numpy(dtype=np.float32)
     e_all = nodes["E"].to_numpy(dtype=np.float32)
@@ -320,11 +447,7 @@ def run_nb_gat(
             folds, unique_folds, idx_f, fold_id, regime
         )
 
-        x_raw = nodes[feat_cols].to_numpy(dtype=np.float32)
-        mu_f = x_raw[train_full].mean(axis=0)
-        sd_f = x_raw[train_full].std(axis=0)
-        sd_f = np.where(sd_f == 0, 1.0, sd_f)
-        x_std = (x_raw - mu_f) / sd_f
+        x_std = build_fold_feature_matrix(nodes, meta, train_full)
 
         model = fit_gatv2_fold(
             x_std=x_std,
@@ -347,7 +470,6 @@ def run_nb_gat(
         theta_hat = float(torch.exp(torch.clamp(model.log_theta, min=-2.0, max=8.0)).item())
         x_t = torch.tensor(x_std, dtype=torch.float32, device=device)
 
-        # MC-Dropout forward passes + Gamma-Poisson (Negative Binomial) posterior predictive draws.
         model.train()
         eta_draws = np.zeros((mc_passes, num_nodes), dtype=np.float32)
         with torch.no_grad():
@@ -369,12 +491,16 @@ def run_nb_gat(
         hi95 = np.quantile(y_samp, 0.975, axis=0)
         exceed_125 = (rr_draws > 1.25).mean(axis=0)
 
+        pll, prps, pitu, ex_obs = compute_negbin_proper_scores(
+            y_all[test_mask], e_all[test_mask], mu_draws, y_samp, theta_hat, DEFAULT_SEED + fold_id
+        )
+
         dt = time.perf_counter() - t0
         ram_mb = get_peak_ram_mb()
         test_idx = np.where(test_mask)[0]
         print(
             f"[nb_gat/{regime}] fold={fold_id} device={device.type} "
-            f"theta={theta_hat:.2f} dt={dt:.2f}s ram={ram_mb:.0f}MB",
+            f"theta={theta_hat:.2f} ll={pll.mean():.3f} dt={dt:.2f}s ram={ram_mb:.0f}MB",
             flush=True,
         )
         for pos, node_i in enumerate(test_idx):
@@ -392,6 +518,10 @@ def run_nb_gat(
                     "runtime_sec": float(dt),
                     "peak_ram_mb": float(ram_mb),
                     "theta_hat": float(theta_hat),
+                    "pred_loglik": float(pll[pos]),
+                    "pred_rps": float(prps[pos]),
+                    "pit_u": float(pitu[pos]),
+                    "exceed_obs_125": float(ex_obs[pos]),
                 }
             )
 
@@ -408,7 +538,6 @@ def run_export_attn(
     """Export per-fold MC-Dropout averaged Layer-2 attention weights on covariate k-NN edges."""
     meta = json.loads((input_dir / "meta.json").read_text(encoding="utf-8"))
     nodes = pd.read_csv(input_dir / "nodes.csv")
-    feat_cols = meta["feature_cols"]
     num_nodes = len(nodes)
     y_all = nodes["y"].to_numpy(dtype=np.float32)
     e_all = nodes["E"].to_numpy(dtype=np.float32)
@@ -437,11 +566,7 @@ def run_export_attn(
         train_full, fit_mask, val_mask, _ = build_split_masks(
             folds, unique_folds, idx_f, fold_id, regime
         )
-        x_raw = nodes[feat_cols].to_numpy(dtype=np.float32)
-        mu_f = x_raw[train_full].mean(axis=0)
-        sd_f = x_raw[train_full].std(axis=0)
-        sd_f = np.where(sd_f == 0, 1.0, sd_f)
-        x_std = (x_raw - mu_f) / sd_f
+        x_std = build_fold_feature_matrix(nodes, meta, train_full)
 
         model = fit_gatv2_fold(
             x_std=x_std,
@@ -465,7 +590,6 @@ def run_export_attn(
         src_t = torch.tensor(src_np, dtype=torch.long, device=device)
         dst_t = torch.tensor(dst_np, dtype=torch.long, device=device)
 
-        # Average Layer-2 attention across heads and MC-Dropout passes (Bamidele 2026 Alg. 1).
         model.train()
         attn_sum = np.zeros(len(src_np), dtype=np.float64)
         with torch.no_grad():

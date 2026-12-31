@@ -20,42 +20,13 @@ suppressPackageStartupMessages({
 })
 
 source("R/00_helpers.R")
+source("R/plot_theme.R")
 init_benchmark_env()
 
-FONT_FAMILY <- "Lato"
 FIG_DIR <- file.path(PROJECT_ROOT, "outputs", "figures")
 dir.create(FIG_DIR, recursive = TRUE, showWarnings = FALSE)
 
-TIER_COLORS <- c(
-  "Tier 1: Classical"           = "#1B365D",
-  "Tier 2: Bayesian / GAM"      = "#008080",
-  "Tier 3: Spatial ML / Hybrid" = "#D95F02",
-  "Tier 4: Deep / Dual-Graph"   = "#7570B3",
-  "Tier 5: Ensemble"            = "#1F78B4"
-)
-
-MODEL_LABELS <- c(
-  "t1_glm"         = "Poisson GLM",
-  "t1_sar"         = "Sparse SAR",
-  "t1_sem"         = "Sparse SEM",
-  "t2_bym2"        = "BYM2 (R-INLA)",
-  "t2_pspline_gam" = "2D P-Spline GAM",
-  "t3_xgb_raw"     = "XGBoost (raw)",
-  "t3_xgb_spatial" = "XGBoost (W·X+MESF)",
-  "t3_rf_spatial"  = "Spatial RF",
-  "t3_spar_forest" = "SPAR-Forest",
-  "t3_xgb_bym2"    = "XGB-BYM2",
-  "t4a_dualgraph"  = "Dual-Graph BYM2",
-  "t4a_gatv2_bym2" = "GATv2-BYM2 (T4)",
-  "t4b_gcn"        = "Poisson-GCN",
-  "t4b_nb_gat"     = "NB-GATv2 (T4)",
-  "t5_eq3_pool"    = "Log-Linear Pool (3-Tier)"
-)
-
-label_model <- function(m) {
-  out <- MODEL_LABELS[m]
-  ifelse(is.na(out), m, unname(out))
-}
+label_model <- pretty_model
 
 theme_pub <- function(base_size = 10.5) {
   theme_minimal(base_size = base_size, base_family = FONT_FAMILY) +
@@ -190,11 +161,16 @@ build_fig11_ensemble_gain <- function(bundle) {
     theme_pub(base_size = 9.5) +
     theme(panel.grid.major.y = element_blank())
 
+  d_dev_pool <- mean(p_pool$y_obs * log(pmax(p_pool$y_obs, 1e-8) / pmax(p_pool$mu_hat, 1e-8)) - (p_pool$y_obs - p_pool$mu_hat)) * 2 -
+    mean(p_bym2$y_obs * log(pmax(p_bym2$y_obs, 1e-8) / pmax(p_bym2$mu_hat, 1e-8)) - (p_bym2$y_obs - p_bym2$mu_hat)) * 2
+  d_rmse_pool <- sqrt(mean((p_pool$y_obs - p_pool$mu_hat)^2)) - sqrt(mean((p_bym2$y_obs - p_bym2$mu_hat)^2))
+
   fig <- (p_eng | (p_lon / p_reg)) +
     plot_layout(widths = c(1.15, 1.0)) +
     plot_annotation(
       title = "Spatial Disagreement & Gain: 3-Tier Log-Linear Pool vs. BYM2 (Spatial CV)",
-      subtitle = "Equal 1/3 pool (BYM2 + SPAR-Forest + XGB-BYM2) beats BYM2 across English regions (-0.078 mean deviance, -0.064 RMSE)",
+      subtitle = sprintf("Equal 1/3 pool (BYM2 + SPAR-Forest + XGB-BYM2) vs. BYM2 across English regions (%+.3f mean deviance, %+.3f RMSE)",
+                         d_dev_pool, d_rmse_pool),
       caption = "Source: England MSOA benchmark (N = 6,791; Leave-Region-Out CV). Positive values in Panel C indicate lower deviance for t5_eq3_pool.",
       theme = theme(
         plot.title = element_text(face = "bold", size = 13.5, family = FONT_FAMILY, colour = "#111827"),
@@ -249,11 +225,20 @@ build_fig12_conformal_wis <- function(score_df) {
     theme_pub(base_size = 9.5) +
     theme(axis.text.y = element_blank(), panel.grid.major.y = element_blank())
 
+  gcn_c <- sp$cov95[sp$model == "t4b_gcn"][1L]
+  gat_c <- sp$cov95[sp$model == "t4b_nb_gat"][1L]
+  pool_w <- sp$wis95[sp$model == "t5_eq3_pool"][1L]
+  pool_cw <- sp$miw95_conf[sp$model == "t5_eq3_pool"][1L]
+  sub_12 <- sprintf(
+    "NB-GATv2 lifts GNN coverage (%.1f%% → %.1f%%); t5_eq3_pool raw WIS = %.3f, NB-conformal width = %.2f",
+    100 * gcn_c, 100 * gat_c, pool_w, pool_cw
+  )
+
   fig <- (p_cov | p_wis) +
     plot_layout(widths = c(1.25, 1.0), guides = "collect") +
     plot_annotation(
       title = "Uncertainty Calibration & Proper Scoring: England Spatial CV (N = 6,791)",
-      subtitle = "NB-GATv2 fixes GNN under-coverage (80.3% → 93.8%); t5_eq3_pool wins both raw WIS (1.526) and conformal width (15.74)",
+      subtitle = sub_12,
       caption = "Source: England MSOA benchmark scorecard (outputs/metrics/england_scorecard.csv).",
       theme = theme(
         plot.title = element_text(face = "bold", size = 13.5, family = FONT_FAMILY, colour = "#111827"),
@@ -339,47 +324,50 @@ build_fig14_scaling <- function() {
   }
 
   scale_df <- tibble::tribble(
-    ~n_areas, ~engine,                     ~seconds,
-    271,      "R-INLA BYM2",               pick_rt(gl, "t2_bym2"),
-    983,      "R-INLA BYM2",               lon$inla_sec,
-    6791,     "R-INLA BYM2",               pick_rt(en, "t2_bym2"),
-    983,      "CARBayes MCMC (1-chain)",   lon$carbayes_1chain_sec,
-    983,      "CARBayes MCMC (2-chain)",   lon$carbayes_2chain_sec,
-    271,      "CARBayes MCMC (2-chain)",   pick_rt(gl, "t2_leroux"),
-    6791,     "bigDM (9 regions, k=1)",    bigdm$total_runtime_sec,
-    271,      "PyTorch NB-GATv2 (T4/CPU)", pick_rt(gl, "t4b_nb_gat"),
-    6791,     "PyTorch NB-GATv2 (T4/CPU)", pick_rt(en, "t4b_nb_gat"),
-    6791,     "Dual-Graph BYM2 (INLA)",    pick_rt(en, "t4a_dualgraph"),
-    271,      "Dual-Graph BYM2 (INLA)",    pick_rt(gl, "t4a_dualgraph"),
-    271,      "XGB-BYM2 (fusion)",         pick_rt(gl, "t3_xgb_bym2"),
-    6791,     "XGB-BYM2 (fusion)",         pick_rt(en, "t3_xgb_bym2")
+    ~n_areas, ~engine,                     ~seconds,    ~run_type,
+    271,      "R-INLA BYM2 (5-fold CV)",   pick_rt(gl, "t2_bym2"),             "5-fold Random CV",
+    6791,     "R-INLA BYM2 (5-fold CV)",   pick_rt(en, "t2_bym2"),             "5-fold Random CV",
+    271,      "CARBayes 1-ch (5-fold CV)", pick_rt(gl, "t2_leroux"),           "5-fold Random CV",
+    271,      "PyTorch NB-GATv2 (T4)",     pick_rt(gl, "t4b_nb_gat"),          "5-fold Random CV",
+    6791,     "PyTorch NB-GATv2 (T4)",     pick_rt(en, "t4b_nb_gat"),          "5-fold Random CV",
+    271,      "Dual-Graph BYM2 (INLA)",    pick_rt(gl, "t4a_dualgraph"),       "5-fold Random CV",
+    6791,     "Dual-Graph BYM2 (INLA)",    pick_rt(en, "t4a_dualgraph"),       "5-fold Random CV",
+    271,      "XGB-BYM2 (fusion)",         pick_rt(gl, "t3_xgb_bym2"),         "5-fold Random CV",
+    6791,     "XGB-BYM2 (fusion)",         pick_rt(en, "t3_xgb_bym2"),         "5-fold Random CV",
+    983,      "R-INLA BYM2 (1-fit)",       lon$inla_sec,                       "Single full-data fit",
+    983,      "CARBayes 1-ch (1-fit)",     lon$carbayes_1chain_sec,            "Single full-data fit",
+    983,      "CARBayes 2-ch (1-fit)",     lon$carbayes_2chain_sec,            "Single full-data fit",
+    6791,     "bigDM 9-region (1-fit)",    bigdm$total_runtime_sec,            "Single full-data fit"
   ) |>
     dplyr::filter(is.finite(seconds))
 
   eng_pal <- c(
-    "R-INLA BYM2"               = "#008080",
-    "CARBayes MCMC (1-chain)"   = "#DC2626",
-    "CARBayes MCMC (2-chain)"   = "#991B1B",
-    "bigDM (9 regions, k=1)"    = "#1F78B4",
-    "PyTorch NB-GATv2 (T4/CPU)" = "#7570B3",
+    "R-INLA BYM2 (5-fold CV)"   = "#008080",
+    "R-INLA BYM2 (1-fit)"       = "#0F766E",
+    "CARBayes 1-ch (5-fold CV)" = "#DC2626",
+    "CARBayes 1-ch (1-fit)"     = "#EF4444",
+    "CARBayes 2-ch (1-fit)"     = "#991B1B",
+    "bigDM 9-region (1-fit)"    = "#1F78B4",
+    "PyTorch NB-GATv2 (T4)"     = "#7570B3",
     "Dual-Graph BYM2 (INLA)"    = "#4C1D95",
     "XGB-BYM2 (fusion)"         = "#D95F02"
   )
 
   p <- ggplot(scale_df, aes(x = n_areas, y = seconds, colour = engine, group = engine)) +
     geom_line(linewidth = 0.85, alpha = 0.85) +
-    geom_point(size = 3.2) +
+    geom_point(aes(shape = run_type), size = 3.2) +
     ggrepel::geom_text_repel(
       data = dplyr::slice_max(scale_df, n_areas, by = engine),
       aes(label = sprintf("%s (%.0fs)", engine, seconds)),
-      size = 2.9, family = FONT_FAMILY, nudge_x = 0.06, direction = "y",
+      size = 2.8, family = FONT_FAMILY, nudge_x = 0.06, direction = "y",
       hjust = 0, segment.size = 0.3, segment.colour = "#9CA3AF", max.overlaps = 20
     ) +
     scale_colour_manual(values = eng_pal, guide = "none") +
+    scale_shape_manual(values = c("5-fold Random CV" = 16, "Single full-data fit" = 17), name = "Timing Scope") +
     scale_x_log10(
       breaks = c(271, 983, 6791),
       labels = c("Glasgow\n(N = 271)", "London\n(N = 983)", "England\n(N = 6,791)"),
-      expand = expansion(mult = c(0.08, 0.55))
+      expand = expansion(mult = c(0.08, 0.58))
     ) +
     scale_y_log10(
       breaks = c(1, 10, 60, 300, 1800, 3600),
@@ -387,12 +375,13 @@ build_fig14_scaling <- function() {
     ) +
     labs(
       title = "Cross-Scale Compute Wall: Log-Log Runtime (N = 271 → 983 → 6,791)",
-      subtitle = "R-INLA is 5.7× faster than CARBayes at N=983 (r=0.998); bigDM fits England in 91s; T4 NB-GATv2 finishes in 25s",
+      subtitle = "Separate series for 5-fold Random CV totals (circles) vs. single full-data fits (triangles)",
       x = "Number of Areal Units (log scale)",
-      y = "Total Wall-Clock Runtime (log scale)",
-      caption = "Source: Glasgow & England random CV scorecards, london_leroux_scaling.rds, and england_bigdm_regions.rds."
+      y = "Wall-Clock Runtime (log scale)",
+      caption = "Source: Glasgow & England random CV scorecards, london_leroux_scaling.rds, and england_bigdm_regions.rds. Hardware mixes local CPU, Kaggle 4-vCPU, and Tesla T4 GPU."
     ) +
-    theme_pub(base_size = 10)
+    theme_pub(base_size = 10) +
+    theme(legend.position = "bottom")
 
   save_fig_pair(p, "cross_fig14_scaling_frontier", width = 10.6, height = 6.2, save_svg = TRUE)
 }

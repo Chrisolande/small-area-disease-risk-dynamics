@@ -1,7 +1,7 @@
 <h1 align="center">Small-Area Disease Risk Dynamics</h1>
 
 <p align="center">
-  <a href="https://www.r-project.org/"><img src="https://img.shields.io/badge/R-4.6%2B-276DC3?logo=r&logoColor=white" alt="R"></a>
+  <a href="https://www.r-project.org/"><img src="https://img.shields.io/badge/R-4.4%2B-276DC3?logo=r&logoColor=white" alt="R"></a>
   <a href="https://pytorch.org/"><img src="https://img.shields.io/badge/PyTorch-2.0%2B-ee4c2c?logo=pytorch&logoColor=white" alt="PyTorch"></a>
   <a href="https://quarto.org/"><img src="https://img.shields.io/badge/Quarto-Book-75AADB?logo=quarto&logoColor=white" alt="Quarto"></a>
   <a href="https://www.r-inla.org/"><img src="https://img.shields.io/badge/R--INLA-BYM2-0D9488" alt="R-INLA"></a>
@@ -13,7 +13,7 @@ Comparative statistical analysis of small-area disease counts across **Greater G
 
 | Model | Dataset (Spatial CV) | Deviance | RMSE | RR wRMSE | Moran's *I* | Cov95 | WIS95 | Time (s) |
 | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **3-Model Log-Linear Pool** | England LRO ($N=6{,}791$) | **2.892** | **4.84** | **0.68** | 0.157 | 96.8% | **1.526** | - |
+| **3-Model Log-Linear Pool** | England LRO ($N=6{,}791$) | **2.892** | **4.84** | **0.68** | 0.157 | 96.8% | **1.526** | 4,026 |
 | **SPAR-Forest** | England LRO ($N=6{,}791$) | 2.961 | 4.88 | 0.69 | **0.157** | 97.6% | - | - |
 | **BYM2 (`R-INLA`)** | England LRO ($N=6{,}791$) | 2.971 | 4.91 | 0.69 | 0.161 | **94.9%** | - | 658 |
 | **XGB-BYM2** | England LRO ($N=6{,}791$) | 2.976 | 4.90 | 0.69 | - | 97.7% | - | - |
@@ -36,14 +36,17 @@ Metrics come directly from [england_scorecard.csv](outputs/metrics/england_score
 ## Pipeline
 
 ```bash
-# 1. Data prep, connected Queen graph, and locked CV folds
+# 1. Fetch data, build connected Queen graph, and lock CV folds
+Rscript scripts/fetch_data.R
 Rscript R/01_prep_and_weights.R
 
 # 2. Fit models across all five families
 Rscript R/02_tier1_classical.R
 Rscript R/03_tier2_bayesian.R
 Rscript R/04_tier3_spatial_ml.R
-Rscript R/05_tier4_dl_bridge.R   # calls python/poisson_gcn.py and python/nb_gatv2.py
+Rscript R/05_tier4_dl_bridge.R   # calls python/poisson_gcn.py (pass --only-gcn to skip Dual-Graph)
+Rscript R/05b_t4b_nb_gat_bridge.R # calls python/nb_gatv2.py (use Kaggle T4 GPU for England)
+Rscript R/05c_ensemble_pool.R     # zero-parameter equal 1/3 log-linear pool (law-of-total-variance PI)
 
 # 3. Evaluate scorecards, formal hypothesis tests, and publication visuals
 Rscript R/06_evaluate_compare.R

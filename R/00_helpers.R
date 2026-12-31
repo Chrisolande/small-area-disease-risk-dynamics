@@ -1,5 +1,5 @@
 # Shared helpers for the 4-tier R spatial disease mapping benchmark.
-# Adheres strictly to AGENTS.md (native pipe |>, snake_case, cli, sparse Matrix).
+# Adheres strictly to native pipe |>, snake_case, cli, and sparse Matrix.
 
 BENCHMARK_SEED <- 20261229L
 MAX_THREADS <- 3L
@@ -46,7 +46,11 @@ build_pred_tibble <- function(
   hi95 = NA_real_,
   exceed_125 = NA_real_,
   runtime_sec = NA_real_,
-  peak_ram_mb = NA_real_
+  peak_ram_mb = NA_real_,
+  pred_loglik = NA_real_,
+  pred_rps = NA_real_,
+  pit_u = NA_real_,
+  exceed_obs_125 = NA_real_
 ) {
   mu_safe <- pmax(as.numeric(mu_hat), 1e-8)
   if (is.null(rr_hat)) {
@@ -63,25 +67,261 @@ build_pred_tibble <- function(
     hi95 = as.numeric(hi95),
     exceed_125 = as.numeric(exceed_125),
     runtime_sec = as.numeric(runtime_sec),
-    peak_ram_mb = as.numeric(peak_ram_mb)
+    peak_ram_mb = as.numeric(peak_ram_mb),
+    pred_loglik = as.numeric(pred_loglik),
+    pred_rps = as.numeric(pred_rps),
+    pit_u = as.numeric(pit_u),
+    exceed_obs_125 = as.numeric(exceed_obs_125)
   )
 }
 
 save_predictions <- function(pred_tbl, dataset, regime, model_name) {
-  required_cols <- c(
+  core_cols <- c(
     "id", "fold", "y_obs", "E_obs", "mu_hat", "rr_hat",
     "lo95", "hi95", "exceed_125", "runtime_sec", "peak_ram_mb"
   )
-  missing_cols <- setdiff(required_cols, names(pred_tbl))
+  prob_cols <- c("pred_loglik", "pred_rps", "pit_u", "exceed_obs_125")
+  missing_cols <- setdiff(core_cols, names(pred_tbl))
   if (length(missing_cols) > 0L) {
     cli::cli_abort("Prediction tibble missing columns: {paste(missing_cols, collapse = ', ')}")
   }
+  for (pc in prob_cols) {
+    if (!(pc %in% names(pred_tbl))) {
+      pred_tbl[[pc]] <- NA_real_
+    }
+  }
+  all_cols <- c(core_cols, prob_cols)
   out_dir <- file.path(PROJECT_ROOT, "outputs", "predictions")
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
   out_path <- file.path(out_dir, sprintf("%s_%s_%s.rds", dataset, regime, model_name))
-  saveRDS(dplyr::select(pred_tbl, dplyr::all_of(required_cols)), out_path)
+  saveRDS(dplyr::select(pred_tbl, dplyr::all_of(all_cols)), out_path)
   cli::cli_inform("Saved {out_path} ({nrow(pred_tbl)} rows)")
   invisible(out_path)
+}
+
+# Fair finite-sample discrete CRPS / RPS from predictive count draws (n x S matrix).
+# Exact identity: E|Y - y| - 0.5 * E|Y - Y'| computed in O(n * S log S).
+crps_from_draws <- function(y_obs, y_draws_mat) {
+  n <- length(y_obs)
+  s_cnt <- ncol(y_draws_mat)
+  if (s_cnt < 2L) {
+    return(rep(NA_real_, n))
+  }
+  w_j <- 2 * seq_len(s_cnt) - s_cnt - 1
+  term1 <- rowMeans(abs(y_draws_mat - as.numeric(y_obs)))
+  term2 <- apply(y_draws_mat, 1L, \(z) {
+    zs <- sort(z)
+    sum(w_j * zs) / (s_cnt * (s_cnt - 1))
+  })
+  pmax(term1 - term2, 0)
+}
+
+# Strictly proper count scoring rules (Czado, Gneiting & Held, 2009) from an
+# n x S matrix of conditional Poisson mean draws (INLA BYM2, Leroux, Hybrids, GCN).
+# If theta_draws (scalar or length-S vector) is supplied, integrates NB conditional
+# distributions instead (for NB-GATv2 / NB-GAM).
+compute_count_proper_scores_draws <- function(
+  y_obs,
+  e_obs,
+  mu_draws,
+  y_pred_mat = NULL,
+  theta_nb = NULL,
+  seed_val = BENCHMARK_SEED
+) {
+  y_int <- as.integer(round(y_obs))
+  n <- length(y_int)
+  s_cnt <- ncol(mu_draws)
+  mu_safe <- pmax(mu_draws, 1e-8)
+  thresh_int <- floor(1.25 * e_obs)
+
+  log_pmf <- matrix(0, nrow = n, ncol = s_cnt)
+  cdf_lo <- matrix(0, nrow = n, ncol = s_cnt)
+  cdf_hi <- matrix(0, nrow = n, ncol = s_cnt)
+  exc_mat <- matrix(0, nrow = n, ncol = s_cnt)
+
+  if (is.null(theta_nb)) {
+    for (s in seq_len(s_cnt)) {
+      lam <- mu_safe[, s]
+      log_pmf[, s] <- stats::dpois(y_int, lambda = lam, log = TRUE)
+      cdf_lo[, s] <- ifelse(y_int > 0L, stats::ppois(y_int - 1L, lambda = lam), 0)
+      cdf_hi[, s] <- stats::ppois(y_int, lambda = lam)
+      exc_mat[, s] <- stats::ppois(thresh_int, lambda = lam, lower.tail = FALSE)
+    }
+  } else {
+    th_vec <- if (length(theta_nb) == 1L) rep(theta_nb, s_cnt) else as.numeric(theta_nb)
+    for (s in seq_len(s_cnt)) {
+      lam <- mu_safe[, s]
+      sz <- max(th_vec[s], 1e-4)
+      log_pmf[, s] <- stats::dnbinom(y_int, mu = lam, size = sz, log = TRUE)
+      cdf_lo[, s] <- ifelse(y_int > 0L, stats::pnbinom(y_int - 1L, mu = lam, size = sz), 0)
+      cdf_hi[, s] <- stats::pnbinom(y_int, mu = lam, size = sz)
+      exc_mat[, s] <- stats::pnbinom(thresh_int, mu = lam, size = sz, lower.tail = FALSE)
+    }
+  }
+
+  # Stable log-mean-exp for predictive log-likelihood log(1/S * sum_s p(y_i | theta_s)).
+  max_lp <- apply(log_pmf, 1L, max)
+  pred_loglik <- max_lp + log(rowMeans(exp(log_pmf - max_lp)))
+
+  # Randomized out-of-fold PIT (Czado et al. 2009).
+  set.seed(seed_val)
+  f_lo <- pmin(pmax(rowMeans(cdf_lo), 0), 1)
+  f_hi <- pmin(pmax(rowMeans(cdf_hi), f_lo), 1)
+  pit_u <- stats::runif(n, min = f_lo, max = f_hi)
+
+  # Discrete RPS from posterior predictive count draws.
+  if (is.null(y_pred_mat)) {
+    set.seed(seed_val + 17L)
+    if (is.null(theta_nb)) {
+      y_pred_mat <- matrix(stats::rpois(length(mu_safe), lambda = mu_safe), nrow = n, ncol = s_cnt)
+    } else {
+      th_vec <- if (length(theta_nb) == 1L) rep(theta_nb, s_cnt) else as.numeric(theta_nb)
+      y_pred_mat <- matrix(0, nrow = n, ncol = s_cnt)
+      for (s in seq_len(s_cnt)) {
+        y_pred_mat[, s] <- stats::rnbinom(n, mu = mu_safe[, s], size = max(th_vec[s], 1e-4))
+      }
+    }
+  }
+  pred_rps <- crps_from_draws(y_int, y_pred_mat)
+
+  list(
+    pred_loglik = as.numeric(pred_loglik),
+    pred_rps = as.numeric(pred_rps),
+    pit_u = as.numeric(pit_u),
+    exceed_obs_125 = as.numeric(rowMeans(exc_mat))
+  )
+}
+
+# Exact parametric proper count scores for Poisson (size_nb = NULL or NA)
+# or Negative Binomial (size_nb > 0, scalar or length-n vector).
+compute_count_proper_scores_parametric <- function(
+  y_obs,
+  e_obs,
+  mu_hat,
+  size_nb = NULL,
+  seed_val = BENCHMARK_SEED
+) {
+  y_int <- as.integer(round(y_obs))
+  n <- length(y_int)
+  mu_s <- pmax(as.numeric(mu_hat), 1e-8)
+  thresh_int <- floor(1.25 * e_obs)
+
+  sz_vec <- if (is.null(size_nb)) {
+    rep(NA_real_, n)
+  } else if (length(size_nb) == 1L) {
+    rep(as.numeric(size_nb), n)
+  } else {
+    as.numeric(size_nb)
+  }
+  is_nb <- is.finite(sz_vec) & sz_vec > 0
+
+  pred_loglik <- numeric(n)
+  f_lo <- numeric(n)
+  f_hi <- numeric(n)
+  exceed_obs <- numeric(n)
+  pred_rps <- numeric(n)
+
+  # Poisson entries
+  if (any(!is_nb)) {
+    idx <- which(!is_nb)
+    pred_loglik[idx] <- stats::dpois(y_int[idx], lambda = mu_s[idx], log = TRUE)
+    f_lo[idx] <- ifelse(y_int[idx] > 0L, stats::ppois(y_int[idx] - 1L, lambda = mu_s[idx]), 0)
+    f_hi[idx] <- stats::ppois(y_int[idx], lambda = mu_s[idx])
+    exceed_obs[idx] <- stats::ppois(thresh_int[idx], lambda = mu_s[idx], lower.tail = FALSE)
+    q_hi <- max(stats::qpois(1 - 1e-6, lambda = max(mu_s[idx])), max(y_int[idx]) + 10L)
+    if (q_hi <= 1500L) {
+      ks <- 0L:as.integer(q_hi)
+      for (i in idx) {
+        fk <- stats::ppois(ks, lambda = mu_s[i])
+        pred_rps[i] <- sum((fk - as.numeric(y_int[i] <= ks))^2)
+      }
+    } else {
+      set.seed(seed_val)
+      draws <- matrix(stats::rpois(length(idx) * 400L, lambda = rep(mu_s[idx], times = 400L)),
+                      nrow = length(idx), ncol = 400L)
+      pred_rps[idx] <- crps_from_draws(y_int[idx], draws)
+    }
+  }
+
+  # Negative Binomial entries
+  if (any(is_nb)) {
+    idx <- which(is_nb)
+    pred_loglik[idx] <- stats::dnbinom(y_int[idx], mu = mu_s[idx], size = sz_vec[idx], log = TRUE)
+    f_lo[idx] <- ifelse(y_int[idx] > 0L, stats::pnbinom(y_int[idx] - 1L, mu = mu_s[idx], size = sz_vec[idx]), 0)
+    f_hi[idx] <- stats::pnbinom(y_int[idx], mu = mu_s[idx], size = sz_vec[idx])
+    exceed_obs[idx] <- stats::pnbinom(thresh_int[idx], mu = mu_s[idx], size = sz_vec[idx], lower.tail = FALSE)
+    # Vectorized exact RPS up to adaptive upper support per row (capped for extreme tails).
+    set.seed(seed_val)
+    for (i in idx) {
+      k_top <- max(stats::qnbinom(1 - 1e-6, mu = mu_s[i], size = sz_vec[i]), y_int[i] + 5L)
+      if (is.finite(k_top) && k_top <= 1200L) {
+        ks <- 0L:as.integer(k_top)
+        fk <- stats::pnbinom(ks, mu = mu_s[i], size = sz_vec[i])
+        pred_rps[i] <- sum((fk - as.numeric(y_int[i] <= ks))^2)
+      } else {
+        dr <- matrix(stats::rnbinom(400L, mu = mu_s[i], size = sz_vec[i]), nrow = 1L)
+        pred_rps[i] <- crps_from_draws(y_int[i], dr)
+      }
+    }
+  }
+
+  set.seed(seed_val)
+  pit_u <- stats::runif(n, min = pmin(pmax(f_lo, 0), 1), max = pmin(pmax(f_hi, f_lo), 1))
+
+  list(
+    pred_loglik = pred_loglik,
+    pred_rps = pred_rps,
+    pit_u = pit_u,
+    exceed_obs_125 = exceed_obs
+  )
+}
+
+# Fast warm-started R-INLA wrapper for CV folds: disables unused marginals &
+# criteria, supports warm-start theta and METIS reordering on non-planar graphs.
+fit_inla_cv_fast <- function(
+  fml,
+  dat,
+  theta_init = NULL,
+  need_config = TRUE,
+  non_planar = FALSE,
+  int_strategy = "eb",
+  strategy = NULL,
+  n_threads = "1:1",
+  prec_fixed = 0.001,
+  prec_intercept = 0.001
+) {
+  if (is.null(strategy)) {
+    strategy <- if (need_config) "adaptive" else "gaussian"
+  }
+  ctrl_mode <- if (!is.null(theta_init) && all(is.finite(theta_init))) {
+    list(theta = theta_init, restart = TRUE)
+  } else {
+    list()
+  }
+  INLA::inla(
+    fml,
+    family = "poisson",
+    E = E,
+    data = dat,
+    inla.mode = "compact",
+    num.threads = n_threads,
+    control.mode = ctrl_mode,
+    control.inla = list(
+      strategy = strategy,
+      int.strategy = int_strategy,
+      reordering = if (non_planar) "metis" else "auto"
+    ),
+    control.fixed = list(prec = prec_fixed, prec.intercept = prec_intercept),
+    control.compute = list(
+      config = need_config,
+      dic = FALSE,
+      waic = FALSE,
+      cpo = FALSE,
+      return.marginals = FALSE,
+      return.marginals.predictor = FALSE
+    ),
+    control.predictor = list(compute = TRUE, link = 1)
+  )
 }
 
 add_symmetric_edge <- function(nb, i, j) {
@@ -162,7 +402,6 @@ build_connected_queen_nb <- function(sf_obj, coords) {
 build_sym_knn_nb <- function(coords, k = 6L) {
   knn <- spdep::knearneigh(coords, k = k)
   nb <- spdep::knn2nb(knn, sym = TRUE)
-  # Ensure single component via bridge logic if needed.
   comp <- spdep::n.comp.nb(nb)
   if (comp$nc > 1L) {
     comp_sizes <- table(comp$comp.id)
@@ -225,8 +464,6 @@ compute_mesf_features <- function(lw_row, k = 15L) {
   n <- length(lw_row$neighbours)
   w_mat <- listw_to_sparse(lw_row)
   w_sym <- 0.5 * (w_mat + Matrix::t(w_mat))
-  # Exact symmetric doubly-centered operator M W_sym M applied inside matvec
-  # so we never materialize a dense N x N matrix at N = 6,791.
   ax <- function(x, args) {
     xc <- x - mean(x)
     wx <- as.numeric(args$w %*% xc)
@@ -245,12 +482,9 @@ compute_mesf_features <- function(lw_row, k = 15L) {
   list(vectors = vecs, values = eig$values[pos])
 }
 
-# Build sparse covariate k-NN Laplacian complement C* = lambda_max * I - C
-# following Bamidele et al. (2026) generic1 formulation.
 build_cov_cstar <- function(x_all_std, k_feat = 5L) {
   x_mat <- as.matrix(x_all_std)
   n <- nrow(x_mat)
-  # Use Rcpp / FNN if available, else exact blocked Euclidean distance.
   if (requireNamespace("FNN", quietly = TRUE)) {
     nn_idx <- FNN::get.knn(x_mat, k = k_feat)$nn.index
   } else {
@@ -269,7 +503,6 @@ build_cov_cstar <- function(x_all_std, k_feat = 5L) {
   rows <- rep(seq_len(n), each = k_feat)
   cols <- as.integer(t(nn_idx))
   w_dir <- Matrix::sparseMatrix(i = rows, j = cols, x = 1.0, dims = c(n, n))
-  # Safe symmetric binarization for sparse matrices.
   w_sym <- (w_dir + Matrix::t(w_dir)) > 0
   w_sym <- methods::as(w_sym * 1.0, "dgCMatrix")
   Matrix::diag(w_sym) <- 0
@@ -283,21 +516,45 @@ build_cov_cstar <- function(x_all_std, k_feat = 5L) {
   list(c_star = c_star, c_mat = c_sym, lambda_max = lam_max, w_sym = w_sym)
 }
 
-# Cross-conformal / OOF deviance-residual quantile interval for Poisson counts.
-# Given out-of-fold predicted means mu_hat and observed y_obs across folds,
-# compute leave-one-fold-out symmetric 95% quantile on Anscombe/Pearson scale.
-add_oof_conformal_pi <- function(pred_tbl, alpha = 0.05) {
+# Method-of-moments Negative Binomial inverse-dispersion (alpha_nb = 1 / theta)
+# estimated strictly on calibration fold counts: E[(Y - mu)^2 - mu] = alpha_nb * mu^2.
+estimate_nb_alpha_mom <- function(y, mu) {
+  excess <- (y - mu)^2 - mu
+  denom <- sum(mu^2)
+  if (!is.finite(denom) || denom <= 1e-8) {
+    return(0)
+  }
+  max(0, sum(excess) / denom)
+}
+
+# Finite-sample leave-one-fold-out split-conformal PI with NB variance scaling:
+#   score_i = |y_i - mu_i| / sqrt(mu_i + alpha_cal * mu_i^2)
+# Exact finite-sample quantile level: ceil((1 - alpha) * (n_cal + 1)) / n_cal.
+add_oof_conformal_pi <- function(pred_tbl, alpha = 0.05, scale_mode = c("nb", "poisson")) {
+  scale_mode <- match.arg(scale_mode)
   folds <- sort(unique(pred_tbl$fold))
-  # Standardized Poisson Pearson residual on square-root variance scale
   mu_s <- pmax(pred_tbl$mu_hat, 1e-6)
-  scores <- abs(pred_tbl$y_obs - mu_s) / sqrt(mu_s)
   lo <- numeric(nrow(pred_tbl))
   hi <- numeric(nrow(pred_tbl))
+
   for (f in folds) {
-    cal_idx <- pred_tbl$fold != f
-    test_idx <- pred_tbl$fold == f
-    q_hat <- stats::quantile(scores[cal_idx], probs = 1 - alpha, names = FALSE, type = 8)
-    half_w <- q_hat * sqrt(mu_s[test_idx])
+    cal_idx <- which(pred_tbl$fold != f)
+    test_idx <- which(pred_tbl$fold == f)
+    n_cal <- length(cal_idx)
+
+    alpha_nb <- if (scale_mode == "nb") {
+      estimate_nb_alpha_mom(pred_tbl$y_obs[cal_idx], mu_s[cal_idx])
+    } else {
+      0
+    }
+    scale_cal <- sqrt(mu_s[cal_idx] + alpha_nb * mu_s[cal_idx]^2)
+    scale_te <- sqrt(mu_s[test_idx] + alpha_nb * mu_s[test_idx]^2)
+
+    scores_cal <- abs(pred_tbl$y_obs[cal_idx] - mu_s[cal_idx]) / scale_cal
+    k_rank <- min(n_cal, max(1L, as.integer(ceiling((1 - alpha) * (n_cal + 1L)))))
+    q_hat <- sort(scores_cal)[k_rank]
+
+    half_w <- q_hat * scale_te
     lo[test_idx] <- pmax(0, mu_s[test_idx] - half_w)
     hi[test_idx] <- mu_s[test_idx] + half_w
   }
@@ -306,7 +563,76 @@ add_oof_conformal_pi <- function(pred_tbl, alpha = 0.05) {
   pred_tbl
 }
 
-# Safe covariate standardization fitted strictly on train indices.
+# Geographically weighted non-exchangeable split-conformal PI
+# (Barber et al., 2023, Ann. Stat.; Mao, Martin & Reich, 2024, JASA).
+# coords must align row-for-row with pred_tbl (projected EPSG:27700 meters).
+add_spatial_weighted_conformal_pi <- function(
+  pred_tbl,
+  coords,
+  alpha = 0.05,
+  bandwidth_m = NULL,
+  scale_mode = c("nb", "poisson")
+) {
+  scale_mode <- match.arg(scale_mode)
+  n <- nrow(pred_tbl)
+  stopifnot(nrow(coords) == n)
+  if (is.null(bandwidth_m)) {
+    # Default bandwidth: 10% of study-region diagonal in projected meters.
+    dx <- diff(range(coords[, 1L]))
+    dy <- diff(range(coords[, 2L]))
+    bandwidth_m <- 0.10 * sqrt(dx^2 + dy^2)
+  }
+
+  folds <- sort(unique(pred_tbl$fold))
+  mu_s <- pmax(pred_tbl$mu_hat, 1e-6)
+  lo <- numeric(n)
+  hi <- numeric(n)
+
+  for (f in folds) {
+    cal_idx <- which(pred_tbl$fold != f)
+    test_idx <- which(pred_tbl$fold == f)
+
+    alpha_nb <- if (scale_mode == "nb") {
+      estimate_nb_alpha_mom(pred_tbl$y_obs[cal_idx], mu_s[cal_idx])
+    } else {
+      0
+    }
+    scale_cal <- sqrt(mu_s[cal_idx] + alpha_nb * mu_s[cal_idx]^2)
+    scale_te <- sqrt(mu_s[test_idx] + alpha_nb * mu_s[test_idx]^2)
+    scores_cal <- abs(pred_tbl$y_obs[cal_idx] - mu_s[cal_idx]) / scale_cal
+    ord <- order(scores_cal)
+    s_sorted <- scores_cal[ord]
+    c_cal <- coords[cal_idx[ord], , drop = FALSE]
+    c_te <- coords[test_idx, , drop = FALSE]
+
+    # Process test rows in chunks to keep RAM tiny at N = 6,791.
+    r2_cal <- rowSums(c_cal^2)
+    r2_te <- rowSums(c_te^2)
+    block_sz <- 400L
+    q_te <- numeric(length(test_idx))
+    for (st in seq(1L, length(test_idx), by = block_sz)) {
+      en <- min(st + block_sz - 1L, length(test_idx))
+      d2 <- outer(r2_te[st:en], r2_cal, "+") - 2 * tcrossprod(c_te[st:en, , drop = FALSE], c_cal)
+      dist_m <- sqrt(pmax(d2, 0))
+      w_mat <- exp(-dist_m / bandwidth_m)
+      # Add self-weight = 1 at +Inf per Barber et al. (2023) weighted quantile rule.
+      w_sum <- rowSums(w_mat) + 1.0
+      target_mass <- (1 - alpha) * w_sum
+      for (r in seq_len(en - st + 1L)) {
+        cs <- cumsum(w_mat[r, ])
+        hit <- which(cs >= target_mass[r])[1L]
+        q_te[st + r - 1L] <- if (is.na(hit)) s_sorted[length(s_sorted)] else s_sorted[hit]
+      }
+    }
+    half_w <- q_te * scale_te
+    lo[test_idx] <- pmax(0, mu_s[test_idx] - half_w)
+    hi[test_idx] <- mu_s[test_idx] + half_w
+  }
+  pred_tbl$lo95 <- lo
+  pred_tbl$hi95 <- hi
+  pred_tbl
+}
+
 scale_train_test <- function(df, cols, train_idx) {
   x_train <- df[train_idx, cols, drop = FALSE]
   means <- purrr::map_dbl(x_train, \(col) mean(col, na.rm = TRUE))
@@ -319,11 +645,9 @@ scale_train_test <- function(df, cols, train_idx) {
   list(x_scaled = out, means = means, sds = sds)
 }
 
-# Sparse W_r %*% X spatial covariate lags (no target Y lags ever).
 compute_cov_lags <- function(x_scaled_df, lw_row, prefix = "lag_") {
   x_mat <- as.matrix(x_scaled_df)
   lag_mat <- spdep::lag.listw(lw_row, x_mat, zero.policy = TRUE)
-  # spdep::lag.listw takes a vector; apply column-wise for stability.
   if (!is.matrix(lag_mat) || nrow(lag_mat) != nrow(x_mat)) {
     lag_mat <- apply(x_mat, 2L, \(col) spdep::lag.listw(lw_row, col, zero.policy = TRUE))
   }

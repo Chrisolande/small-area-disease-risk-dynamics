@@ -44,7 +44,7 @@ dataset_profile |>
   )
 ```
 
-Greater Glasgow (`CARBayesdata`, $N = 271$) consists of Intermediate Zones with large expected counts (minimum $E = 47.61$, maximum $E = 307.98$, no zero-count zones). Covariates are `pm10` (particulate air pollution), `jsa` (Jobseeker's Allowance deprivation proxy), and `price` (median house price). With dense counts and a small graph, exact MCMC (`CARBayes`) runs comfortably in minutes.
+Greater Glasgow (`CARBayesdata`, $N = 271$) consists of Intermediate Zones with large expected counts (minimum $E = 47.61$, maximum $E = 180.54$, no zero-count zones). Covariates are `pm10` (particulate air pollution), `jsa` (Jobseeker's Allowance deprivation proxy), and `price` (median house price). With dense counts and a small graph, exact MCMC (`CARBayes`) runs comfortably in minutes.
 
 England MSOA COVID-19 Wave 1 ($N = 6{,}791$) is internally standardized ($\sum Y_i = \sum E_i = 49{,}232$) across 25x more polygons, with 195 zero-count MSOAs (`2.87%`) and expected counts down to `0.73`. Continuous covariates are `isol` (isolation index), `nh` (care-home density proxy), `hdd` (household density metric), and `airq` (air quality index), alongside an 8-level ONS `urban_rural` factor whose smallest classes hold 13 and 20 MSOAs. Official English `Region` labels stay out of every feature matrix so Leave-Region-Out CV tests real geographic extrapolation.
 

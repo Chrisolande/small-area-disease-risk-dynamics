@@ -1,6 +1,6 @@
 ---
 pagetitle: "Small-Area Disease Risk Dynamics"
-date: today
+date: "2026-12-31"
 about:
   template: solana
   links:
@@ -76,7 +76,7 @@ Every main claim is backed by a formal test: paired Wilcoxon signed-rank and boo
 
 ### Main results
 
-On England Leave-Region-Out CV, the 3-Model Log-Linear Pool ranks first on all 10 primary metrics. Mean Poisson deviance falls to 2.892 (0.069 below the best single model, SPAR-Forest at 2.961), count RMSE to 4.842, MAE to 3.430, RR RMSE to 0.681, raw `WIS95` to 1.526, and conformal 95% width to 15.74, while exceedance AUC reaches 0.773 and Brier Skill Score reaches +0.177. On Glasgow Spatial CV it also ranks first (3.269 vs. 3.320 for Spatial Lag and 3.389 for BYM2).
+On England Leave-Region-Out CV, the 3-Model Log-Linear Pool leads on 8 of 10 primary metrics. Mean Poisson deviance falls to 2.892 (0.069 below the best single model, SPAR-Forest at 2.961), count RMSE to 4.842, MAE to 3.430, RR RMSE to 0.681, raw `WIS95` to 1.526, and conformal 95% width to 15.74, while exceedance AUC reaches 0.773 and Brier Skill Score reaches +0.177 (SPAR-Forest edges it slightly on residual Moran's *I*, `0.1565` vs `0.1573`, and BYM2 is closer to nominal 95% raw coverage, `94.9%` vs `96.8%`). On Glasgow Spatial CV it also ranks first (3.269 vs. 3.320 for Spatial Lag and 3.389 for BYM2).
 
 Equal 1/3 weights beat learned stacking on Leave-Region-Out CV because fitting five free simplex weights across eight held-in regions overfits regional shifts (2.966 vs. 2.892). Learned stacking wins only on i.i.d. Random CV (2.424). Across England, the pool beats BYM2 in six of nine regions; BYM2 still leads inside dense contiguous London.
 

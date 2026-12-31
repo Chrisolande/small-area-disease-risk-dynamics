@@ -105,7 +105,45 @@ if (has_fig("england_fig12_conformal_wis.png")) {
 }
 ```
 
-In @tbl-cov-binom and @fig-en-conformal-wis, 2D P-Spline GAM (`80.1%`, $p < 0.001$) and Poisson GCN (`80.3%`, $p < 0.001$) miss roughly one in five observations despite claiming 95% confidence. In a health department, frequent surprise spikes quickly erode trust in the model. Adding a learnable Negative Binomial dispersion head in NB-GATv2 raises England coverage by `13.5` percentage points to `93.8%` (and hits `95.9%`, $p = 0.577$, indistinguishable from nominal 95% on Glasgow). BYM2 (`94.9%`, $p = 0.597$) and Spatial XGBoost (`95.0%`, $p = 1.000$) pass cleanly, and the 3-Model Pool posts the lowest raw WIS (`1.526`) and narrowest split-conformal width (`15.74`).
+In @tbl-cov-binom and @fig-en-conformal-wis, 2D P-Spline GAM (`80.1%`, $p < 0.001$) and Poisson GCN (`80.3%`, $p < 0.001$) miss roughly one in five observations despite claiming 95% confidence. Adding a learnable Negative Binomial dispersion head in NB-GATv2 rescues coverage dramatically, and NB-scaled split-conformal intervals stabilize conditional coverage across expected-count quartiles $Q_1$–$Q_4$ (@fig-en-oof-pit).
+
+```{r}
+#| label: fig-en-oof-pit
+#| fig-cap: "England Spatial CV: out-of-fold randomized PIT histograms (Czado et al., 2009; ideal Uniform SD = 0.289) and conditional 95% coverage across expected-count quartiles under raw, Poisson-scaled conformal, NB-scaled conformal, and geographically weighted conformal intervals."
+if (has_fig("ch7_oof_pit_and_conformal_strata.png")) {
+  knitr::include_graphics(fig_rel("ch7_oof_pit_and_conformal_strata.png"))
+}
+```
+
+## Spatial confounding audit: `Spatial+` vs. BYM2 {#sec-spatial-plus}
+
+When a covariate varies smoothly over geography, adding a spatial random effect can attenuate or shift its fixed-effect slope (Hodges & Reich, 2010). Using `Spatial+` (Dupont, Wood & Augustin, 2022), we residualize each continuous covariate on a 2D thin-plate spline (`mgcv::gam`, `REML`) and compare slopes across Poisson GLM, Negative Binomial GLM, `R-INLA` BYM2, and `Spatial+ (NB-GAM)`.
+
+```{r}
+#| label: tbl-spatial-plus
+#| tbl-cap: "England Spatial+ confounding audit: proportion of covariate variance explained by smooth geography (spatial R^2) alongside standardized log-RR slopes across modeling paradigms."
+if (!is.null(england_diag) && !is.null(england_diag$spatial_confounding_r2)) {
+  fe_wide <- england_diag$fixed_effects |>
+    dplyr::filter(
+      term != "(Intercept)", !startsWith(term, "urban_rural"),
+      model %in% c("Poisson GLM", "NegBin GLM", "R-INLA BYM2", "Spatial+ (NB-GAM)")
+    ) |>
+    dplyr::select(term, model, estimate) |>
+    tidyr::pivot_wider(names_from = model, values_from = estimate)
+
+  england_diag$spatial_confounding_r2 |>
+    dplyr::select(term, spatial_r2) |>
+    dplyr::left_join(fe_wide, by = dplyr::join_by(term)) |>
+    gt::gt() |>
+    gt::fmt_number(columns = -term, decimals = 3) |>
+    style_gt_pub(
+      title = "Spatial+ Confounding Decomposition (England MSOAs)",
+      subtitle = "airq is 79% confounded with smooth geography; its slope collapses from 0.099 (GLM) to 0.065 (BYM2) to 0.007 (Spatial+)"
+    )
+}
+```
+
+@tbl-spatial-plus reveals the clearest confounding signature in the study: **79.0%** of England air-quality (`airq`) variance is explained by smooth geography alone. While BYM2 attenuates its slope partially (`0.099` → `0.065`), `Spatial+ (NB-GAM)` collapses it to `0.007` — whereas `nh` (`spatial_r2 = 0.014`) remains invariant (`0.090` → `0.106` → `0.106`).
 
 ---
 

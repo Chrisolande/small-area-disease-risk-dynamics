@@ -8,6 +8,8 @@ report/
 data/raw/
 data/processed/*.rds
 outputs/predictions/
+outputs/figures/*_fig4_*.svg
+outputs/figures/*_fig6_*.svg
 
 # Isolated Python venv & caches
 .venv-dl/

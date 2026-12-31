@@ -223,19 +223,17 @@ p_ch5_deg <- ggplot(deg_df, aes(x = degree, y = dataset, fill = after_stat(x))) 
   base_theme(10.5) +
   theme(legend.position = "none")
 
-get_mesf_evals <- function(w_sym, k) {
-  ax <- function(x, args) {
-    xc <- x - mean(x)
-    wx <- as.numeric(args$w %*% xc)
-    wx - mean(wx)
-  }
-  ev <- RSpectra::eigs_sym(ax, k = k, n = nrow(w_sym), which = "LA", args = list(w = w_sym))
-  tibble::tibble(rank = seq_along(ev$values), eigenvalue = ev$values)
-}
-
 ev_df <- dplyr::bind_rows(
-  get_mesf_evals(glasgow_bundle$adj_queen, 15L) |> dplyr::mutate(dataset = "Greater Glasgow (k = 15)"),
-  get_mesf_evals(england_bundle$adj_queen, 30L) |> dplyr::mutate(dataset = "England MSOA (k = 30)")
+  tibble::tibble(
+    rank = seq_along(glasgow_bundle$mesf$values),
+    eigenvalue = glasgow_bundle$mesf$values,
+    dataset = sprintf("Greater Glasgow (k = %d)", length(glasgow_bundle$mesf$values))
+  ),
+  tibble::tibble(
+    rank = seq_along(england_bundle$mesf$values),
+    eigenvalue = england_bundle$mesf$values,
+    dataset = sprintf("England MSOA (k = %d)", length(england_bundle$mesf$values))
+  )
 )
 
 p_ch5_ev <- ggplot(ev_df, aes(x = rank, y = eigenvalue, color = dataset, fill = dataset)) +

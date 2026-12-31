@@ -1,14 +1,16 @@
-# Script 06: Unified 6-Axis Evaluation Scorecard & Publication Figures
-# Evaluates every prediction file matching outputs/predictions/<dataset>_*.rds
-# on the exact same metrics:
-#   1. Count Proper Score : Mean Poisson Deviance & Poisson Log-Score
-#   2. Point Accuracy     : Count RMSE, MAE, E-weighted RR RMSE
-#   3. Hotspot Utility    : Top-10% Precision@10% & Jaccard vs 3 references
-#                           (EB-SMR, Full-data BYM2, and above-median-E rate)
-#   4. Residual Dependence: Out-of-fold Pearson-residual Global Moran's I
-#                           (under BOTH W_queen and W_knn6 sensitivity weights!)
-#   5. Uncertainty        : 95% Empirical Coverage & Mean Interval Width (MIW)
-#   6. Efficiency         : Total wall-clock seconds & Peak RSS (MB)
+# Script 06: Unified Proper-Scoring Evaluation Scorecard & Stratified Conformal Audit
+# Evaluates every prediction file matching outputs/predictions/<dataset>_*.rds:
+#   1. Proper Count Scores : Mean Poisson Deviance (mean score), True Predictive
+#                            Log-Score (-mean(pred_loglik)), Discrete RPS (Czado 2009)
+#   2. Point Accuracy      : Count RMSE, MAE, E-weighted RR RMSE
+#   3. Hotspot Concordance : Top-10% Precision@10% & Jaccard vs EB-SMR, Full BYM2, High-E
+#   4. Residual Dependence : OOF Pearson-residual Global Moran's I (W_queen & W_knn6)
+#   5. Uncertainty         : Raw 95% PI (NA when uncalibrated), NB-scaled Split-Conformal
+#                            95% PI, and Geographically Weighted Conformal 95% PI
+#                            (Barber et al. 2023; Mao, Martin & Reich 2024)
+#   6. Stratified Audit    : outputs/metrics/<dataset>_conformal_strata.rds comparing
+#                            raw, Poisson-conformal, NB-conformal, and spatial-conformal
+#                            coverage across E quartiles and held-out folds/regions.
 
 suppressPackageStartupMessages({
   library(sf)
@@ -16,13 +18,16 @@ suppressPackageStartupMessages({
   library(dplyr)
   library(tidyr)
   library(purrr)
-  library(ggplot2)
-  library(patchwork)
   library(cli)
 })
 
 source("R/00_helpers.R")
 init_benchmark_env()
+
+safe_mean <- function(x) {
+  ok <- is.finite(x)
+  if (!any(ok)) NA_real_ else mean(x[ok])
+}
 
 poisson_deviance_mean <- function(y, mu) {
   mu_s <- pmax(mu, 1e-8)
@@ -30,12 +35,7 @@ poisson_deviance_mean <- function(y, mu) {
   2 * mean(term)
 }
 
-poisson_logscore_mean <- function(y, mu) {
-  mu_s <- pmax(mu, 1e-8)
-  -mean(stats::dpois(round(y), lambda = mu_s, log = TRUE))
-}
-
-# Bracher et al. (2021) Weighted Interval Score (95% PI + median/point forecast)
+# Bracher et al. (2021) Weighted Interval Score (95% PI + point forecast)
 wis_95_mean <- function(y, mu, lo95, hi95, alpha = 0.05) {
   ok <- is.finite(y) & is.finite(mu) & is.finite(lo95) & is.finite(hi95)
   if (!any(ok)) {
@@ -58,21 +58,64 @@ hotspot_metrics <- function(pred_rr, ref_rr, frac = 0.10) {
   list(precision = inter / k, jaccard = inter / uni)
 }
 
+summarise_pi_strata <- function(df_pi, e_quart, fold_labels, dataset_name, regime, model_name, method_name) {
+  ok <- is.finite(df_pi$lo95) & is.finite(df_pi$hi95)
+  if (!any(ok)) {
+    return(list(by_e = NULL, by_fold = NULL))
+  }
+  d_ok <- df_pi[ok, , drop = FALSE] |>
+    dplyr::mutate(
+      e_quartile = e_quart[ok],
+      fold_label = fold_labels[fold],
+      covered = as.numeric(y_obs >= lo95 & y_obs <= hi95),
+      width = hi95 - lo95
+    )
+
+  by_e <- d_ok |>
+    dplyr::summarise(
+      n = dplyr::n(),
+      cov95 = mean(covered),
+      miw95 = mean(width),
+      .by = e_quartile
+    ) |>
+    dplyr::mutate(dataset = dataset_name, regime = regime, model = model_name, pi_method = method_name, .before = 1L)
+
+  by_fold <- d_ok |>
+    dplyr::summarise(
+      n = dplyr::n(),
+      cov95 = mean(covered),
+      miw95 = mean(width),
+      .by = c(fold, fold_label)
+    ) |>
+    dplyr::mutate(dataset = dataset_name, regime = regime, model = model_name, pi_method = method_name, .before = 1L)
+
+  list(by_e = by_e, by_fold = by_fold)
+}
+
 evaluate_dataset <- function(dataset_name) {
-  cli::cli_h2("Evaluating all tiers: {dataset_name}")
+  cli::cli_h2("Evaluating all tiers (proper count scores + stratified conformal): {dataset_name}")
   bundle <- readRDS(file.path(PROJECT_ROOT, "data", "processed", sprintf("%s_bundle.rds", dataset_name)))
   eda <- readRDS(file.path(PROJECT_ROOT, "outputs", "metrics", sprintf("%s_eda_diagnostics.rds", dataset_name)))
   bym2_full <- readRDS(file.path(PROJECT_ROOT, "outputs", "metrics", sprintf("%s_bym2_full.rds", dataset_name)))
+
+  eda_ord <- eda$eda_tbl |> dplyr::arrange(match(id, bundle$sf$id))
+  stopifnot(identical(eda_ord$id, bundle$sf$id))
 
   ref_df <- tibble::tibble(
     id = bundle$sf$id,
     E_ref = bundle$sf$E,
     y_ref = bundle$sf$y,
-    eb_smr = eda$eda_tbl$eb_smr,
+    eb_smr = eda_ord$eb_smr,
     bym2_rr = bym2_full$rr_mean,
     obs_rate = bundle$sf$y / bundle$sf$E
   )
   high_e_mask <- ref_df$E_ref >= stats::median(ref_df$E_ref)
+  e_quart <- cut(
+    ref_df$E_ref,
+    breaks = stats::quantile(ref_df$E_ref, probs = seq(0, 1, 0.25), names = FALSE),
+    labels = c("Q1 (lowest E)", "Q2", "Q3", "Q4 (highest E)"),
+    include.lowest = TRUE
+  )
 
   pred_dir <- file.path(PROJECT_ROOT, "outputs", "predictions")
   pat <- sprintf("^%s_(random|spatial)_(.+)\\.rds$", dataset_name)
@@ -82,11 +125,12 @@ evaluate_dataset <- function(dataset_name) {
   }
 
   model_order <- c(
-    "t1_glm", "t1_sar", "t1_sem",
-    "t2_bym2", "t2_leroux", "t2_pspline_gam", "t2_spde", "t2_bigdm",
-    "t3_xgb_raw", "t3_xgb_spatial", "t3_rf_spatial", "t3_spar_forest_r1", "t3_spar_forest", "t3_xgb_bym2",
+    "t1_glm", "t1_nb_glm", "t1_sar", "t1_sem",
+    "t2_bym2", "t2_leroux", "t2_pspline_gam", "t2_pspline_nb_gam", "t2_spde", "t2_bigdm",
+    "t3_xgb_raw", "t3_xgb_spatial", "t3_rf_spatial",
+    "t3_spar_forest_r1", "t3_spar_nobk", "t3_spar_forest", "t3_xgb_bym2",
     "t4a_dualgraph", "t4a_gatv2_bym2", "t4a_geoknn_ctrl", "t4b_gcn", "t4b_nb_gat",
-    "t5_eq3_pool"
+    "t5_eq3_pool", "t5_prespec_pool", "t5_stack_loo"
   )
   tier_label <- function(m) {
     dplyr::case_when(
@@ -100,19 +144,28 @@ evaluate_dataset <- function(dataset_name) {
   }
 
   rows <- list()
-  pred_cache <- list()
+  strata_e_rows <- list()
+  strata_fold_rows <- list()
 
   for (fp in sort(files)) {
     bn <- basename(fp)
     regime <- sub(pat, "\\1", bn)
     model_name <- sub(pat, "\\2", bn)
     df <- readRDS(fp) |>
-      dplyr::left_join(ref_df, by = join_by(id)) |>
+      dplyr::left_join(ref_df, by = dplyr::join_by(id)) |>
       dplyr::arrange(match(id, bundle$sf$id))
 
-    if (nrow(df) != nrow(bundle$sf)) {
-      cli::cli_warn("Skipping {bn}: expected {nrow(bundle$sf)} rows, got {nrow(df)}")
+    if (nrow(df) != nrow(bundle$sf) || !identical(df$id, bundle$sf$id)) {
+      cli::cli_warn("Skipping {bn}: row count or ID alignment mismatch.")
       next
+    }
+
+    fold_labels <- if (regime == "spatial" && dataset_name == "england") {
+      levels(bundle$sf$region)
+    } else if (regime == "spatial") {
+      paste0("Block ", sort(unique(df$fold)))
+    } else {
+      paste0("Fold ", sort(unique(df$fold)))
     }
 
     pear_resid <- (df$y_obs - df$mu_hat) / sqrt(pmax(df$mu_hat, 1e-6))
@@ -125,15 +178,44 @@ evaluate_dataset <- function(dataset_name) {
     hs_bym2 <- hotspot_metrics(df$rr_hat, df$bym2_rr, frac = 0.10)
     hs_highe <- hotspot_metrics(df$rr_hat[high_e_mask], df$obs_rate[high_e_mask], frac = 0.10)
 
-    cov95 <- mean(df$y_obs >= df$lo95 & df$y_obs <= df$hi95, na.rm = TRUE)
-    miw95 <- mean(df$hi95 - df$lo95, na.rm = TRUE)
+    # Strictly proper probabilistic scores (NA for non-probabilistic point models)
+    pred_logscore <- if ("pred_loglik" %in% names(df)) safe_mean(-df$pred_loglik) else NA_real_
+    mean_rps <- if ("pred_rps" %in% names(df)) safe_mean(df$pred_rps) else NA_real_
+
+    # Raw 95% PI (returns NA cleanly when lo95/hi95 are NA)
+    has_raw_pi <- any(is.finite(df$lo95) & is.finite(df$hi95))
+    cov95 <- if (has_raw_pi) safe_mean(as.numeric(df$y_obs >= df$lo95 & df$y_obs <= df$hi95)) else NA_real_
+    miw95 <- if (has_raw_pi) safe_mean(df$hi95 - df$lo95) else NA_real_
     wis95 <- wis_95_mean(df$y_obs, df$mu_hat, df$lo95, df$hi95)
 
-    # Unified apples-to-apples leave-one-fold-out split-conformal PI for every model
-    df_conf <- add_oof_conformal_pi(df)
-    cov95_conf <- mean(df_conf$y_obs >= df_conf$lo95 & df_conf$y_obs <= df_conf$hi95, na.rm = TRUE)
-    miw95_conf <- mean(df_conf$hi95 - df_conf$lo95, na.rm = TRUE)
-    wis95_conf <- wis_95_mean(df_conf$y_obs, df_conf$mu_hat, df_conf$lo95, df_conf$hi95)
+    # 1. NB-variance-scaled finite-sample split-conformal PI (primary conformal benchmark)
+    df_conf_nb <- add_oof_conformal_pi(df, alpha = 0.05, scale_mode = "nb")
+    cov95_conf <- mean(df_conf_nb$y_obs >= df_conf_nb$lo95 & df_conf_nb$y_obs <= df_conf_nb$hi95)
+    miw95_conf <- mean(df_conf_nb$hi95 - df_conf_nb$lo95)
+    wis95_conf <- wis_95_mean(df_conf_nb$y_obs, df_conf_nb$mu_hat, df_conf_nb$lo95, df_conf_nb$hi95)
+
+    # 2. Poisson-scaled split-conformal PI (saved into strata audit to expose E-quartile miscalibration)
+    df_conf_pois <- add_oof_conformal_pi(df, alpha = 0.05, scale_mode = "poisson")
+
+    # 3. Geographically weighted conformal PI (Barber et al., 2023; Mao et al., 2024)
+    df_conf_sp <- add_spatial_weighted_conformal_pi(
+      df, coords = bundle$coords, alpha = 0.05, scale_mode = "nb"
+    )
+    cov95_spconf <- mean(df_conf_sp$y_obs >= df_conf_sp$lo95 & df_conf_sp$y_obs <= df_conf_sp$hi95)
+    miw95_spconf <- mean(df_conf_sp$hi95 - df_conf_sp$lo95)
+    wis95_spconf <- wis_95_mean(df_conf_sp$y_obs, df_conf_sp$mu_hat, df_conf_sp$lo95, df_conf_sp$hi95)
+
+    # Stratified conditional coverage audit (by E quartile & by held-out fold/region)
+    for (pair in list(
+      list(df, "Raw 95% PI"),
+      list(df_conf_pois, "Split-Conformal (Poisson scale)"),
+      list(df_conf_nb, "Split-Conformal (NB scale)"),
+      list(df_conf_sp, "Spatial-Weighted Conformal (NB)")
+    )) {
+      st <- summarise_pi_strata(pair[[1L]], e_quart, fold_labels, dataset_name, regime, model_name, pair[[2L]])
+      if (!is.null(st$by_e)) strata_e_rows[[length(strata_e_rows) + 1L]] <- st$by_e
+      if (!is.null(st$by_fold)) strata_fold_rows[[length(strata_fold_rows) + 1L]] <- st$by_fold
+    }
 
     w_rr_rmse <- sqrt(sum(df$E_obs * (df$rr_hat - df$y_obs / df$E_obs)^2) / sum(df$E_obs))
     total_sec <- df |>
@@ -148,7 +230,8 @@ evaluate_dataset <- function(dataset_name) {
       tier = tier_label(model_name),
       model = model_name,
       pois_deviance = poisson_deviance_mean(df$y_obs, df$mu_hat),
-      pois_logscore = poisson_logscore_mean(df$y_obs, df$mu_hat),
+      pred_logscore = pred_logscore,
+      mean_rps = mean_rps,
       count_rmse = sqrt(mean((df$y_obs - df$mu_hat)^2)),
       count_mae = mean(abs(df$y_obs - df$mu_hat)),
       rr_w_rmse = w_rr_rmse,
@@ -167,10 +250,12 @@ evaluate_dataset <- function(dataset_name) {
       cov95_conf = cov95_conf,
       miw95_conf = miw95_conf,
       wis95_conf = wis95_conf,
+      cov95_spconf = cov95_spconf,
+      miw95_spconf = miw95_spconf,
+      wis95_spconf = wis95_spconf,
       total_runtime_sec = total_sec,
       peak_ram_mb = peak_ram
     )
-    pred_cache[[paste(regime, model_name, sep = "__")]] <- df
   }
 
   scorecard <- dplyr::bind_rows(rows) |>
@@ -186,145 +271,25 @@ evaluate_dataset <- function(dataset_name) {
     row.names = FALSE
   )
   saveRDS(scorecard, file.path(metrics_dir, sprintf("%s_scorecard.rds", dataset_name)))
+  saveRDS(
+    list(
+      dataset = dataset_name,
+      by_e_quartile = dplyr::bind_rows(strata_e_rows),
+      by_fold = dplyr::bind_rows(strata_fold_rows)
+    ),
+    file.path(metrics_dir, sprintf("%s_conformal_strata.rds", dataset_name))
+  )
 
-  # Draft plots are superseded by R/07_publication_figures.R (pass --draft-plots to regenerate).
-  if ("--draft-plots" %in% commandArgs(trailingOnly = TRUE)) {
-    fig_dir <- file.path(PROJECT_ROOT, "outputs", "figures")
-    dir.create(fig_dir, recursive = TRUE, showWarnings = FALSE)
-    make_figures(bundle, eda, scorecard, pred_cache, fig_dir)
-  }
-
-  cli::cli_inform("Saved scorecard for {dataset_name} ({nrow(scorecard)} rows)")
-  print(dplyr::select(scorecard, regime, model, pois_deviance, count_rmse, rr_w_rmse, resid_moran_q, cov95, total_runtime_sec), n = 40)
+  cli::cli_inform("Saved scorecard ({nrow(scorecard)} rows) & conformal strata audit for {dataset_name}")
+  print(
+    dplyr::filter(scorecard, regime == "spatial") |>
+      dplyr::select(model, pois_deviance, pred_logscore, mean_rps, cov95, wis95, cov95_conf, wis95_conf),
+    n = 30
+  )
   invisible(scorecard)
-}
-
-make_figures <- function(bundle, eda, scorecard, pred_cache, fig_dir) {
-  ds <- bundle$dataset
-  poly_lw <- if (nrow(bundle$sf) <= 500L) 0.08 else NA
-
-  # 1. Spatial Optimism Gap: Random vs. Spatial CV Poisson Deviance
-  p_dev <- scorecard |>
-    dplyr::mutate(
-      regime_lab = dplyr::if_else(regime == "random", "Random CV (Interpolation)", "Spatial CV (Extrapolation)")
-    ) |>
-    ggplot(aes(x = stats::reorder(model, pois_deviance), y = pois_deviance, fill = regime_lab)) +
-    geom_col(position = position_dodge(width = 0.72), width = 0.66) +
-    coord_flip() +
-    scale_fill_viridis_d(option = "D", begin = 0.2, end = 0.8) +
-    labs(
-      title = sprintf("%s: Mean Poisson Deviance Across All 4 Tiers", tools::toTitleCase(ds)),
-      subtitle = "Lower is better | Gap shows spatial optimism bias",
-      x = NULL,
-      y = "Out-of-Fold Mean Poisson Deviance",
-      fill = "CV Regime"
-    ) +
-    theme_minimal(base_size = 11) +
-    theme(legend.position = "top")
-
-  ggplot2::ggsave(
-    file.path(fig_dir, sprintf("%s_deviance_comparison.png", ds)),
-    p_dev, width = 9, height = 5.5, dpi = 180
-  )
-
-  # 2. Residual Global Moran's I Panel (ALL 4 tiers)
-  p_moran <- scorecard |>
-    dplyr::mutate(sig = resid_moran_q_p < 0.05) |>
-    ggplot(aes(x = stats::reorder(model, abs(resid_moran_q)), y = resid_moran_q, fill = sig)) +
-    geom_hline(yintercept = 0, linetype = "dashed", colour = "grey40") +
-    geom_col(width = 0.68) +
-    facet_wrap(~regime, ncol = 2L) +
-    coord_flip() +
-    scale_fill_manual(values = c("FALSE" = "#2A9D8F", "TRUE" = "#D62828"), labels = c("p >= 0.05 (clean)", "p < 0.05 (residual clustering)")) +
-    labs(
-      title = sprintf("%s: Out-of-Fold Pearson Residual Moran's I (W_queen)", tools::toTitleCase(ds)),
-      subtitle = "Red bars still leak unexplained spatial structure",
-      x = NULL,
-      y = "Residual Moran's I (999 permutations)",
-      fill = NULL
-    ) +
-    theme_minimal(base_size = 11) +
-    theme(legend.position = "top")
-
-  ggplot2::ggsave(
-    file.path(fig_dir, sprintf("%s_residual_moran.png", ds)),
-    p_moran, width = 10, height = 5.5, dpi = 180
-  )
-
-  # 3. Runtime vs. Deviance Pareto (Spatial CV)
-  p_pareto <- scorecard |>
-    dplyr::filter(regime == "spatial") |>
-    ggplot(aes(x = total_runtime_sec, y = pois_deviance, colour = tier, label = model)) +
-    geom_point(size = 3.5, alpha = 0.9) +
-    ggrepel::geom_text_repel(size = 3, max.overlaps = 20L, show.legend = FALSE) +
-    scale_x_log10() +
-    scale_colour_viridis_d(option = "C", end = 0.85) +
-    labs(
-      title = sprintf("%s: Spatial CV Accuracy vs. Total CPU Time", tools::toTitleCase(ds)),
-      subtitle = "Bottom-left is optimal (low deviance, fast runtime)",
-      x = "Total CPU Wall-Clock Time (seconds, log10 scale)",
-      y = "Spatial CV Mean Poisson Deviance",
-      colour = NULL
-    ) +
-    theme_minimal(base_size = 11) +
-    theme(legend.position = "bottom")
-
-  ggplot2::ggsave(
-    file.path(fig_dir, sprintf("%s_pareto_runtime.png", ds)),
-    p_pareto, width = 8.5, height = 5.5, dpi = 180
-  )
-
-  # 4. Side-by-side Relative Risk Maps (Spatial CV OOF)
-  pick_models <- c("t1_glm", "t2_bym2", "t3_xgb_spatial", "t3_spar_forest", "t4a_dualgraph", "t4b_gcn")
-  avail_keys <- paste("spatial", pick_models, sep = "__")
-  avail_keys <- avail_keys[avail_keys %in% names(pred_cache)]
-
-  if (length(avail_keys) > 0L) {
-    map_list <- list()
-    base_sf <- bundle$sf |> dplyr::select(id, geometry)
-    all_rr <- c(
-      eda$eda_tbl$eb_smr,
-      unlist(purrr::map(avail_keys, \(k) pred_cache[[k]]$rr_hat), use.names = FALSE)
-    )
-    rr_lims <- stats::quantile(all_rr, probs = c(0.01, 0.99), na.rm = TRUE)
-
-    p_eb <- base_sf |>
-      dplyr::left_join(dplyr::select(eda$eda_tbl, id, val = eb_smr), by = join_by(id)) |>
-      ggplot() +
-      geom_sf(aes(fill = val), colour = "white", linewidth = poly_lw) +
-      scale_fill_viridis_c(option = "magma", limits = rr_lims, oob = scales::squish) +
-      labs(title = "EB-SMR (Observed)", fill = "RR") +
-      theme_void(base_size = 10) +
-      theme(plot.title = element_text(hjust = 0.5, face = "bold"))
-    map_list[[1L]] <- p_eb
-
-    for (k in avail_keys) {
-      m_lab <- sub("^spatial__", "", k)
-      m_sf <- base_sf |>
-        dplyr::left_join(dplyr::select(pred_cache[[k]], id, val = rr_hat), by = join_by(id))
-      p_m <- m_sf |>
-        ggplot() +
-        geom_sf(aes(fill = val), colour = "white", linewidth = poly_lw) +
-        scale_fill_viridis_c(option = "magma", limits = rr_lims, oob = scales::squish) +
-        labs(title = m_lab, fill = "RR") +
-        theme_void(base_size = 10) +
-        theme(plot.title = element_text(hjust = 0.5, face = "bold"))
-      map_list[[length(map_list) + 1L]] <- p_m
-    }
-
-    combined <- patchwork::wrap_plots(map_list, ncol = 3L, guides = "collect") +
-      patchwork::plot_annotation(
-        title = sprintf("%s: Out-of-Fold Relative Risk Maps (Spatial CV)", tools::toTitleCase(ds)),
-        subtitle = "Shared viridis magma color scale (1st–99th pct clipped for visual comparability)"
-      )
-    ggplot2::ggsave(
-      file.path(fig_dir, sprintf("%s_rr_maps.png", ds)),
-      combined, width = 12, height = 8, dpi = 160
-    )
-  }
 }
 
 args <- commandArgs(trailingOnly = TRUE)
 dataset_name <- if (length(args) == 0L) "glasgow" else args[1L]
 evaluate_dataset(dataset_name)
-cli::cli_alert_success("Evaluation & figures complete for {dataset_name}")
+cli::cli_alert_success("Evaluation complete for {dataset_name}")

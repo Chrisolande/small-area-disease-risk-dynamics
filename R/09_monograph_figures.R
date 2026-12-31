@@ -20,29 +20,9 @@ suppressPackageStartupMessages({
 })
 
 source("R/00_helpers.R")
+source("R/plot_theme.R")
 
-FONT_FAMILY <- "Lato"
-
-MODEL_LABELS <- c(
-  "t1_glm"            = "Poisson GLM",
-  "t1_sar"            = "Sparse SAR",
-  "t1_sem"            = "Sparse SEM",
-  "t2_bym2"           = "BYM2 (R-INLA)",
-  "t2_leroux"         = "Leroux (CARBayes)",
-  "t2_pspline_gam"    = "2D P-Spline GAM",
-  "t3_xgb_raw"        = "XGBoost (raw X)",
-  "t3_xgb_spatial"    = "XGBoost (W·X+MESF)",
-  "t3_rf_spatial"     = "Spatial RF",
-  "t3_spar_forest_r1" = "SPAR-Forest (R=1)",
-  "t3_spar_forest"    = "SPAR-Forest",
-  "t4a_dualgraph"     = "Dual-Graph (INLA)",
-  "t4b_gcn"           = "Poisson-GCN (CPU)"
-)
-
-lab_m <- function(m) {
-  out <- MODEL_LABELS[m]
-  ifelse(is.na(out), m, unname(out))
-}
+lab_m <- pretty_model
 
 theme_mono <- function(base_size = 10.2) {
   theme_minimal(base_size = base_size, base_family = FONT_FAMILY) +
@@ -126,17 +106,24 @@ make_dataset_monograph_figs <- function(dataset_name) {
 
   save_mono(p7, fig_dir, sprintf("%s_fig7_qq_ppc", dataset_name), 10.6, 4.3)
 
-  # 2. FIG 8: Exceedance Probability P(RR > 1.25) ROC Curves
+  # 2. FIG 8: Observable Exceedance Probability P(Y > floor(1.25*E)) ROC Curves
   if (nrow(dd$roc_curves) > 0L) {
+    obs_ref <- "Observable Y > floor(1.25*E)"
+    ref_use <- if (obs_ref %in% dd$roc_summary$reference) obs_ref else unique(dd$roc_summary$reference)[1L]
     auc_labs <- dd$roc_summary |>
-      dplyr::filter(reference == "EB-SMR > 1.25") |>
+      dplyr::filter(reference == ref_use) |>
       dplyr::arrange(dplyr::desc(auc)) |>
       dplyr::mutate(leg = sprintf("%s  (AUC=%.3f, BSS=%.3f)", lab_m(model), auc, bss))
     curve_df <- dd$roc_curves |>
+      dplyr::filter(reference == ref_use) |>
       dplyr::left_join(dplyr::select(auc_labs, model, leg), by = join_by(model)) |>
       dplyr::mutate(leg = factor(leg, levels = auc_labs$leg))
 
-    roc_cols <- c("#1B365D", "#008080", "#D95F02", "#7570B3", "#2A9D8F", "#B2182B", "#E6AB02", "#4B5563")
+    roc_cols <- c(
+      "#1B365D", "#008080", "#D95F02", "#7570B3", "#2A9D8F",
+      "#B2182B", "#E6AB02", "#4B5563", "#1F78B4", "#33A02C",
+      "#FB9A99", "#CAB2D6", "#A65628", "#66A61E", "#E7298A"
+    )
     p8 <- ggplot(curve_df, aes(x = fpr, y = tpr, colour = leg)) +
       geom_abline(intercept = 0, slope = 1, linetype = "dashed", colour = "#9CA3AF", linewidth = 0.6) +
       geom_line(linewidth = 0.95, alpha = 0.92) +
@@ -145,9 +132,9 @@ make_dataset_monograph_figs <- function(dataset_name) {
       scale_x_continuous(labels = scales::percent_format(accuracy = 1)) +
       scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
       labs(
-        title = "High-Risk Exceedance Classification: P(RR > 1.25) ROC Curves",
-        subtitle = sprintf("%s — Evaluated out-of-fold against EB-SMR > 1.25 (prevalence = %.1f%%)",
-                           ds_title, 100 * auc_labs$prevalence[1L]),
+        title = "Observable Exceedance ROC: P(Y > floor(1.25·E))",
+        subtitle = sprintf("%s — Evaluated out-of-fold against %s (prevalence = %.1f%%)",
+                           ds_title, ref_use, 100 * auc_labs$prevalence[1L]),
         x = "False Positive Rate (1 − Specificity)",
         y = "True Positive Rate (Sensitivity)",
         caption = "BSS = Brier Skill Score relative to climatological base-rate prevalence (> 0 beats naive baseline)."
@@ -204,15 +191,19 @@ make_dataset_monograph_figs <- function(dataset_name) {
     dplyr::filter(term != "(Intercept)", !startsWith(term, "urban_rural")) |>
     dplyr::mutate(
       term = toupper(term),
-      model = factor(model, levels = c("OLS (log-rate)", "SAR (log-rate)", "Poisson GLM", "NegBin GLM", "R-INLA BYM2"))
+      model = factor(model, levels = c(
+        "OLS (log-rate)", "SAR (log-rate)", "Poisson GLM",
+        "NegBin GLM", "R-INLA BYM2", "Spatial+ (NB-GAM)"
+      ))
     )
 
   fe_cols <- c(
-    "OLS (log-rate)" = "#6B7280",
-    "SAR (log-rate)" = "#1B365D",
-    "Poisson GLM"    = "#9CA3AF",
-    "NegBin GLM"     = "#D95F02",
-    "R-INLA BYM2"    = "#008080"
+    "OLS (log-rate)"     = "#6B7280",
+    "SAR (log-rate)"     = "#1B365D",
+    "Poisson GLM"        = "#9CA3AF",
+    "NegBin GLM"         = "#D95F02",
+    "R-INLA BYM2"        = "#008080",
+    "Spatial+ (NB-GAM)"  = "#7570B3"
   )
 
   p10 <- ggplot(fe_df, aes(x = estimate, y = model, xmin = lo95, xmax = hi95, colour = model)) +

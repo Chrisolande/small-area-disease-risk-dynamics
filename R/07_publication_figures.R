@@ -22,36 +22,9 @@ suppressPackageStartupMessages({
 })
 
 source("R/00_helpers.R")
+source("R/plot_theme.R")
 
-FONT_FAMILY <- "Lato"
-
-TIER_COLORS <- c(
-  "Tier 1: Classical"          = "#1B365D",
-  "Tier 2: Bayesian / GAM"     = "#008080",
-  "Tier 3: Spatial ML / Hybrid" = "#D95F02",
-  "Tier 4: Deep / Dual-Graph"  = "#7570B3",
-  "Tier 5: Ensemble"           = "#1F78B4"
-)
-
-MODEL_LABELS <- c(
-  "t1_glm"            = "Poisson GLM (non-spatial)",
-  "t1_sar"            = "Sparse SAR (log-rate)",
-  "t1_sem"            = "Sparse SEM (log-rate)",
-  "t2_bym2"           = "BYM2 (R-INLA)",
-  "t2_leroux"         = "Leroux CAR (CARBayes MCMC)",
-  "t2_pspline_gam"    = "2D P-Spline GAM (mgcv)",
-  "t3_xgb_raw"        = "XGBoost (covariates only)",
-  "t3_xgb_spatial"    = "XGBoost (W·X + MESF)",
-  "t3_rf_spatial"     = "Spatial RF (W·X + MESF)",
-  "t3_spar_forest_r1" = "SPAR-Forest (R=1 ablation)",
-  "t3_spar_forest"    = "SPAR-Forest (RF + BYM2)",
-  "t3_xgb_bym2"       = "XGB-BYM2 (iterative fusion)",
-  "t4a_dualgraph"     = "Dual-Graph (BYM2 + cov-kNN)",
-  "t4a_gatv2_bym2"    = "GATv2-BYM2 (T4 attention)",
-  "t4b_gcn"           = "Poisson-GCN (PyTorch)",
-  "t4b_nb_gat"        = "NB-GATv2 (PyTorch T4)",
-  "t5_eq3_pool"       = "Log-Linear Pool (BYM2+SPAR+XGB)"
-)
+label_model <- pretty_model
 
 RR_BREAKS <- c(-Inf, 0.60, 0.80, 1.00, 1.25, 1.50, Inf)
 RR_LABELS <- c("< 0.60", "0.60–0.80", "0.80–1.00", "1.00–1.25", "1.25–1.50", "> 1.50")
@@ -304,9 +277,9 @@ build_all_pub_figures <- function(dataset_name) {
     labs(
       title = sprintf("Accuracy vs. Compute Pareto Frontier (%s)", sp_cv_label),
       subtitle = sprintf("%s — Dashed line traces non-dominated models (bottom-left is optimal)", ds_title),
-      x = sprintf("Total CPU Wall-Clock Time Across All %d %s (log10 scale)", n_sp_folds, sp_fold_unit),
+      x = sprintf("Total Wall-Clock Time Across All %d %s (log10 scale)", n_sp_folds, sp_fold_unit),
       y = "Spatial CV Mean Poisson Deviance (lower is better)",
-      caption = "Hardware: 4-thread Intel Core i5-3427U @ 1.80 GHz, 7.1 GiB RAM, CPU-only."
+      caption = "Hardware: mixed local CPU (i5-3427U, 7.1 GiB RAM), Kaggle 4-vCPU (XGB-BYM2), and Kaggle Tesla T4 GPU (NB-GATv2 / GATv2-BYM2)."
     ) +
     theme_pub(base_size = 10.5) +
     theme(legend.position = "bottom", legend.box = "vertical") +
@@ -321,9 +294,9 @@ build_all_pub_figures <- function(dataset_name) {
   # FIG 4: Balanced 4 x 2 Relative Risk Epidemiological Atlas (Manual Breaks)
   # -------------------------------------------------------------------------
   pick_models <- if (file.exists(file.path(PROJECT_ROOT, "outputs", "predictions", sprintf("%s_spatial_t2_leroux.rds", dataset_name)))) {
-    c("t1_glm", "t1_sar", "t2_bym2", "t2_leroux", "t3_xgb_spatial", "t3_spar_forest", "t4b_gcn")
+    c("t1_glm", "t1_sar", "t2_bym2", "t2_leroux", "t3_xgb_spatial", "t3_spar_forest", "t5_eq3_pool")
   } else {
-    c("t1_glm", "t1_sar", "t2_bym2", "t3_xgb_spatial", "t3_spar_forest", "t4a_dualgraph", "t4b_gcn")
+    c("t1_glm", "t1_sar", "t2_bym2", "t3_xgb_spatial", "t3_spar_forest", "t4b_nb_gat", "t5_eq3_pool")
   }
   pred_dir <- file.path(PROJECT_ROOT, "outputs", "predictions")
   base_sf <- bundle$sf |> dplyr::select(id, geometry)
@@ -335,13 +308,15 @@ build_all_pub_figures <- function(dataset_name) {
   panel_titles <- c(
     "eb_smr"         = "Observed EB-SMR (Ref.)",
     "t1_glm"         = "T1: Poisson GLM",
-    "t1_sar"         = "T1: Sparse SAR (TS)",
+    "t1_sar"         = "T1: Sparse SAR (BLUP)",
     "t2_bym2"        = "T2: BYM2 (R-INLA)",
     "t2_leroux"      = "T2: Leroux (CARBayes)",
     "t3_xgb_spatial" = "T3: XGBoost (W·X+MESF)",
     "t3_spar_forest" = "T3: SPAR-Forest",
     "t4a_dualgraph"  = "T4: Dual-Graph (INLA)",
-    "t4b_gcn"        = "T4: Poisson-GCN (CPU)"
+    "t4b_gcn"        = "T4: Poisson-GCN",
+    "t4b_nb_gat"     = "T4: NB-GATv2",
+    "t5_eq3_pool"    = "T5: 3-Model Pool"
   )
 
   map_list <- list()

@@ -123,11 +123,19 @@ if (has_fig("england_fig3_pareto_frontier.png")) {
 ```
 :::
 
-Plotting extrapolation deviance against runtime (@fig-gl-pareto, @fig-en-pareto) separates practical defaults from heavy experiments. Classical Poisson GLM runs in under a second but misses spatial structure (`3.054`). BYM2 (`R-INLA`) anchors the single-model accuracy-to-compute frontier on England. NB-GATv2 (`25-26s` on Tesla T4) delivers fast, calibrated neural predictions with a modest deviance penalty, while non-planar Dual-Graph models pay heavy CPU Cholesky fill-in (`3,731s` at $N = 6{,}791$) without beating plain BYM2 under Leave-Region-Out CV.
+Plotting extrapolation deviance against runtime (@fig-gl-pareto, @fig-en-pareto) separates practical defaults from heavy experiments. Classical Poisson GLM runs in under a second but misses spatial structure (`3.054`). BYM2 (`R-INLA`) anchors the single-model accuracy-to-compute frontier on England. NB-GATv2 (`25-26s` on Tesla T4) delivers fast, calibrated neural predictions with a modest deviance penalty, while non-planar Dual-Graph models pay heavy CPU Cholesky fill-in (`7,569s` in Spatial CV at $N = 6{,}791$; `3,731s` in Random CV) without beating plain BYM2 under Leave-Region-Out CV.
 
 ---
 
 ## Regional heterogeneity (`bigDM`) and scaling limits {#sec-scaling-wall}
+
+```{r}
+#| label: fig-en-aoa-extrap
+#| fig-cap: "Area of Applicability (Meyer & Pebesma, 2021) across England's nine official regions. London is an extreme covariate outlier (80.9% outside the training hull, mean DI = 0.43 vs. 0.06–0.09 elsewhere), explaining why piecewise-constant tree pooling loses to BYM2 specifically inside London."
+if (has_fig("ch8_aoa_extrapolation_error.png")) {
+  knitr::include_graphics(fig_rel("ch8_aoa_extrapolation_error.png"))
+}
+```
 
 ```{r}
 #| label: fig-en-bigdm

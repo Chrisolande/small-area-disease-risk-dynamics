@@ -59,9 +59,9 @@ if (has_fig("ch3_overdispersion_and_vif.png")) {
 }
 ```
 
-On England MSOAs (@tbl-dist-audit, @fig-ch3-overdisp-vif), Poisson Pearson dispersion reaches `3.11`: residual variance is more than triple the Poisson expectation. That mismatch leaves the Poisson GLM expecting only `40.8` zero-count areas against `195` observed (`zero_ratio = 0.21`), while keeping strong residual clustering ($I = 0.177, p = 0.001$). A team trusting pure Poisson intervals understates standard errors by roughly $\sqrt{3.11} \approx 1.76\times$ and flags random noise as significant clusters.
+On England MSOAs (@tbl-dist-audit, @fig-ch3-overdisp-vif), Poisson Pearson dispersion reaches `3.11`: residual variance is more than triple the Poisson expectation. That mismatch leaves the Poisson GLM expecting only `40.8` zero-count areas against `195` observed (`obs/exp zero_ratio = 4.78`), while keeping strong residual clustering ($I = 0.177, p = 0.001$). A team trusting pure Poisson intervals understates standard errors by roughly $\sqrt{3.11} \approx 1.76\times$ and flags random noise as significant clusters.
 
-Switching to a Negative Binomial GLM ($\theta = 3.68$) lowers dispersion to `1.06`, drops AIC by `5,841` points (`43,837` to `37,996`), and predicts `198.2` zeros against `195` observed (`zero_ratio = 1.02`). Yet residual Moran's $I$ barely moves (`0.180, p = 0.001`). Overdispersion fixes the marginals, not the map: errors remain correlated across neighboring districts.
+Switching to a Negative Binomial GLM ($\theta = 3.68$) lowers dispersion to `1.06`, drops AIC by `5,841` points (`43,837` to `37,996`), and predicts `198.2` zeros against `195` observed (`obs/exp zero_ratio = 0.98`). Yet residual Moran's $I$ barely moves (`0.180, p = 0.001`). Overdispersion fixes the marginals, not the map: errors remain correlated across neighboring districts.
 
 Adding scaled spatial and unstructured random effects in BYM2 drives residual Moran's $I$ down to `-0.053` ($p = 0.999$, mild over-smoothing from shrinkage). Its Pearson dispersion drops below 1.0 because area-specific random effects absorb the extra count variance that the Negative Binomial handles parametrically. Glasgow shows the same pattern on a smaller scale: Poisson dispersion sits above 1.0, Negative Binomial pulls it near 1.0, and only BYM2 removes residual clustering.
 
@@ -106,7 +106,15 @@ Because air quality varies smoothly across MSOA borders, `airq` and its Queen av
 
 ## Spatial weights sensitivity (`W_queen` vs. `W_knn6`) {#sec-weights-sens}
 
-To check whether residual clustering results depend on polygon Queen contiguity, every model's out-of-fold Pearson residuals are re-tested under a symmetric 6-nearest-neighbor (`W_knn6`) graph (@tbl-weights-sens).
+To check whether residual clustering results depend on polygon Queen contiguity, every model's out-of-fold Pearson residuals are re-tested under a symmetric 6-nearest-neighbor (`W_knn6`) graph (@tbl-weights-sens). We also run a $3 \times 3$ BYM2 PC-prior perturbation grid ($\sigma_u \in \{0.5, 1.0, 2.0\} \times \phi_{\text{med}} \in \{0.25, 0.50, 0.75\}$; Riebler et al., 2016; Simpson et al., 2017) and compare bridged Queen, native unbridged Queen, and symmetric kNN-6 adjacency inside BYM2 (Duncan et al., 2017).
+
+```{r}
+#| label: fig-ch3-prior-weights
+#| fig-cap: "BYM2 PC-prior perturbation grid (left) and adjacency-graph / island-bridge sensitivity (right). Posterior relative-risk correlations exceed 0.999 and top-10% hotspot Jaccard stays 1.00 on Glasgow across all specifications."
+if (has_fig("ch3_prior_weights_sensitivity.png")) {
+  knitr::include_graphics(fig_rel("ch3_prior_weights_sensitivity.png"))
+}
+```
 
 ```{r}
 #| label: tbl-weights-sens

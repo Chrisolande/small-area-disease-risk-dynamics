@@ -42,7 +42,11 @@ family_table <- function(scores, models, regime_name, title, subtitle = NULL) {
 
 ## Overview of model progression {#sec-model-overview}
 
-@fig-ch6-progression compares spatial-extrapolation Poisson deviance across all 15 primary models on England and Greater Glasgow, moving from non-spatial baselines to hierarchical priors, tree-CAR fusion, non-Euclidean graph models, and cross-family pooling.
+@fig-ch6-progression compares spatial-extrapolation Poisson deviance across all primary models on England and Greater Glasgow, moving from non-spatial baselines to hierarchical priors, tree-CAR fusion, non-Euclidean graph models, and cross-family pooling.
+
+::: {.callout-note title="Why log-linear pooling beats its components in Poisson deviance"}
+Poisson deviance $D(y, e^{\eta}) = 2\bigl(e^{\eta} - y\eta + \text{const}\bigr)$ is **strictly convex** in the log-mean $\eta = \log\mu$. By Jensen's inequality, for any convex weights $w_m \ge 0, \sum_m w_m = 1$, a geometric (log-linear) pool $\log\hat{\mu}_{\text{pool}} = \sum_m w_m \log\hat{\mu}_m$ is guaranteed to satisfy $D(y, \hat{\mu}_{\text{pool}}) \le \sum_m w_m D(y, \hat{\mu}_m)$, with strict gain whenever member predictions disagree across space.
+:::
 
 ```{r}
 #| label: fig-ch6-progression

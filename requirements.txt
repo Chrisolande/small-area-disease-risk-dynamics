@@ -1,0 +1,5 @@
+# CPU-only PyTorch dependencies for .venv-dl/ (Tier 4B: Poisson-GCN & NB-GATv2)
+# On Kaggle Tesla T4 GPU, install the CUDA-enabled torch build instead.
+numpy>=1.26
+pandas>=2.1
+torch>=2.2

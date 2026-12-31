@@ -6,7 +6,7 @@ book:
   title: "Small-Area Disease Risk Dynamics"
   subtitle: "Classical, Bayesian, Machine Learning, and Graph Models for Public Health"
   author: "Chris Olande"
-  date: today
+  date: "2026-12-31"
   description: >
     A comparative statistical analysis of small-area disease counts across
     Greater Glasgow (N = 271) and England MSOA COVID-19 Wave 1 mortality (N = 6,791),
@@ -43,11 +43,14 @@ book:
         - chapters/07-evaluation.qmd
         - chapters/08-model-selection.qmd
     - chapters/09-conclusion.qmd
+    - chapters/10-references.qmd
+
+bibliography: references.bib
 
 execute:
   warning: false
   message: false
-  echo: true
+  echo: false
   freeze: auto
   daemon: false
 
