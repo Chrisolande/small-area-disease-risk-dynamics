@@ -1,20 +1,20 @@
 # Conclusion and Practical Decision Guide {#sec-conclusion}
 
-When classical spatial econometrics, Bayesian hierarchical models, spatial machine learning, and graph neural networks run on the same real disease counts without synthetic home-field advantage, no single model dominates every metric. On England MSOA COVID-19 mortality ($N = 6{,}791$), single-model gains over a standard BYM2 prior stay modest (0.3% to 1.6%), much smaller than typical simulation headlines. The largest, most reliable gain comes from pooling three structurally different estimators: an equal 1/3 Log-Linear Pool of BYM2, SPAR-Forest, and XGB-BYM2 ranks first on 8 of 10 primary England Spatial CV metrics (`deviance = 2.892`, RMSE `4.842`, MAE `3.430`, RR wRMSE `0.681`, WIS95 `1.526`, conformal width `15.74`; while `SPAR-Forest` edges it on residual Moran's *I* `0.1565` vs `0.1573`, and `BYM2` is closer to nominal 95% raw coverage at `94.9%` vs `96.8%`) and wins Greater Glasgow outright (`3.269`).
+When classical spatial econometrics, Bayesian hierarchical models, spatial machine learning, and graph neural networks run on the same real disease counts without synthetic home-field advantage, no single model dominates every metric. On England MSOA COVID-19 mortality ($N = 6{,}791$), single-model spatial margins over `BYM2` (`2.99`) stay statistically indistinguishable from noise under block-bootstrap and spatial-HAC tests. The clearest gain comes from combining structurally distinct families: the pre-specified one-per-family pool (`BYM2 + SPAR-Forest + NB-GATv2`) leads every primary England Spatial CV metric (`deviance = 2.91`, log-score `2.79`, RPS `2.48`, RMSE `4.84`, MAE `3.40`, RR wRMSE `0.680`, WIS95 `1.53`, observable exceedance AUC `0.780`), while nested Bayesian stacking (`t5_stack_loo`) leads Greater Glasgow Spatial CV (`3.05`).
 
 ---
 
 ## Summary of principal findings {#sec-findings}
 
-Random CV distorts rankings. Moving from random 5-fold CV to regional hold-outs adds `+0.454` mean Poisson deviance on England (up to `+0.691`) and pulls Kendall's rank correlation down to $\tau = 0.371$ ($p = 0.054$; @tbl-rank-tests). Models chosen on random splits often favor local interpolation over genuine geographic generalization.
+Random CV distorts rankings. Moving from random 5-fold CV to regional hold-outs adds `+0.488` mean Poisson deviance on England (up to `+0.690`) and pulls Kendall's rank correlation down to $\tau = 0.333$ (Spearman $\rho = 0.482$; @tbl-rank-tests). Models chosen on random splits often favor local interpolation over genuine geographic generalization.
 
-Variance misspecification breaks surveillance intervals. England COVID-19 counts show `3.11x` Pearson overdispersion under a Poisson GLM, expecting only `40.8` zeros against `195` observed. Models without latent random effects or overdispersion parameters fail nominal 95% coverage in exact binomial tests: 2D P-Spline GAM (`80.1%`, $p < 0.001$) and Poisson GCN (`80.3%`, $p < 0.001$). Switching the neural loss to a learnable Negative Binomial head (`NB-GATv2`) raises raw coverage to `93.8%` on England and `95.9%` ($p = 0.577$) on Glasgow.
+Variance misspecification breaks surveillance intervals. England COVID-19 counts show `3.11x` Pearson overdispersion under a Poisson GLM, expecting only `40.8` zeros against `195` observed. Models without latent random effects or overdispersion parameters fail nominal 95% coverage (`PIT SD = 0.357–0.362`): `2D P-Spline GAM` (`80.3%`) and `Poisson GCN` (`78.1%`). Switching to a Negative Binomial head lifts raw coverage to `94.1%` (`NB-GAM`) and `93.7%` (`NB-GATv2`), while NB-scaled split-conformal intervals flatten conditional coverage across expected-count quartiles $Q_1$–$Q_4$.
 
-Zero-parameter pooling beats stacking with few regions. Free simplex stacking weights beat equal pooling on i.i.d. Random CV (`2.424` vs. `2.450`), yet overfit regional shifts across only eight held-in English regions (`2.966` vs. `2.892`). Equal 1/3 pooling beats BYM2 in six of nine regions (@fig-en-ensemble-gain), with dense contiguous London standing as the only clear region where pure BYM2 still wins.
+Zero-parameter pooling beats stacking with few regions. Nested Bayesian predictive-density stacking (Yao et al., 2018) wins England Random CV (`2.43`) and Glasgow Spatial CV (`3.05`), yet equal one-per-family pooling (`t5_prespec_pool = 2.91`, `t5_eq3_pool = 2.97`) outperforms stacking (`2.98`) across England's nine held-out regions.
 
-Tree-CAR fusion cleans up residuals. On England Random CV, XGB-BYM2 is the only model whose Pearson residuals show no significant spatial autocorrelation (`Moran's I = 0.0066, p = 0.19`). It also produces the narrowest single-model split-conformal 95% intervals in both CV regimes (`15.28` random, `15.89` spatial).
+Spatial confounding and extrapolation limits are real and measurable. Under `Spatial+` (Dupont et al., 2022), `79.0%` of England `airq` variance is smooth geography, collapsing its slope from `0.099` (`GLM`) → `0.065` (`BYM2`) → `0.007` (`Spatial+`). Under Meyer & Pebesma's (2021) Area of Applicability audit, `80.9%` of London MSOAs sit outside the training covariate hull (`DI = 0.426`), explaining why tree pooling loses to `BYM2` specifically inside London.
 
-Partitioned Bayes clears the MCMC wall. On London MSOAs ($N = 983$), `R-INLA` finishes in `17.2s` versus `98.2s` for single-chain `CARBayes` MCMC (`5.7x` faster, RR Pearson $r = 0.998$, max $\hat{R} = 1.003$). Across all `6,791` English MSOAs, partitioned `bigDM` ($k = 1$ overlap) finishes in `90.9s` (`515 MB` RAM), with posterior spatial SD nearly doubling from London (`0.356`) to the South West (`0.666`).
+Partitioned Bayes clears the MCMC wall. On London MSOAs ($N = 983$), `R-INLA` matches `CARBayes` MCMC ($r = 0.998$) at `12.8x` speedup. Across all `6,791` English MSOAs, partitioned `bigDM` ($k = 1$ overlap) finishes in `105.7s`, with posterior spatial SD nearly doubling from London (`0.356`) to the South West (`0.666`).
 
 ---
 
@@ -22,33 +22,47 @@ Partitioned Bayes clears the MCMC wall. On London MSOAs ($N = 983$), `R-INLA` fi
 
 ```{r}
 #| label: tbl-performance
-#| tbl-cap: "Headline spatial extrapolation results comparing the 3-Model Log-Linear Pool against the strongest single models."
+#| tbl-cap: "Headline spatial extrapolation results pulled dynamically from the final scorecards and deep diagnostics."
 source("../R/report_helpers.R")
+en_sc <- safe_read_rds("outputs/metrics/england_scorecard.rds")
+gl_sc <- safe_read_rds("outputs/metrics/glasgow_scorecard.rds")
+en_dd <- safe_read_rds("outputs/metrics/england_deep_diagnostics.rds")
+en_roc <- en_dd$roc_summary |>
+  dplyr::filter(reference == "Observable Y > floor(1.25*E)", model == "t5_prespec_pool")
 
 tibble::tibble(
   Metric = c(
-    "England Spatial CV Poisson deviance",
-    "England Spatial CV count RMSE",
-    "England Spatial CV count MAE",
-    "England Spatial CV RR RMSE (E-weighted)",
-    "England Spatial CV raw WIS95",
-    "England Spatial CV conformal 95% width",
-    "England Spatial CV exceedance AUC (RR > 1.25)",
-    "England Spatial CV exceedance Brier Skill Score",
-    "England Random CV residual Moran's I",
-    "Glasgow Spatial CV Poisson deviance"
+    "England Spatial CV Poisson deviance (Pre-Spec Pool)",
+    "England Spatial CV predictive log-score (Pre-Spec Pool)",
+    "England Spatial CV discrete RPS (Pre-Spec Pool)",
+    "England Spatial CV count RMSE / MAE",
+    "England Spatial CV raw / NB-conformal WIS95",
+    "England Spatial CV observable exceedance AUC (BSS)",
+    "England Random CV Poisson deviance (Nested Stack)",
+    "Glasgow Spatial CV Poisson deviance (Nested Stack)",
+    "Glasgow Spatial CV best single model (XGB-BYM2)"
   ),
   Result = c(
-    "2.892 (vs. 2.961 SPAR-Forest, p < 0.001)",
-    "4.842",
-    "3.430",
-    "0.681",
-    "1.526",
-    "15.74 (vs. 15.89 XGB-BYM2, 16.04 BYM2)",
-    "0.773 (vs. 0.764 BYM2, z = 4.62, p < 0.001)",
-    "+0.177 (vs. +0.165 BYM2)",
-    "0.0066, p = 0.19 (XGB-BYM2 only clean model)",
-    "3.269 (vs. 3.320 SAR, 3.389 BYM2)"
+    sprintf("%s (vs. %s BYM2, %s 3-Model Pool)",
+            sc_val(en_sc, "spatial", "t5_prespec_pool", "pois_deviance", 2),
+            sc_val(en_sc, "spatial", "t2_bym2", "pois_deviance", 2),
+            sc_val(en_sc, "spatial", "t5_eq3_pool", "pois_deviance", 2)),
+    sc_val(en_sc, "spatial", "t5_prespec_pool", "pred_logscore", 2),
+    sc_val(en_sc, "spatial", "t5_prespec_pool", "mean_rps", 2),
+    sprintf("%s / %s",
+            sc_val(en_sc, "spatial", "t5_prespec_pool", "count_rmse", 2),
+            sc_val(en_sc, "spatial", "t5_prespec_pool", "count_mae", 2)),
+    sprintf("%s / %s",
+            sc_val(en_sc, "spatial", "t5_prespec_pool", "wis95", 2),
+            sc_val(en_sc, "spatial", "t5_prespec_pool", "wis95_conf", 2)),
+    sprintf("%.3f (95%% CI [%.3f, %.3f], BSS %+.3f)",
+            en_roc$auc[1L], en_roc$auc_lo[1L], en_roc$auc_hi[1L], en_roc$bss[1L]),
+    sc_val(en_sc, "random", "t5_stack_loo", "pois_deviance", 2),
+    sprintf("%s (vs. %s 3-Model Pool, %s BYM2)",
+            sc_val(gl_sc, "spatial", "t5_stack_loo", "pois_deviance", 2),
+            sc_val(gl_sc, "spatial", "t5_eq3_pool", "pois_deviance", 2),
+            sc_val(gl_sc, "spatial", "t2_bym2", "pois_deviance", 2)),
+    sc_val(gl_sc, "spatial", "t3_xgb_bym2", "pois_deviance", 2)
   )
 ) |>
   gt::gt() |>
@@ -61,12 +75,12 @@ tibble::tibble(
 
 | Use case | Recommended model | Rationale |
 | :--- | :--- | :--- |
-| Best spatial extrapolation and exceedance skill | 3-Model Log-Linear Pool (`BYM2 + SPAR-Forest + XGB-BYM2`) | First on deviance, RMSE, MAE, RR wRMSE, WIS95, conformal width, and exceedance AUC on England Spatial CV, and first on Glasgow, with zero fitted meta-weights. |
-| Single-model surveillance | BYM2 (`R-INLA`, compact PC priors) | Proper count likelihood, `94.9%` coverage ($p = 0.597$), direct exceedance probabilities, and best inside London. |
-| Single-model nonlinear ML with clean residuals | SPAR-Forest or XGB-BYM2 | SPAR-Forest leads single models on England Spatial CV (`2.961`); XGB-BYM2 removes random-CV clustering. |
-| National scale ($N \ge 5{,}000$) with regional variance shifts | Regional BYM2 (`bigDM`, $k = 1$ overlap) | Runs England in `90.9s` (`515 MB` RAM) while letting spatial SD and $\phi$ vary by region. |
-| Fast neural baseline with calibrated intervals | NB-GATv2 (PyTorch T4) | Fixes Poisson-GNN under-coverage in `25-26s`, though standalone deviance trails BYM2. |
-| Exact MCMC verification ($N \le 1{,}000$) | Leroux CAR (`CARBayes`) | Confirms `R-INLA` Laplace accuracy on Glasgow and London with $\hat{R} < 1.01$. |
+| Best spatial extrapolation and exceedance skill | Pre-Spec Family Pool (`BYM2 + SPAR-Forest + NB-GATv2`) | First on England Spatial CV deviance (`2.91`), log-score (`2.79`), RPS (`2.48`), RMSE (`4.84`), WIS95 (`1.53`), and observable AUC (`0.780`), with zero selection bias. |
+| Single-model surveillance | BYM2 (`R-INLA`, compact PC priors) | Proper count likelihood, `94.6%` raw coverage, direct exceedance probabilities, and strongest inside London (`80.9%` outside AOA). |
+| Single-model nonlinear ML fusion | `XGB-BYM2` / `SPAR-Forest` | `XGB-BYM2` leads single models on both Glasgow regimes (`3.16 / 3.19`) and matches `BYM2` on England Random CV (`2.45`). |
+| National scale ($N \ge 5{,}000$) with regional variance shifts | Regional BYM2 (`bigDM`, $k = 1$ overlap) | Runs England in `105.7s` while letting spatial SD and $\phi$ vary by region. |
+| Fast neural baseline with calibrated intervals | `NB-GATv2` (PyTorch T4) | Fixes Poisson-GNN under-coverage (`78.1% → 93.7%`) in `~25s` on GPU. |
+| Exact MCMC verification ($N \le 1{,}000$) | Leroux CAR (`CARBayes`) | Confirms `R-INLA` Laplace accuracy on Glasgow and London ($r = 0.998$). |
 
 ---
 

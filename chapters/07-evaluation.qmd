@@ -220,7 +220,7 @@ if (!is.null(stat_tests)) {
 }
 ```
 
-On England Spatial CV (@tbl-auc-tests), the 3-Model Pool (`AUC = 0.773`, `BSS = +0.177`) beats BYM2 (`0.764`, $z = 4.62, p < 0.001$) and SPAR-Forest (`0.759`, $z = 5.36, p < 0.001$). By contrast, 2D P-Spline GAM (`0.693`, `BSS = -0.284`), Poisson GCN (`BSS = -0.196`), and NB-GATv2 (`BSS = -0.089`) all post negative Brier Skill Scores. NB-GATv2 gives up `0.011` AUC ($p = 0.022$) relative to Poisson GCN, yet cuts Brier error and raises coverage from `80.3%` to `93.8%`.
+On England Spatial CV (@tbl-auc-tests), the pre-specified one-per-family pool (`t5_prespec_pool`: `AUC = 0.780`, 95% block-bootstrap CI `[0.744, 0.808]`, `BSS = +0.193`) leads observable exceedance (`Y > floor(1.25 * E)`), just ahead of `t5_eq3_pool` (`0.777`), `t5_stack_loo` (`0.775`), and `BYM2` (`0.770`). By contrast, `2D P-Spline GAM` (`0.736`, `BSS = +0.082`) and `Poisson GCN` (`0.733`, `BSS = +0.105`) trail badly due to pure-Poisson under-dispersion, while `NB-GATv2` restores calibration (`cov95 = 93.7%`, `BSS = +0.184`).
 
 ---
 

@@ -11,25 +11,28 @@
 
 Comparative statistical analysis of small-area disease counts across **Greater Glasgow** (2010 respiratory hospitalizations, $N = 271$) and **England MSOAs** (2020 COVID-19 Wave 1 mortality, $N = 6{,}791$), plus a London subset ($N = 983$) for exact MCMC scaling checks. All five modeling families run on identical connected Queen contiguity graphs, locked cross-validation splits, and train-only preprocessing.
 
-| Model | Dataset (Spatial CV) | Deviance | RMSE | RR wRMSE | Moran's *I* | Cov95 | WIS95 | Time (s) |
+| Model | Dataset (Spatial CV) | Deviance | Log-Score | RPS | RMSE | Cov95 | WIS95 | Time (s) |
 | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **3-Model Log-Linear Pool** | England LRO ($N=6{,}791$) | **2.892** | **4.84** | **0.68** | 0.157 | 96.8% | **1.526** | 4,026 |
-| **SPAR-Forest** | England LRO ($N=6{,}791$) | 2.961 | 4.88 | 0.69 | **0.157** | 97.6% | - | - |
-| **BYM2 (`R-INLA`)** | England LRO ($N=6{,}791$) | 2.971 | 4.91 | 0.69 | 0.161 | **94.9%** | - | 658 |
-| **XGB-BYM2** | England LRO ($N=6{,}791$) | 2.976 | 4.90 | 0.69 | - | 97.7% | - | - |
-| **NB-GATv2 (PyTorch T4)** | England LRO ($N=6{,}791$) | 3.195 | - | - | - | 93.8% | 1.650 | **25-26** |
-| **3-Model Log-Linear Pool** | Glasgow Block ($N=271$) | **3.269** | **16.61** | **0.17** | 0.131 | 97.8% | **5.541** | - |
-| **Spatial Lag (`SAR`)** | Glasgow Block ($N=271$) | 3.320 | 16.89 | 0.17 | 0.144 | **94.8%** | 5.637 | 13.1 |
-| **BYM2 (`R-INLA`)** | Glasgow Block ($N=271$) | 3.389 | 16.93 | 0.17 | 0.100 | 93.4% | 5.601 | 75.5 |
+| **Pre-Spec Family Pool** | England LRO ($N=6{,}791$) | **2.91** | **2.79** | **2.48** | **4.84** | **95.8%** | **1.53** | — |
+| **3-Model Log-Linear Pool** | England LRO ($N=6{,}791$) | 2.97 | 2.80 | 2.50 | 4.89 | 95.4% | 1.54 | — |
+| **Nested Bayesian Stack** | England LRO ($N=6{,}791$) | 2.98 | 2.80 | 2.51 | 4.89 | 95.5% | 1.55 | — |
+| **BYM2 (`R-INLA`)** | England LRO ($N=6{,}791$) | 2.99 | 2.80 | 2.51 | 4.91 | 94.6% | 1.55 | 63/fold |
+| **XGB-BYM2** | England LRO ($N=6{,}791$) | 3.06 | 2.81 | 2.54 | 4.95 | 94.3% | 1.56 | 72/fold |
+| **SPAR-Forest** | England LRO ($N=6{,}791$) | 3.09 | 2.82 | 2.56 | 4.97 | 94.6% | 1.57 | 75/fold |
+| **NB-GATv2 (PyTorch T4)** | England LRO ($N=6{,}791$) | 3.18 | 2.85 | 2.58 | 5.01 | 93.7% | 1.64 | **~25** |
+| **Nested Bayesian Stack** | Glasgow Block ($N=271$) | **3.05** | 4.13 | **8.68** | **15.8** | 96.7% | **5.35** | — |
+| **3-Model Log-Linear Pool** | Glasgow Block ($N=271$) | 3.09 | **4.12** | 8.75 | 16.0 | 96.3% | 5.39 | — |
+| **XGB-BYM2** | Glasgow Block ($N=271$) | 3.19 | 4.14 | 8.90 | 16.2 | 93.4% | 5.48 | — |
+| **BYM2 (`R-INLA`)** | Glasgow Block ($N=271$) | 3.36 | 4.15 | 8.97 | 16.8 | 93.7% | 5.63 | — |
 
-Metrics come directly from [england_scorecard.csv](outputs/metrics/england_scorecard.csv) and [glasgow_scorecard.csv](outputs/metrics/glasgow_scorecard.csv). The 3-Model Pool averages `BYM2 + SPAR-Forest + XGB-BYM2` via equal 1/3 geometric mean with zero fitted meta-weights.
+Metrics come directly from [england_scorecard.csv](outputs/metrics/england_scorecard.csv) and [glasgow_scorecard.csv](outputs/metrics/glasgow_scorecard.csv). The Pre-Spec Family Pool combines one model per family (`BYM2 + SPAR-Forest + NB-GATv2`) via equal 1/3 geometric mean with zero fitted meta-weights.
 
 ## Key findings
 
-- **Pooling beats single-model complexity.** On England Leave-Region-Out CV, the zero-parameter 3-Model Pool lowers Poisson deviance by `-0.078` vs. BYM2 (`p = 0.0089`, paired Wilcoxon) and `-0.069` vs. SPAR-Forest (`p = 3.5e-11`), raises exceedance AUC to `0.773` (`z = 4.62, p < 0.001`), and wins six of nine English regions.
-- **Random CV hides optimism bias and reorders winners.** Shifting from random 5-fold CV to regional hold-outs adds `+0.454` deviance on average (up to `+0.691`) and drops Kendall's rank correlation to `0.371` (`p = 0.054`).
-- **Count likelihood matters more than neural attention.** England counts show `3.11x` Pearson overdispersion under a Poisson GLM. Pure-Poisson `2D P-Spline GAM` (`80.1%`) and `Poisson GCN` (`80.3%`) fail nominal 95% coverage (`p < 0.001`); switching to a Negative Binomial head (`NB-GATv2`) raises raw coverage to `93.8%` on England and `95.9%` (`p = 0.577`) on Glasgow.
-- **Opposite classical mechanisms and scaling limits.** Anselin robust LM tests favor Spatial Lag (`SAR`) on Glasgow and Spatial Error (`SEM`) on England. On London MSOAs (`N = 983`), `R-INLA` matches `CARBayes` MCMC (`r = 0.998`) at `5.7x` the speed (`17.2s` vs. `98.2s`), while partitioned `bigDM` fits all 6,791 English MSOAs in `90.9s` (`515 MB` RAM).
+- **Zero-selection-bias pooling beats every single model.** On England Leave-Region-Out CV, the pre-specified one-per-family pool (`BYM2 + SPAR-Forest + NB-GATv2`) leads across deviance (`2.91`), predictive log-score (`2.79`), discrete RPS (`2.48`), RMSE (`4.84`), raw `WIS95` (`1.53`), NB-conformal `WIS95` (`1.54`), and observable exceedance AUC (`0.780`, 95% block-bootstrap CI `[0.744, 0.808]`). On Glasgow Spatial CV, nested Bayesian predictive-density stacking leads (`3.05` dev, `8.68` RPS, `5.35` WIS95), with `XGB-BYM2` as the top single model (`3.19`).
+- **Random CV hides optimism bias and reorders winners.** Shifting from random 5-fold CV to regional hold-outs adds `+0.488` deviance on average (range `+0.103` to `+0.690`) and drops Kendall's rank correlation to `0.333` (`Spearman = 0.482`).
+- **Count likelihood matters more than neural attention.** England counts show `3.11x` Pearson overdispersion under a Poisson GLM. Pure-Poisson `2D P-Spline GAM` (`80.3%`) and `Poisson GCN` (`78.1%`) fail nominal 95% coverage (`PIT SD = 0.360–0.362`); switching to a Negative Binomial head lifts raw coverage to `94.1%` (`NB-GAM`) and `93.7%` (`NB-GATv2`).
+- **Spatial confounding, AOA limits, and scaling.** Under `Spatial+` (Dupont et al., 2022), `79.0%` of England `airq` variance is smooth geography and its slope collapses from `0.099` (`GLM`) → `0.065` (`BYM2`) → `0.007` (`Spatial+`). Under Meyer & Pebesma's (2021) Area of Applicability audit, `80.9%` of London MSOAs lie outside the rest of England's covariate hull (`DI = 0.426` vs. `0.058–0.087` elsewhere), explaining why tree pooling loses to `BYM2` inside London. On London MSOAs (`N = 983`), `R-INLA` matches `CARBayes` MCMC (`r = 0.998`) at `12.8x` speedup, while partitioned `bigDM` fits all 6,791 English MSOAs in `105.7s`.
 
 <p align="center"><img src="outputs/figures/ch6_progressive_deviance_steps.png" alt="Spatial extrapolation Poisson deviance relative to BYM2 across England MSOAs and Greater Glasgow" width="100%"></p>
 

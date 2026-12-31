@@ -45,7 +45,7 @@ if (!is.null(england_scores)) {
 ```
 :::
 
-On England Leave-Region-Out CV (@tbl-sc-en), the 3-Model Log-Linear Pool ranks first on every primary metric: deviance (`2.892`), count RMSE (`4.842`), $E$-weighted RR RMSE (`0.681`), raw `WIS95` (`1.526`), conformal 95% width (`15.74`), hotspot Precision@10% (`35.1%`), exceedance AUC (`0.773`), and Brier Skill Score (`+0.177`). On Greater Glasgow (@tbl-sc-gl), the same zero-parameter pool also ranks first (`3.269`), ahead of Spatial Lag (`3.320`) and both Bayesian baselines (`3.389`).
+On England Leave-Region-Out CV (@tbl-sc-en), the pre-specified one-per-family pool (`t5_prespec_pool`: `BYM2 + SPAR-Forest + NB-GATv2`) ranks first across every primary metric: deviance (`2.91`), predictive log-score (`2.79`), discrete RPS (`2.48`), count RMSE (`4.84`), count MAE (`3.40`), $E$-weighted RR RMSE (`0.680`), raw `WIS95` (`1.53`), NB-conformal `WIS95` (`1.54`), and observable exceedance AUC (`0.780`, `BSS = +0.193`). On Greater Glasgow (@tbl-sc-gl), nested Bayesian stacking ranks first (`3.05`), ahead of `t5_eq3_pool` (`3.09`), `t5_prespec_pool` (`3.14`), and single-model `XGB-BYM2` (`3.19`).
 
 ---
 
@@ -163,12 +163,12 @@ Tracking wall-clock runtime across a 25x increase in spatial units (@fig-cross-s
 
 | Prior finding | Source | Result on real UK data | Status |
 | :--- | :--- | :--- | :--- |
-| Random CV hides optimism bias and flips rankings | Schratz et al. (2018) | England random winner (BYM2, `2.451`) flips under Spatial CV (SPAR-Forest, `2.961`; Pool, `2.892`). Kendall $\tau = 0.371, p = 0.054$. | Confirmed |
+| Random CV hides optimism bias and flips rankings | Schratz et al. (2018) | England mean gap `+0.488` (up to `+0.690`), Kendall $\tau = 0.333$, Spearman $\rho = 0.482$. | Confirmed |
 | Shared-reference `LGOCV` tracks spatial fit fairly | Adin et al. (2024) | Dual-Graph BYM2 beats BYM2 on DIC (`-123`), WAIC (`-156`), CPO (`3.72` vs. `3.92`), and LGOCV (`m=3,5,10`). | Confirmed |
 | `R-INLA` matches `CARBayes` MCMC far faster | Sun et al. (2023) | London $N=983$: `17.2s` vs. `98.2s` (`5.7x` faster, $r = 0.998$, max $\hat{R} = 1.003$). | Confirmed |
 | Partitioned `bigDM` scales and exposes non-stationarity | Urdangarin et al. (2024) | 9 regions fit in `90.9s` (`515 MB`); spatial SD spans `0.356` to `0.666`. | Confirmed |
 | Compact `R-INLA` scales far past dense MCMC | Fattah et al. (2026) | Smooth full-England fit (`N=6,791`), while dense MCMC hits limits past $N \approx 1{,}000$. | Confirmed |
-| Iterative ML-CAR hybrids outperform standalone ML | MacBride et al. (2023); Lee & Davies (2026) | SPAR-Forest leads single models on England Spatial CV (`2.961`); XGB-BYM2 uniquely removes random residual clustering. | Confirmed (narrower real margin) |
+| Iterative ML-CAR hybrids outperform standalone ML | MacBride et al. (2023); Lee & Davies (2026) | Glasgow #1 single model is `XGB-BYM2` (`3.19` spatial, `3.16` random); on England, hybrids tighten coverage to nominal (`0.943–0.946`) but do not beat `BYM2` (`2.99`) significantly. | Partially confirmed (dataset-dependent) |
 | Fixed covariate $k$-NN matches learned GATv2 attention | Bamidele et al. (2026) | England Random CV: GATv2-BYM2 (`2.455`) matches Dual-Graph (`2.453`). NB head rescues GNN coverage (`80.3%` to `93.8%`). | Confirmed and extended |
 
 ## Synthesis {#sec-selection-summary}

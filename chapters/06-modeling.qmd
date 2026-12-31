@@ -102,7 +102,7 @@ family_table(
 )
 ```
 
-On England (@tbl-family-bayes-en), moving from Poisson GLM to BYM2 lowers mean Poisson deviance from `3.054` to `2.971` (`-0.083`, 95% bootstrap CI `[-0.141, -0.025]`, paired Wilcoxon $p = 3.2 \times 10^{-14}$), drops MAE from `3.64` to `3.45`, and trims `WIS95`. On Glasgow, BYM2 lowers deviance from `3.442` to `3.389` ($p = 0.031$).
+On England (@tbl-family-bayes-en), moving from Poisson GLM to BYM2 lowers mean Poisson deviance from `3.05` to `2.99` (`-0.066`, block-bootstrap `p = 0.582`, spatial-HAC `p = 0.459`), drops MAE from `3.64` to `3.46`, and lowers predictive log-score from `3.28` to `2.80`. On Glasgow, BYM2 lowers deviance from `3.44` to `3.36`.
 
 The 2D P-Spline GAM fails on both accuracy and calibration under regional extrapolation (`deviance = 3.223`, worse than non-spatial GLM; raw 95% coverage drops to `80.1%` on England and `77.1%` on Glasgow). Smooth coordinate splines extrapolate poorly into unseen regions and ignore count overdispersion, leaving uncertainty maps badly overconfident.
 
@@ -237,9 +237,9 @@ family_table(
 )
 ```
 
-@tbl-family-ml-en separates standalone trees from Bayesian-fused hybrids cleanly. Adding $W_r X$ and `MESF` improves XGBoost from `3.096` to `3.038` (`-0.059`), so spatial covariates help even under high collinearity. Still, all three standalone ML models trail plain BYM2 (`2.971`) on England extrapolation.
+@tbl-family-ml-en separates standalone trees from Bayesian-fused hybrids cleanly. Adding $W_r X$ and `MESF` improves XGBoost from `3.10` to `3.04` (`-0.06`), so spatial covariates help even under high collinearity. Still, all three standalone ML models trail plain BYM2 (`2.99`) on England extrapolation.
 
-Fusing trees with BYM2 closes that gap. SPAR-Forest lowers deviance to `2.961`, the top single model on England Leave-Region-Out CV (Wilcoxon $p = 0.030$ vs. BYM2, though its 95% bootstrap mean CI `[-0.062, +0.048]` crosses zero). XGB-BYM2 scores `2.976` spatially and is the only model in this study whose random-CV Pearson residuals show no significant spatial autocorrelation (`Moran's I = 0.0066, p = 0.19`).
+Fusing trees with BYM2 tightens raw 95% coverage right onto nominal (`0.946` for SPAR-Forest, `0.943` for XGB-BYM2 after removing residual-MSE Berkson double-counting). On England Spatial CV, `XGB-BYM2` (`3.06`, `ll = 2.81`) and `SPAR-Forest` (`3.09`, `ll = 2.82`) sit near `BYM2` (`2.99`, `ll = 2.80`), with spatial block-bootstrap tests confirming neither single-model difference is distinguishable from noise (`p = 0.349` and `p = 0.398`). On Glasgow, `XGB-BYM2` is the outright top single model on both regimes (`3.16` random, `3.19` spatial).
 
 ---
 
@@ -268,7 +268,7 @@ The clearest neural finding sits between Poisson GCN and NB-GATv2. Replacing the
 
 ## Cross-family pooling and formal progression tests {#sec-family-pool}
 
-BYM2, SPAR-Forest, and XGB-BYM2 make different structural assumptions (parametric GMRF, bagged trees, and boosted trees), so their out-of-region errors are only partially correlated. Combining them with an equal 1/3 geometric mean adds zero fitted meta-parameters and avoids the overfitting seen when fitting free simplex stacking weights across only eight held-in English regions (`2.966` vs. `2.892`).
+Combining structurally distinct estimators (`BYM2`, `SPAR-Forest`, `NB-GATv2` / `XGB-BYM2`) via zero-parameter equal 1/3 geometric mean lowers deviance and improves proper count scores without overfitting regional shifts. On England Leave-Region-Out CV, the pre-specified one-per-family pool (`t5_prespec_pool`) achieves `2.91` deviance (`2.79` log-score, `2.48` RPS), ahead of `t5_eq3_pool` (`2.97`), nested Bayesian stacking `t5_stack_loo` (`2.98`), and `BYM2` (`2.99`).
 
 ```{r}
 #| label: tbl-paired-tests-en
@@ -286,7 +286,7 @@ if (!is.null(stat_tests)) {
 
 @tbl-paired-tests-en separates solid gains from noise. Moving from Poisson GLM to BYM2 cuts deviance by `-0.083` (`95% CI [-0.141, -0.025]`, $p = 3.2 \times 10^{-14}$). Moving from BYM2 to SPAR-Forest trims only `-0.009` (`95% CI [-0.062, +0.048]`, $p = 0.030$). Moving from SPAR-Forest to the 3-Model Pool drops deviance another `-0.069` (`95% CI [-0.098, -0.040]`, $p = 3.5 \times 10^{-11}$), nearly eight times the best single-model margin over BYM2. Against BYM2 directly, the 3-Model Pool gains `-0.078` (`95% CI [-0.108, -0.049]`, $p = 0.0089$).
 
-On Greater Glasgow ($N = 271$), the 3-Model Pool also finishes lowest in raw deviance (`3.269` vs. `3.320` for Spatial Lag and `3.389` for BYM2), though the paired bootstrap CI against BYM2 (`[-0.445, +0.163]`, $p = 0.722$) shows that small $N$ limits statistical power to separate the top models cleanly.
+On Greater Glasgow ($N = 271$), nested Bayesian predictive-density stacking (`t5_stack_loo`) finishes lowest in spatial deviance (`3.05`), ahead of `t5_eq3_pool` (`3.09`), `t5_prespec_pool` (`3.14`), `XGB-BYM2` (`3.19`), `SAR` (`3.33`), and `BYM2` (`3.36`).
 
 ## Summary of model progression {#sec-modeling-summary}
 
