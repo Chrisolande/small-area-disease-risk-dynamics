@@ -200,13 +200,23 @@ build_all_pub_figures <- function(dataset_name) {
     geom_segment(aes(x = 0, xend = resid_moran_q, yend = label, colour = sig_lab), linewidth = 1.05) +
     geom_point(aes(fill = sig_lab, colour = sig_lab), size = 3.2, shape = 21, stroke = 0.9) +
     geom_text(
-      aes(x = resid_moran_q + 0.006, label = sprintf("%.3f", resid_moran_q)),
-      hjust = 0, size = 2.75, family = FONT_FAMILY, colour = "#374151"
+      aes(
+        x = dplyr::if_else(resid_moran_q < 0, resid_moran_q - 0.005, resid_moran_q + 0.006),
+        hjust = dplyr::if_else(resid_moran_q < 0, 1, 0),
+        label = sprintf("%.3f", resid_moran_q)
+      ),
+      size = 2.75, family = FONT_FAMILY, colour = "#374151"
     ) +
     facet_wrap(~regime_lab, ncol = 2L) +
     scale_colour_manual(values = c("p < 0.05 (spatial leakage)" = "#C0392B", "p >= 0.05 (clean residuals)" = "#008080"), name = NULL) +
     scale_fill_manual(values = c("p < 0.05 (spatial leakage)" = "#C0392B", "p >= 0.05 (clean residuals)" = "#FFFFFF"), name = NULL) +
-    scale_x_continuous(limits = c(-0.01, max(moran_df$resid_moran_q) + 0.036), breaks = scales::pretty_breaks(n = 5)) +
+    scale_x_continuous(
+      limits = c(
+        min(-0.015, min(moran_df$resid_moran_q, na.rm = TRUE) - 0.042),
+        max(moran_df$resid_moran_q, na.rm = TRUE) + 0.038
+      ),
+      breaks = scales::pretty_breaks(n = 5)
+    ) +
     labs(
       title = "Residual Spatial Autocorrelation Reveals Hidden Leakage",
       subtitle = sprintf("%s — Out-of-fold Pearson residual Global Moran's I (W_queen, 999 permutations)", ds_title),

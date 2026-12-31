@@ -53,7 +53,20 @@ build_ch3_prior_weights <- function() {
     geom_tile(colour = "#FFFFFF", linewidth = 0.8) +
     geom_text(aes(label = cell_lbl), size = 2.8, family = FONT_FAMILY, fontface = "bold", colour = "#0F172A") +
     facet_wrap(~ds_lab, ncol = 1L) +
-    scale_fill_gradient(low = "#FEF3C7", high = "#99F6E4", limits = c(0.99, 1.0), oob = scales::squish, name = "RR r vs.\nbaseline") +
+    scale_fill_gradient(
+      low = "#FEF3C7", high = "#99F6E4",
+      limits = c(0.99, 1.0),
+      breaks = c(0.990, 0.995, 1.000),
+      labels = c("0.990", "0.995", "1.000"),
+      oob = scales::squish,
+      name = "RR r vs. baseline",
+      guide = guide_colorbar(
+        barwidth = unit(4.6, "cm"),
+        barheight = unit(0.32, "cm"),
+        title.position = "top",
+        title.hjust = 0.5
+      )
+    ) +
     labs(
       title = "A. BYM2 PC-Prior Perturbation Grid (3 x 3)",
       subtitle = "Posterior RR correlation stays > 0.99 across all 9 priors",

@@ -122,27 +122,38 @@ make_dataset_monograph_figs <- function(dataset_name) {
     roc_cols <- c(
       "#1B365D", "#008080", "#D95F02", "#7570B3", "#2A9D8F",
       "#B2182B", "#E6AB02", "#4B5563", "#1F78B4", "#33A02C",
-      "#FB9A99", "#CAB2D6", "#A65628", "#66A61E", "#E7298A"
+      "#E7298A", "#A65628", "#66A61E", "#6A3D9A", "#FF7F00",
+      "#00A6D6", "#B15928", "#999999", "#C51B7D", "#35978F",
+      "#8C510A", "#542788", "#01665E", "#DE77AE"
     )
+    n_roc <- length(levels(curve_df$leg))
+    pal_use <- if (n_roc <= length(roc_cols)) roc_cols[seq_len(n_roc)] else viridisLite::turbo(n_roc)
     p8 <- ggplot(curve_df, aes(x = fpr, y = tpr, colour = leg)) +
       geom_abline(intercept = 0, slope = 1, linetype = "dashed", colour = "#9CA3AF", linewidth = 0.6) +
       geom_line(linewidth = 0.95, alpha = 0.92) +
       coord_fixed() +
-      scale_colour_manual(values = roc_cols[seq_along(levels(curve_df$leg))], name = "Model (Spatial CV)") +
+      scale_colour_manual(values = pal_use, name = "Model (Spatial CV)") +
       scale_x_continuous(labels = scales::percent_format(accuracy = 1)) +
       scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
       labs(
         title = "Observable Exceedance ROC: P(Y > floor(1.25·E))",
-        subtitle = sprintf("%s — Evaluated out-of-fold against %s (prevalence = %.1f%%)",
+        subtitle = sprintf("%s — Out-of-fold vs. %s (prevalence = %.1f%%)",
                            ds_title, ref_use, 100 * auc_labs$prevalence[1L]),
         x = "False Positive Rate (1 − Specificity)",
         y = "True Positive Rate (Sensitivity)",
         caption = "BSS = Brier Skill Score relative to climatological base-rate prevalence (> 0 beats naive baseline)."
       ) +
       theme_mono() +
-      theme(legend.position = "right")
+      theme(
+        legend.position = "right",
+        legend.justification = "top",
+        legend.key.height = unit(0.42, "cm"),
+        legend.text = element_text(size = 8.0),
+        legend.title = element_text(size = 8.8, face = "bold", margin = margin(b = 4)),
+        plot.subtitle = element_text(margin = margin(b = 14))
+      )
 
-    save_mono(p8, fig_dir, sprintf("%s_fig8_roc_exceedance", dataset_name), 9.6, 5.2)
+    save_mono(p8, fig_dir, sprintf("%s_fig8_roc_exceedance", dataset_name), 10.8, 6.2)
   }
 
   # 3. FIG 9: Fold-by-Fold Spatial CV Deviance Failure Heatmap
