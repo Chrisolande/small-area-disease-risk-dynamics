@@ -4,5 +4,11 @@ nocite: '@*'
 
 # References {.unnumbered}
 
+```{=html}
+<style>
+#refs { display: block !important; }
+</style>
+```
+
 ::: {#refs}
 :::
