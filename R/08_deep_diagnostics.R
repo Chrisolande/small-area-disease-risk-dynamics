@@ -39,39 +39,31 @@ compute_rqr_discrete <- function(y, cdf_fn, pmf_fn, seed_val = BENCHMARK_SEED) {
 }
 
 compute_vif_table <- function(x_df) {
-  mm <- stats::model.matrix(~ ., data = x_df)[, -1L, drop = FALSE]
-  vifs <- purrr::map_dbl(seq_len(ncol(mm)), \(j) {
-    fit <- stats::lm(mm[, j] ~ mm[, -j, drop = FALSE])
-    r2 <- summary(fit)$r.squared
-    if (is.na(r2) || r2 >= 0.999999) Inf else 1 / (1 - r2)
-  })
-  tibble::tibble(term = colnames(mm), vif = vifs)
+  fit_aux <- stats::lm(y_dummy ~ ., data = dplyr::mutate(x_df, y_dummy = stats::rnorm(nrow(x_df))))
+  v <- car::vif(fit_aux)
+  if (is.matrix(v)) {
+    # For multi-df factors report (GVIF^(1/(2*Df)))^2 so scale matches 1-df VIF.
+    tibble::tibble(term = rownames(v), vif = as.numeric(v[, "GVIF^(1/(2*Df))"]^2))
+  } else {
+    tibble::tibble(term = names(v), vif = as.numeric(v))
+  }
 }
 
-# Zero-dependency exact ROC + Youden threshold + spatially valid block-bootstrap AUC 95% CI.
+# Canonical pROC curve/AUC/Youden + spatially valid block-bootstrap AUC 95% CI
+# (never calls pROC::roc.test(..., method = "delong")).
 compute_roc_metrics_spatial <- function(truth_bin, prob_vec, blocks, n_boot = 500L, seed_val = BENCHMARK_SEED) {
   ok <- is.finite(truth_bin) & is.finite(prob_vec)
   y_t <- as.integer(truth_bin[ok])
   p_t <- pmin(pmax(as.numeric(prob_vec[ok]), 0), 1)
   blk_t <- blocks[ok]
-  n_pos <- sum(y_t == 1L)
-  n_neg <- sum(y_t == 0L)
-  if (n_pos == 0L || n_neg == 0L) return(NULL)
+  if (sum(y_t == 1L) == 0L || sum(y_t == 0L) == 0L) return(NULL)
 
-  ord <- order(p_t, decreasing = TRUE)
-  y_s <- y_t[ord]
-  p_s <- p_t[ord]
-  tp <- cumsum(y_s == 1L)
-  fp <- cumsum(y_s == 0L)
-  last_tie <- c(which(diff(p_s) != 0), length(p_s))
-  tpr <- c(0, tp[last_tie] / n_pos)
-  fpr <- c(0, fp[last_tie] / n_neg)
-  thr <- c(Inf, p_s[last_tie])
-
-  auc_val <- sum(diff(fpr) * (tpr[-1L] + tpr[-length(tpr)]) / 2)
-  youden_i <- which.max(tpr - fpr)
-  best_thr <- thr[youden_i]
-  if (!is.finite(best_thr)) best_thr <- max(p_s, na.rm = TRUE)
+  roc_obj <- pROC::roc(response = y_t, predictor = p_t, levels = c(0L, 1L), direction = "<", quiet = TRUE)
+  auc_val <- as.numeric(pROC::auc(roc_obj))
+  best_row <- pROC::coords(
+    roc_obj, x = "best", best.method = "youden",
+    ret = c("threshold", "sensitivity", "specificity"), transpose = FALSE
+  )[1L, ]
 
   # Spatial block bootstrap for AUC 95% CI
   u_b <- sort(unique(blk_t))
@@ -87,20 +79,21 @@ compute_roc_metrics_spatial <- function(truth_bin, prob_vec, blocks, n_boot = 50
 
   brier <- mean((p_t - y_t)^2)
   p_base <- mean(y_t)
-  brier_ref <- mean((p_base - y_t)^2)
-  bss <- 1 - brier / brier_ref
+  bss <- 1 - brier / mean((p_base - y_t)^2)
 
-  idx_c <- unique(round(seq(1, length(fpr), length.out = min(250L, length(fpr)))))
-  curve_df <- tibble::tibble(fpr = fpr[idx_c], tpr = tpr[idx_c]) |>
+  fpr_all <- 1 - rev(roc_obj$specificities)
+  tpr_all <- rev(roc_obj$sensitivities)
+  idx_c <- unique(round(seq(1, length(fpr_all), length.out = min(250L, length(fpr_all)))))
+  curve_df <- tibble::tibble(fpr = fpr_all[idx_c], tpr = tpr_all[idx_c]) |>
     dplyr::arrange(fpr, tpr)
 
   list(
     auc = auc_val,
     auc_lo = ci_val[1L],
     auc_hi = ci_val[2L],
-    youden_thresh = best_thr,
-    sensitivity = tpr[youden_i],
-    specificity = 1 - fpr[youden_i],
+    youden_thresh = as.numeric(best_row$threshold),
+    sensitivity = as.numeric(best_row$sensitivity),
+    specificity = as.numeric(best_row$specificity),
     brier = brier,
     bss = bss,
     prev = p_base,

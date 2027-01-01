@@ -40,29 +40,12 @@ compute_aoa_audit <- function(bundle) {
     paste0("Block ", fold_ids)
   }
 
-  nn1_euclid <- function(x_query, x_ref, exclude_self = FALSE, block_sz = 500L) {
-    nq <- nrow(x_query)
-    if (requireNamespace("FNN", quietly = TRUE)) {
-      if (exclude_self) {
-        return(as.numeric(FNN::get.knn(x_ref, k = 1L)$nn.dist[, 1L]))
-      } else {
-        return(as.numeric(FNN::get.knnx(x_ref, x_query, k = 1L)$nn.dist[, 1L]))
-      }
+  nn1_euclid <- function(x_query, x_ref, exclude_self = FALSE) {
+    if (exclude_self) {
+      as.numeric(FNN::get.knn(x_ref, k = 1L)$nn.dist[, 1L])
+    } else {
+      as.numeric(FNN::get.knnx(x_ref, x_query, k = 1L)$nn.dist[, 1L])
     }
-    r2_q <- rowSums(x_query^2)
-    r2_r <- rowSums(x_ref^2)
-    out <- numeric(nq)
-    for (st in seq(1L, nq, by = block_sz)) {
-      en <- min(st + block_sz - 1L, nq)
-      d2 <- outer(r2_q[st:en], r2_r, "+") - 2 * tcrossprod(x_query[st:en, , drop = FALSE], x_ref)
-      if (exclude_self) {
-        for (r in seq_len(en - st + 1L)) {
-          d2[r, st + r - 1L] <- Inf
-        }
-      }
-      out[st:en] <- sqrt(pmax(apply(d2, 1L, min), 0))
-    }
-    out
   }
 
   area_rows <- list()

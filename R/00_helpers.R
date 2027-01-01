@@ -100,20 +100,11 @@ save_predictions <- function(pred_tbl, dataset, regime, model_name) {
 }
 
 # Fair finite-sample discrete CRPS / RPS from predictive count draws (n x S matrix).
-# Exact identity: E|Y - y| - 0.5 * E|Y - Y'| computed in O(n * S log S).
 crps_from_draws <- function(y_obs, y_draws_mat) {
-  n <- length(y_obs)
-  s_cnt <- ncol(y_draws_mat)
-  if (s_cnt < 2L) {
-    return(rep(NA_real_, n))
+  if (ncol(y_draws_mat) < 2L) {
+    return(rep(NA_real_, length(y_obs)))
   }
-  w_j <- 2 * seq_len(s_cnt) - s_cnt - 1
-  term1 <- rowMeans(abs(y_draws_mat - as.numeric(y_obs)))
-  term2 <- apply(y_draws_mat, 1L, \(z) {
-    zs <- sort(z)
-    sum(w_j * zs) / (s_cnt * (s_cnt - 1))
-  })
-  pmax(term1 - term2, 0)
+  scoringRules::crps_sample(y = as.numeric(y_obs), dat = y_draws_mat)
 }
 
 # Strictly proper count scoring rules (Czado, Gneiting & Held, 2009) from an
@@ -224,45 +215,36 @@ compute_count_proper_scores_parametric <- function(
   # Poisson entries
   if (any(!is_nb)) {
     idx <- which(!is_nb)
-    pred_loglik[idx] <- stats::dpois(y_int[idx], lambda = mu_s[idx], log = TRUE)
+    pred_loglik[idx] <- -scoringRules::logs_pois(y = y_int[idx], lambda = mu_s[idx])
+    pred_rps[idx] <- scoringRules::crps_pois(y = y_int[idx], lambda = mu_s[idx])
     f_lo[idx] <- ifelse(y_int[idx] > 0L, stats::ppois(y_int[idx] - 1L, lambda = mu_s[idx]), 0)
     f_hi[idx] <- stats::ppois(y_int[idx], lambda = mu_s[idx])
     exceed_obs[idx] <- stats::ppois(thresh_int[idx], lambda = mu_s[idx], lower.tail = FALSE)
-    q_hi <- max(stats::qpois(1 - 1e-6, lambda = max(mu_s[idx])), max(y_int[idx]) + 10L)
-    if (q_hi <= 1500L) {
-      ks <- 0L:as.integer(q_hi)
-      for (i in idx) {
-        fk <- stats::ppois(ks, lambda = mu_s[i])
-        pred_rps[i] <- sum((fk - as.numeric(y_int[i] <= ks))^2)
-      }
-    } else {
-      set.seed(seed_val)
-      draws <- matrix(stats::rpois(length(idx) * 400L, lambda = rep(mu_s[idx], times = 400L)),
-                      nrow = length(idx), ncol = 400L)
-      pred_rps[idx] <- crps_from_draws(y_int[idx], draws)
-    }
   }
 
   # Negative Binomial entries
   if (any(is_nb)) {
     idx <- which(is_nb)
-    pred_loglik[idx] <- stats::dnbinom(y_int[idx], mu = mu_s[idx], size = sz_vec[idx], log = TRUE)
+    pred_loglik[idx] <- -scoringRules::logs_nbinom(y = y_int[idx], size = sz_vec[idx], mu = mu_s[idx])
+    if (requireNamespace("hypergeo", quietly = TRUE)) {
+      pred_rps[idx] <- scoringRules::crps_nbinom(y = y_int[idx], size = sz_vec[idx], mu = mu_s[idx])
+    } else {
+      set.seed(seed_val)
+      for (i in idx) {
+        k_top <- max(stats::qnbinom(1 - 1e-6, mu = mu_s[i], size = sz_vec[i]), y_int[i] + 5L)
+        if (is.finite(k_top) && k_top <= 1200L) {
+          ks <- 0L:as.integer(k_top)
+          fk <- stats::pnbinom(ks, mu = mu_s[i], size = sz_vec[i])
+          pred_rps[i] <- sum((fk - as.numeric(y_int[i] <= ks))^2)
+        } else {
+          dr <- matrix(stats::rnbinom(400L, mu = mu_s[i], size = sz_vec[i]), nrow = 1L)
+          pred_rps[i] <- crps_from_draws(y_int[i], dr)
+        }
+      }
+    }
     f_lo[idx] <- ifelse(y_int[idx] > 0L, stats::pnbinom(y_int[idx] - 1L, mu = mu_s[idx], size = sz_vec[idx]), 0)
     f_hi[idx] <- stats::pnbinom(y_int[idx], mu = mu_s[idx], size = sz_vec[idx])
     exceed_obs[idx] <- stats::pnbinom(thresh_int[idx], mu = mu_s[idx], size = sz_vec[idx], lower.tail = FALSE)
-    # Vectorized exact RPS up to adaptive upper support per row (capped for extreme tails).
-    set.seed(seed_val)
-    for (i in idx) {
-      k_top <- max(stats::qnbinom(1 - 1e-6, mu = mu_s[i], size = sz_vec[i]), y_int[i] + 5L)
-      if (is.finite(k_top) && k_top <= 1200L) {
-        ks <- 0L:as.integer(k_top)
-        fk <- stats::pnbinom(ks, mu = mu_s[i], size = sz_vec[i])
-        pred_rps[i] <- sum((fk - as.numeric(y_int[i] <= ks))^2)
-      } else {
-        dr <- matrix(stats::rnbinom(400L, mu = mu_s[i], size = sz_vec[i]), nrow = 1L)
-        pred_rps[i] <- crps_from_draws(y_int[i], dr)
-      }
-    }
   }
 
   set.seed(seed_val)
@@ -427,34 +409,13 @@ build_sym_knn_nb <- function(coords, k = 6L) {
 }
 
 listw_to_sparse <- function(lw_row) {
-  n <- length(lw_row$neighbours)
-  lens <- spdep::card(lw_row$neighbours)
-  rows <- rep(seq_len(n), times = lens)
-  cols <- unlist(lw_row$neighbours, use.names = FALSE)
-  vals <- unlist(lw_row$weights, use.names = FALSE)
-  keep <- cols > 0L
-  Matrix::sparseMatrix(
-    i = rows[keep],
-    j = cols[keep],
-    x = as.numeric(vals[keep]),
-    dims = c(n, n)
-  ) |>
-    methods::as("generalMatrix") |>
-    methods::as("CsparseMatrix")
+  requireNamespace("spatialreg", quietly = TRUE)
+  methods::as(lw_row, "CsparseMatrix")
 }
 
 nb_to_sparse_adj <- function(nb) {
-  n <- length(nb)
-  rows <- rep(seq_len(n), times = spdep::card(nb))
-  cols <- unlist(nb, use.names = FALSE)
-  keep <- cols > 0L
-  Matrix::sparseMatrix(
-    i = rows[keep],
-    j = cols[keep],
-    x = 1.0,
-    dims = c(n, n),
-    symmetric = FALSE
-  ) |>
+  lw_bin <- spdep::nb2listw(nb, style = "B", zero.policy = TRUE)
+  listw_to_sparse(lw_bin) |>
     Matrix::forceSymmetric() |>
     methods::as("generalMatrix") |>
     methods::as("CsparseMatrix")
@@ -485,21 +446,7 @@ compute_mesf_features <- function(lw_row, k = 15L) {
 build_cov_cstar <- function(x_all_std, k_feat = 5L) {
   x_mat <- as.matrix(x_all_std)
   n <- nrow(x_mat)
-  if (requireNamespace("FNN", quietly = TRUE)) {
-    nn_idx <- FNN::get.knn(x_mat, k = k_feat)$nn.index
-  } else {
-    nn_idx <- matrix(0L, nrow = n, ncol = k_feat)
-    x_norm2 <- rowSums(x_mat^2)
-    block_sz <- 500L
-    for (s in seq(1L, n, by = block_sz)) {
-      e <- min(s + block_sz - 1L, n)
-      d2 <- outer(x_norm2[s:e], x_norm2, "+") - 2 * tcrossprod(x_mat[s:e, , drop = FALSE], x_mat)
-      for (r in seq_len(e - s + 1L)) {
-        d2[r, s + r - 1L] <- Inf
-        nn_idx[s + r - 1L, ] <- order(d2[r, ])[seq_len(k_feat)]
-      }
-    }
-  }
+  nn_idx <- FNN::get.knn(x_mat, k = k_feat)$nn.index
   rows <- rep(seq_len(n), each = k_feat)
   cols <- as.integer(t(nn_idx))
   w_dir <- Matrix::sparseMatrix(i = rows, j = cols, x = 1.0, dims = c(n, n))

@@ -1,8 +1,9 @@
 """Shared utilities for PyTorch areal disease mapping GNN scripts.
 
-Centralizes reproducibility seeding, peak-RAM reporting, zero-leakage fold
-feature encoding, spatial/random train-val-test split masks, fair finite-sample
-discrete CRPS/RPS, and standardized prediction-record packing.
+Centralizes reproducibility seeding, peak-RAM reporting, library-first
+scikit-learn preprocessing, spatial/random split masks, SciPy exact proper
+count scoring rules, fair finite-sample discrete CRPS/RPS, and standardized
+prediction-record packing.
 
 Naming convention: no leading underscores on functions, methods, classes,
 constants, or variables.
@@ -16,6 +17,10 @@ import resource
 import numpy as np
 import pandas as pd
 import torch
+from scipy.special import logsumexp
+from scipy.stats import nbinom, poisson
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
 DEFAULT_SEED = 20261229
@@ -37,30 +42,34 @@ def build_fold_feature_matrix(
     meta: dict,
     train_mask: np.ndarray,
 ) -> np.ndarray:
-    """Zero-leakage fold feature matrix: z-score continuous cols on train_mask,
-    anchor categorical cols to train_mask levels (unseen -> train mode)."""
+    """Zero-leakage fold feature matrix using sklearn ColumnTransformer:
+    StandardScaler on continuous cols (fit on train_mask) and OneHotEncoder on
+    categorical cols with unseen levels mapped to the training mode."""
     cont_cols = meta.get("cont_cols", None)
     cat_cols = meta.get("cat_cols", None)
 
     if cont_cols is not None:
-        parts: list[np.ndarray] = []
+        work = nodes.copy()
+        transformers = []
         if len(cont_cols) > 0:
-            x_c = nodes[cont_cols].to_numpy(dtype=np.float32)
-            mu = x_c[train_mask].mean(axis=0)
-            sd = x_c[train_mask].std(axis=0)
-            sd = np.where((sd == 0.0) | (~np.isfinite(sd)), 1.0, sd)
-            parts.append(((x_c - mu) / sd).astype(np.float32))
-        for col in (cat_cols or []):
-            vals = nodes[col].astype(str).to_numpy()
-            tr_vals = vals[train_mask]
-            uniq_lvls, counts = np.unique(tr_vals, return_counts=True)
-            mode_lvl = uniq_lvls[int(np.argmax(counts))]
-            safe_vals = np.where(np.isin(vals, uniq_lvls), vals, mode_lvl)
-            onehot = np.zeros((len(vals), len(uniq_lvls)), dtype=np.float32)
-            for j, lvl in enumerate(uniq_lvls):
-                onehot[:, j] = (safe_vals == lvl).astype(np.float32)
-            parts.append(onehot)
-        return np.concatenate(parts, axis=1).astype(np.float32)
+            transformers.append(("cont", StandardScaler(), list(cont_cols)))
+        if cat_cols:
+            for col in cat_cols:
+                vals = work[col].astype(str)
+                tr_vals = vals.iloc[train_mask]
+                mode_lvl = str(tr_vals.mode().iloc[0])
+                seen = set(tr_vals.unique())
+                work[col] = vals.where(vals.isin(seen), mode_lvl)
+            transformers.append(
+                (
+                    "cat",
+                    OneHotEncoder(handle_unknown="ignore", sparse_output=False),
+                    list(cat_cols),
+                )
+            )
+        preproc = ColumnTransformer(transformers=transformers, remainder="drop")
+        preproc.fit(work.iloc[train_mask])
+        return preproc.transform(work).astype(np.float32)
 
     feat_cols = meta["feature_cols"]
     x_raw = nodes[feat_cols].to_numpy(dtype=np.float32)
@@ -113,6 +122,59 @@ def crps_from_draws(y_int: np.ndarray, y_samp: np.ndarray) -> np.ndarray:
     term1 = np.mean(np.abs(ys - y_int[None, :]), axis=0)
     term2 = np.sum(w_j * ys, axis=0) / float(s_cnt * (s_cnt - 1))
     return np.maximum(term1 - term2, 0.0)
+
+
+def compute_poisson_proper_scores(
+    y_test: np.ndarray,
+    e_test: np.ndarray,
+    mu_draws: np.ndarray,
+    y_samp: np.ndarray,
+    seed: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Exact proper count scoring rules from (S, n_test) Poisson mean draws."""
+    s_cnt = mu_draws.shape[0]
+    y_int = np.rint(y_test).astype(np.int64)
+    thresh_int = np.floor(1.25 * e_test).astype(np.int64)
+    mu_safe = np.maximum(mu_draws.astype(np.float64), 1e-8)
+
+    log_pmf_y = poisson.logpmf(y_int[None, :], mu_safe)
+    pred_loglik = logsumexp(log_pmf_y, axis=0) - math.log(float(s_cnt))
+    f_lo = np.clip(np.where(y_int > 0, poisson.cdf(y_int[None, :] - 1, mu_safe).mean(axis=0), 0.0), 0.0, 1.0)
+    f_hi = np.clip(poisson.cdf(y_int[None, :], mu_safe).mean(axis=0), f_lo, 1.0)
+    exceed_obs_125 = np.clip(poisson.sf(thresh_int[None, :], mu_safe).mean(axis=0), 0.0, 1.0)
+
+    rng = np.random.default_rng(seed + 31)
+    pit_u = rng.uniform(f_lo, f_hi)
+    pred_rps = crps_from_draws(y_int, y_samp)
+    return pred_loglik, pred_rps, pit_u, exceed_obs_125
+
+
+def compute_negbin_proper_scores(
+    y_test: np.ndarray,
+    e_test: np.ndarray,
+    mu_draws: np.ndarray,
+    y_samp: np.ndarray,
+    theta_hat: float,
+    seed: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Exact NB proper count scoring rules from (S, n_test) mean draws + theta_hat."""
+    s_cnt = mu_draws.shape[0]
+    y_int = np.rint(y_test).astype(np.int64)
+    thresh_int = np.floor(1.25 * e_test).astype(np.int64)
+    th = max(float(theta_hat), 1e-4)
+    mu_safe = np.maximum(mu_draws.astype(np.float64), 1e-8)
+    prob = th / (th + mu_safe)
+
+    log_pmf_y = nbinom.logpmf(y_int[None, :], n=th, p=prob)
+    pred_loglik = logsumexp(log_pmf_y, axis=0) - math.log(float(s_cnt))
+    f_lo = np.clip(np.where(y_int > 0, nbinom.cdf(y_int[None, :] - 1, n=th, p=prob).mean(axis=0), 0.0), 0.0, 1.0)
+    f_hi = np.clip(nbinom.cdf(y_int[None, :], n=th, p=prob).mean(axis=0), f_lo, 1.0)
+    exceed_obs_125 = np.clip(nbinom.sf(thresh_int[None, :], n=th, p=prob).mean(axis=0), 0.0, 1.0)
+
+    rng = np.random.default_rng(seed + 31)
+    pit_u = rng.uniform(f_lo, f_hi)
+    pred_rps = crps_from_draws(y_int, y_samp)
+    return pred_loglik, pred_rps, pit_u, exceed_obs_125
 
 
 def pack_prediction_records(

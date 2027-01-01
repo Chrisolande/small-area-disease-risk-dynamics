@@ -233,13 +233,7 @@ build_nested_stack <- function(dataset_name, regime, candidates, out_name = "t5_
 
     if (has_ll) {
       ll_cal <- ll_mat[cal, , drop = FALSE]
-      row_max <- apply(ll_cal, 1L, max)
-      p_rel <- exp(ll_cal - row_max)
-      obj_fn <- function(par) {
-        w <- softmax_w(par)
-        mix_p <- pmax(as.numeric(p_rel %*% w), 1e-300)
-        -mean(row_max + log(mix_p))
-      }
+      w_hat <- as.numeric(loo::stacking_weights(ll_cal))
     } else {
       y_cal <- base$y_obs[cal]
       log_mu_cal <- log(mu_mat[cal, , drop = FALSE])
@@ -249,15 +243,14 @@ build_nested_stack <- function(dataset_name, regime, candidates, out_name = "t5_
         term <- ifelse(y_cal > 0, y_cal * log(y_cal / mu_m) - (y_cal - mu_m), -(y_cal - mu_m))
         2 * mean(term)
       }
+      opt <- stats::optim(
+        par = rep(0, k_cnt - 1L),
+        fn = obj_fn,
+        method = "BFGS",
+        control = list(maxit = 300L, reltol = 1e-10)
+      )
+      w_hat <- softmax_w(opt$par)
     }
-
-    opt <- stats::optim(
-      par = rep(0, k_cnt - 1L),
-      fn = obj_fn,
-      method = "BFGS",
-      control = list(maxit = 300L, reltol = 1e-10)
-    )
-    w_hat <- softmax_w(opt$par)
     w_mat[te, ] <- matrix(rep(w_hat, each = length(te)), nrow = length(te), ncol = k_cnt)
     fold_weights[[idx_f]] <- stats::setNames(w_hat, candidates)
   }

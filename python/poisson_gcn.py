@@ -28,62 +28,11 @@ from gnn_utils import (
     DEFAULT_SEED,
     build_fold_feature_matrix,
     build_split_masks,
-    crps_from_draws,
+    compute_poisson_proper_scores,
     get_peak_ram_mb,
     pack_prediction_records,
     set_reproducible_seed,
 )
-
-
-def compute_poisson_proper_scores(
-    y_test: np.ndarray,
-    e_test: np.ndarray,
-    mu_draws: np.ndarray,
-    y_samp: np.ndarray,
-    seed: int,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Exact proper count scoring rules from (S, n_test) Poisson mean draws."""
-    s_cnt, n_test = mu_draws.shape
-    y_int = np.rint(y_test).astype(np.int64)
-    thresh_int = np.floor(1.25 * e_test).astype(np.int64)
-    k_max = int(max(int(y_int.max()), int(thresh_int.max()), 1))
-
-    k_grid = torch.arange(k_max + 1, dtype=torch.float64)
-    lgamma_k = torch.lgamma(k_grid + 1.0).numpy()  # (k_max + 1,)
-
-    mu_safe = np.maximum(mu_draws.astype(np.float64), 1e-8)
-    log_mu = np.log(mu_safe)
-
-    # Exact predictive log-likelihood log(1/S * sum_s dpois(y_i | mu_{i,s})).
-    log_pmf_y = y_int[None, :] * log_mu - mu_safe - lgamma_k[y_int][None, :]
-    max_lp = log_pmf_y.max(axis=0)
-    pred_loglik = max_lp + np.log(np.mean(np.exp(log_pmf_y - max_lp[None, :]), axis=0))
-
-    # Exact mixture CDF at y-1, y, and floor(1.25*E) via PMF accumulation.
-    f_lo_sum = np.zeros(n_test, dtype=np.float64)
-    f_hi_sum = np.zeros(n_test, dtype=np.float64)
-    f_th_sum = np.zeros(n_test, dtype=np.float64)
-    k_vec = np.arange(k_max + 1, dtype=np.float64)[None, :]  # (1, K+1)
-    y_idx = np.arange(n_test)
-
-    for s in range(s_cnt):
-        m_col = mu_safe[s, :, None]
-        lm_col = log_mu[s, :, None]
-        pmf = np.exp(k_vec * lm_col - m_col - lgamma_k[None, :])
-        cdf = np.cumsum(pmf, axis=1)
-        f_hi_sum += cdf[y_idx, y_int]
-        f_lo_sum += np.where(y_int > 0, cdf[y_idx, np.maximum(y_int - 1, 0)], 0.0)
-        f_th_sum += cdf[y_idx, thresh_int]
-
-    f_lo = np.clip(f_lo_sum / float(s_cnt), 0.0, 1.0)
-    f_hi = np.clip(f_hi_sum / float(s_cnt), f_lo, 1.0)
-    exceed_obs_125 = np.clip(1.0 - f_th_sum / float(s_cnt), 0.0, 1.0)
-
-    rng = np.random.default_rng(seed + 31)
-    pit_u = rng.uniform(f_lo, f_hi)
-    pred_rps = crps_from_draws(y_int, y_samp)
-
-    return pred_loglik, pred_rps, pit_u, exceed_obs_125
 
 
 def build_normalized_sparse_adj(edges_df: pd.DataFrame, num_nodes: int) -> torch.Tensor:

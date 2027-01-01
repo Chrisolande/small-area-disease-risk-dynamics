@@ -29,32 +29,19 @@ RR_LABELS <- c("< 0.60", "0.60–0.80", "0.80–1.00", "1.00–1.25", "1.25–1.
 RR_PALETTE <- rev(RColorBrewer::brewer.pal(6L, "RdBu"))
 names(RR_PALETTE) <- RR_LABELS
 
-# Pure ggplot2 cartographic scale bar + subtle north arrow for projected CRS (meters).
 add_scale_bar_north <- function(p, sf_obj, km_len = 10) {
-  bb <- sf::st_bbox(sf_obj)
-  xr <- bb[["xmax"]] - bb[["xmin"]]
-  yr <- bb[["ymax"]] - bb[["ymin"]]
-  bar_m <- km_len * 1000
-  x0 <- bb[["xmin"]] + 0.03 * xr
-  x1 <- x0 + bar_m
-  y0 <- bb[["ymin"]] + 0.04 * yr
-  tick_h <- 0.022 * yr
-
-  # North arrow positioned neatly top-right.
-  nx <- bb[["xmax"]] - 0.06 * xr
-  ny0 <- bb[["ymax"]] - 0.16 * yr
-  ny1 <- bb[["ymax"]] - 0.05 * yr
-
   p +
-    annotate("segment", x = x0, xend = x1, y = y0, yend = y0, linewidth = 0.75, colour = "#1F2937") +
-    annotate("segment", x = x0, xend = x0, y = y0, yend = y0 + tick_h, linewidth = 0.75, colour = "#1F2937") +
-    annotate("segment", x = x1, xend = x1, y = y0, yend = y0 + tick_h, linewidth = 0.75, colour = "#1F2937") +
-    annotate("text", x = (x0 + x1) / 2, y = y0 + tick_h * 1.45,
-             label = sprintf("%d km", km_len), size = 2.1, family = FONT_FAMILY, fontface = "bold", colour = "#1F2937") +
-    annotate("segment", x = nx, xend = nx, y = ny0, yend = ny1, linewidth = 0.6, colour = "#1F2937",
-             arrow = arrow(length = unit(0.11, "cm"), type = "closed")) +
-    annotate("text", x = nx, y = ny1 + 0.032 * yr, label = "N",
-             size = 2.3, family = FONT_FAMILY, fontface = "bold", colour = "#1F2937")
+    ggspatial::annotation_scale(
+      location = "bl", width_hint = 0.22,
+      text_family = FONT_FAMILY, text_cex = 0.65,
+      pad_x = unit(0.25, "cm"), pad_y = unit(0.25, "cm")
+    ) +
+    ggspatial::annotation_north_arrow(
+      location = "tr", which_north = "true",
+      height = unit(0.55, "cm"), width = unit(0.45, "cm"),
+      pad_x = unit(0.25, "cm"), pad_y = unit(0.25, "cm"),
+      style = ggspatial::north_arrow_minimal(text_family = FONT_FAMILY, text_size = 7)
+    )
 }
 
 build_all_pub_figures <- function(dataset_name) {

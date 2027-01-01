@@ -33,74 +33,11 @@ from gnn_utils import (
     DEFAULT_SEED,
     build_fold_feature_matrix,
     build_split_masks,
-    crps_from_draws,
+    compute_negbin_proper_scores,
     get_peak_ram_mb,
     pack_prediction_records,
     set_reproducible_seed,
 )
-
-
-def compute_negbin_proper_scores(
-    y_test: np.ndarray,
-    e_test: np.ndarray,
-    mu_draws: np.ndarray,
-    y_samp: np.ndarray,
-    theta_hat: float,
-    seed: int,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Exact NB proper count scoring rules from (S, n_test) mean draws + theta_hat."""
-    s_cnt, n_test = mu_draws.shape
-    y_int = np.rint(y_test).astype(np.int64)
-    thresh_int = np.floor(1.25 * e_test).astype(np.int64)
-    k_max = int(max(int(y_int.max()), int(thresh_int.max()), 1))
-    th = max(float(theta_hat), 1e-4)
-
-    k_grid = torch.arange(k_max + 1, dtype=torch.float64)
-    lgamma_k_th = torch.lgamma(k_grid + th).numpy()
-    lgamma_k1 = torch.lgamma(k_grid + 1.0).numpy()
-    lgamma_th = float(torch.lgamma(torch.tensor(th, dtype=torch.float64)).item())
-    const_k = lgamma_k_th - lgamma_th - lgamma_k1  # (K+1,)
-
-    mu_safe = np.maximum(mu_draws.astype(np.float64), 1e-8)
-    log_mu = np.log(mu_safe)
-    log_th = math.log(th)
-    log_th_mu = np.log(th + mu_safe)
-
-    # Exact predictive log-likelihood log(1/S * sum_s dnbinom(y_i | mu_{i,s}, theta)).
-    log_pmf_y = (
-        const_k[y_int][None, :]
-        + th * (log_th - log_th_mu)
-        + y_int[None, :] * (log_mu - log_th_mu)
-    )
-    max_lp = log_pmf_y.max(axis=0)
-    pred_loglik = max_lp + np.log(np.mean(np.exp(log_pmf_y - max_lp[None, :]), axis=0))
-
-    # Exact mixture NB CDF at y-1, y, and floor(1.25*E).
-    f_lo_sum = np.zeros(n_test, dtype=np.float64)
-    f_hi_sum = np.zeros(n_test, dtype=np.float64)
-    f_th_sum = np.zeros(n_test, dtype=np.float64)
-    k_vec = np.arange(k_max + 1, dtype=np.float64)[None, :]
-    y_idx = np.arange(n_test)
-
-    for s in range(s_cnt):
-        ltm = log_th_mu[s, :, None]
-        lm = log_mu[s, :, None]
-        log_p = const_k[None, :] + th * (log_th - ltm) + k_vec * (lm - ltm)
-        pmf = np.exp(np.clip(log_p, -700.0, 0.0))
-        cdf = np.cumsum(pmf, axis=1)
-        f_hi_sum += cdf[y_idx, y_int]
-        f_lo_sum += np.where(y_int > 0, cdf[y_idx, np.maximum(y_int - 1, 0)], 0.0)
-        f_th_sum += cdf[y_idx, thresh_int]
-
-    f_lo = np.clip(f_lo_sum / float(s_cnt), 0.0, 1.0)
-    f_hi = np.clip(f_hi_sum / float(s_cnt), f_lo, 1.0)
-    exceed_obs_125 = np.clip(1.0 - f_th_sum / float(s_cnt), 0.0, 1.0)
-
-    rng = np.random.default_rng(seed + 31)
-    pit_u = rng.uniform(f_lo, f_hi)
-    pred_rps = crps_from_draws(y_int, y_samp)
-
-    return pred_loglik, pred_rps, pit_u, exceed_obs_125
 
 
 def edge_softmax(scores: torch.Tensor, dst: torch.Tensor, num_nodes: int) -> torch.Tensor:
@@ -232,17 +169,9 @@ def negbin_nll_loss(
     mask: torch.Tensor,
 ) -> torch.Tensor:
     log_mu = torch.clamp(log_e[mask] + eta[mask], min=-12.0, max=12.0)
-    mu = torch.exp(log_mu)
     theta = torch.exp(torch.clamp(log_theta, min=-2.0, max=8.0))
-    ym = y[mask]
-    log_prob = (
-        torch.lgamma(ym + theta)
-        - torch.lgamma(theta)
-        - torch.lgamma(ym + 1.0)
-        + theta * (torch.log(theta) - torch.log(theta + mu))
-        + ym * (log_mu - torch.log(theta + mu))
-    )
-    return -torch.mean(log_prob)
+    dist = torch.distributions.NegativeBinomial(total_count=theta, logits=log_mu - torch.log(theta))
+    return -torch.mean(dist.log_prob(y[mask]))
 
 
 def build_directed_edges(
